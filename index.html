@@ -852,7 +852,7 @@ body { margin: 0; padding: 0; background: #050505; }
  const ADMIN_USER = 'admin';
  const ADMIN_PASS = 'admin123';
  // PASTE YOUR FREE FIREBASE REALTIME DATABASE URL BELOW (Example: 'https://my-app-default-rtdb.firebaseio.com')
- const FIREBASE_DB_URL = 'https://console.firebase.google.com/project/ai-card-master/database/ai-card-master-default-rtdb/data/~2F';
+ const FIREBASE_DB_URL = 'https://ai-card-master-default-rtdb.firebaseio.com';
 
  const dbBase = () => FIREBASE_DB_URL.trim().replace(/\/+$/, '');
  const isOnlineDB = () => /^https?:\/\//i.test(dbBase());
