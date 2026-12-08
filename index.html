@@ -184,7 +184,12 @@ body { margin: 0; padding: 0; background: #050505; }
 #acm-root .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 
 /* Admin Table */
-#acm-root .admin-form { display: grid; grid-template-columns: 1fr 1fr 130px auto; gap: 6px; margin-bottom: 10px; align-items: end; }
+#acm-root .admin-form { display: grid; grid-template-columns: 1fr 1fr 110px 95px auto; gap: 6px; margin-bottom: 10px; align-items: end; }
+#acm-root .modal.bond-modal { width: min(680px, 95vw); max-height: 92vh; display: flex; flex-direction: column; }
+#acm-root .bond-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; overflow-y: auto; padding: 6px 4px; }
+#acm-root .bond-field label { display: block; font-size: 11px; font-weight: bold; color: #ffcc80; margin-bottom: 3px; }
+#acm-root .bond-field input { width: 100% !important; padding: 6px 8px; background: #1a1a1a; border: 1px solid #555; color: #fff; border-radius: 5px; font-size: 12px; }
+#acm-root .bond-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; padding: 6px 10px; margin-bottom: 8px; }
 #acm-root .admin-form input, #acm-root .admin-form select { width: 100%; padding: 6px; font-size: 12px; }
 #acm-root .admin-table-wrap { flex: 1; overflow: auto; border: 1px solid #333; border-radius: 6px; max-height: 360px; }
 #acm-root table.admin-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -218,6 +223,7 @@ body { margin: 0; padding: 0; background: #050505; }
   #acm-root .main { grid-template-columns: 1fr; }
   #acm-root .preview-wrapper { grid-template-columns: 74px 1fr; }
   #acm-root .admin-form { grid-template-columns: 1fr 1fr; }
+  #acm-root .bond-form-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -269,6 +275,7 @@ body { margin: 0; padding: 0; background: #050505; }
       <button id="manualCropBtn">MANUAL CROP</button>
       <button id="openPhotoStudioBtn">PHOTO PRINT</button>
       <button id="openRationModalBtn" class="nav-pdf-btn">RATION CARD PRINT</button>
+      <button id="openBondModalBtn" class="save-fetch-btn">BOND / RTC PRINT</button>
       <button id="rotateBtn">ROTATE (0°)</button>
       <button id="zoomInBtn">ZOOM +</button>
       <button id="zoomOutBtn">ZOOM −</button>
@@ -438,6 +445,12 @@ body { margin: 0; padding: 0; background: #050505; }
         </div>
 
         <div class="box">
+          <h3>BOND / RTC PRINT</h3>
+          <div id="sideBondCount" class="small" style="text-align:center;color:#ffd54f;font-weight:bold;margin-bottom:5px">Bond Count: —</div>
+          <button id="sideBondBtn" class="save-fetch-btn" style="width:100%;padding:7px">OPEN BOND / RTC PRINT</button>
+        </div>
+
+        <div class="box">
           <h3>PASSPORT PHOTO STUDIO</h3>
           <button id="sidePhotoStudioBtn" style="width:100%;padding:8px">OPEN PHOTO PRINT STUDIO</button>
           <div class="small" style="margin-top:6px">Includes Cropper, Brightness slider, PDF export, and Full A4 / 6 / 12 / 16 / 24 / 48 copy options.</div>
@@ -501,7 +514,7 @@ body { margin: 0; padding: 0; background: #050505; }
   <!-- ADMIN USER MANAGEMENT MODAL -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal admin-modal">
-      <h3>ADMIN PANEL — ONLINE USER &amp; SUBSCRIPTION MANAGEMENT</h3>
+      <h3>ADMIN PANEL — ONLINE USER, SUBSCRIPTION &amp; BOND COUNT</h3>
       <div id="dbModeBanner" style="text-align:center;font-size:11px;font-weight:bold;padding:5px;border-radius:6px;margin-bottom:8px;background:#1b263b;color:#80d8ff"></div>
       <div class="admin-form">
         <div>
@@ -513,13 +526,17 @@ body { margin: 0; padding: 0; background: #050505; }
           <input id="newUserPass" type="text" placeholder="e.g. 123456">
         </div>
         <div>
-          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Subscription Plan</label>
+          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Plan</label>
           <select id="newUserPlan">
             <option value="1">1 Month</option>
             <option value="3">3 Months</option>
             <option value="6">6 Months</option>
             <option value="12">12 Months</option>
           </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Bond Count</label>
+          <input id="newUserBondCount" type="number" min="0" value="10" placeholder="10">
         </div>
         <button id="createUserBtn" class="active" style="padding:7px 12px">+ Create User</button>
       </div>
@@ -532,6 +549,7 @@ body { margin: 0; padding: 0; background: #050505; }
               <th>Password</th>
               <th>Plan</th>
               <th>Expiry Date</th>
+              <th>Bond Count</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -545,6 +563,77 @@ body { margin: 0; padding: 0; background: #050505; }
         <button id="refreshUsersBtn" class="nav-pdf-btn" style="margin-right:auto">↻ Refresh Online Users</button>
         <button id="copySiteUrlBtn" class="save-fetch-btn">Copy Website Login URL</button>
         <button id="closeAdminBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOND / RTC EDITABLE TEXT LAYERS MODAL -->
+  <div class="modal-backdrop" id="bondModal">
+    <div class="modal bond-modal">
+      <h3>BOND / RTC PRINT — EDITABLE TEXT LAYERS</h3>
+      <div class="bond-bar">
+        <span id="bondCountBadge" style="color:#69f0ae;font-weight:bold;font-size:12px">Bond Count Remaining: —</span>
+        <div style="display:flex;gap:6px">
+          <button id="bondReloadValuesBtn" class="nav-pdf-btn" style="padding:4px 10px">↻ Reload Values</button>
+          <button id="bondRefreshCountBtn" style="background:#263238;border-color:#90a4ae;box-shadow:none;padding:4px 10px">↻ Sync Count</button>
+        </div>
+      </div>
+
+      <form id="bondForm" class="bond-form-grid" onsubmit="return false;">
+        <div class="bond-field">
+          <label for="bondText1">Text 1:</label>
+          <input id="bondText1" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText2">Text 2:</label>
+          <input id="bondText2" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText3">Text 3:</label>
+          <input id="bondText3" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText4">Text 4:</label>
+          <input id="bondText4" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText5">Purchased By:</label>
+          <input id="bondText5" type="text" placeholder="Enter purchaser name">
+        </div>
+        <div class="bond-field">
+          <label for="bondText6">Text 6:</label>
+          <input id="bondText6" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText7">Text 7:</label>
+          <input id="bondText7" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText8">Text 8:</label>
+          <input id="bondText8" type="text">
+        </div>
+        <div class="bond-field">
+          <label for="bondText9">FirstParty:</label>
+          <input id="bondText9" type="text" placeholder="Enter First Party">
+        </div>
+        <div class="bond-field">
+          <label for="bondText10">SecondParty:</label>
+          <input id="bondText10" type="text" placeholder="Enter Second Party">
+        </div>
+        <div class="bond-field">
+          <label for="bondText11">StampDutyPaidBy:</label>
+          <input id="bondText11" type="text" placeholder="Enter Stamp Duty Paid By">
+        </div>
+        <div class="bond-field">
+          <label for="bondText12">Text 12:</label>
+          <input id="bondText12" type="text">
+        </div>
+      </form>
+
+      <div id="bondStatus" style="color:#ff70dc;font-weight:bold;font-size:11px;text-align:center;min-height:16px;margin-top:6px"></div>
+      <div class="modal-actions">
+        <button id="runBondPrintBtn" class="active" style="padding:8px 16px;font-size:12px">🖨 Run Bond / RTC &amp; Print</button>
+        <button id="closeBondModalBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
       </div>
     </div>
   </div>
@@ -848,10 +937,9 @@ body { margin: 0; padding: 0; background: #050505; }
  $('sideRationBtn').onclick = () => $('rationCardModal').classList.add('open');
  $('closeRationModalBtn').onclick = () => $('rationCardModal').classList.remove('open');
 
- // ================= ONLINE ADMIN & SUBSCRIPTION SYSTEM (FIREBASE RTDB) =================
+ // ================= ONLINE ADMIN, SUBSCRIPTION & BOND COUNT SYSTEM (FIREBASE RTDB) =================
  const ADMIN_USER = 'admin';
  const ADMIN_PASS = 'admin123';
- // PASTE YOUR FREE FIREBASE REALTIME DATABASE URL BELOW (Example: 'https://my-app-default-rtdb.firebaseio.com')
  const FIREBASE_DB_URL = 'https://ai-card-master-default-rtdb.firebaseio.com';
 
  const dbBase = () => FIREBASE_DB_URL.trim().replace(/\/+$/, '');
@@ -859,6 +947,7 @@ body { margin: 0; padding: 0; background: #050505; }
  const safeKey = u => u.trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
 
  let usersDB = [];
+ let activeSession = null;
 
  async function loadUsersDB(){
    if(isOnlineDB()){
@@ -866,7 +955,7 @@ body { margin: 0; padding: 0; background: #050505; }
        const res = await fetch(`${dbBase()}/users.json`);
        if(!res.ok) throw new Error('HTTP ' + res.status);
        const data = await res.json();
-       usersDB = data ? Object.values(data).filter(x => x && x.u) : [];
+       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0 }, x)) : [];
        localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
        return true;
      } catch(err) {
@@ -874,21 +963,23 @@ body { margin: 0; padding: 0; background: #050505; }
        return false;
      }
    } else {
-     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]'); } catch { usersDB = []; }
+     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0 }, x)); } catch { usersDB = []; }
      return true;
    }
  }
 
  async function saveUserRecord(userObj){
-   const idx = usersDB.findIndex(x => x.u.toLowerCase() === userObj.u.toLowerCase());
-   if(idx >= 0) usersDB[idx] = userObj; else usersDB.push(userObj);
+   const cleanObj = Object.assign({ bondCount: 0 }, userObj);
+   cleanObj.bondCount = Math.max(0, parseInt(cleanObj.bondCount, 10) || 0);
+   const idx = usersDB.findIndex(x => x.u.toLowerCase() === cleanObj.u.toLowerCase());
+   if(idx >= 0) usersDB[idx] = cleanObj; else usersDB.push(cleanObj);
    localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
 
    if(isOnlineDB()){
-     const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(userObj.u))}.json`, {
+     const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(cleanObj.u))}.json`, {
        method: 'PUT',
        headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify(userObj)
+       body: JSON.stringify(cleanObj)
      });
      if(!res.ok) throw new Error('Failed to save online (HTTP ' + res.status + ')');
    }
@@ -910,7 +1001,8 @@ body { margin: 0; padding: 0; background: #050505; }
    if(isOnlineDB()){
      const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(username))}.json`);
      if(!res.ok) throw new Error('Database connection error');
-     return await res.json();
+     const d = await res.json();
+     return d ? Object.assign({ bondCount: 0 }, d) : null;
    }
    await loadUsersDB();
    return usersDB.find(x => x.u.toLowerCase() === username.toLowerCase()) || null;
@@ -923,12 +1015,39 @@ body { margin: 0; padding: 0; background: #050505; }
  }
  function isExpired(expStr){ return new Date(expStr + 'T23:59:59').getTime() < Date.now(); }
 
+ function updateBondUI(){
+   const sideEl = $('sideBondCount');
+   const badgeEl = $('bondCountBadge');
+   const runBtn = $('runBondPrintBtn');
+   if(!activeSession){
+     sideEl.textContent = 'Bond Count: —';
+     badgeEl.textContent = 'Bond Count Remaining: —';
+     return;
+   }
+   if(activeSession.role === 'admin'){
+     sideEl.textContent = 'Bond Count: Unlimited (Admin)';
+     badgeEl.textContent = 'Bond / RTC Count: Unlimited (Admin)';
+     badgeEl.style.color = '#69f0ae';
+     runBtn.disabled = false;
+     $('activeUserBadge').textContent = 'Admin Mode | Bond: ∞';
+   } else {
+     const c = Math.max(0, parseInt(activeSession.bondCount, 10) || 0);
+     sideEl.textContent = `Bond Count Remaining: ${c}`;
+     badgeEl.textContent = `Bond / RTC Count Remaining: ${c}`;
+     badgeEl.style.color = c > 0 ? '#69f0ae' : '#ff5252';
+     runBtn.disabled = c <= 0;
+     $('activeUserBadge').textContent = `User: ${activeSession.u} | Exp: ${activeSession.exp} | Bond: ${c}`;
+   }
+ }
+
  function applySession(session){
+   activeSession = session;
    if(!session){
      $('acmLoginGate').classList.remove('hidden');
      $('openAdminBtn').style.display = 'none';
      $('logoutBtn').style.display = 'none';
      $('activeUserBadge').textContent = '';
+     updateBondUI();
      return;
    }
    if(session.role === 'user' && isExpired(session.exp)){
@@ -939,13 +1058,8 @@ body { margin: 0; padding: 0; background: #050505; }
    }
    $('acmLoginGate').classList.add('hidden');
    $('logoutBtn').style.display = 'inline-block';
-   if(session.role === 'admin'){
-     $('openAdminBtn').style.display = 'inline-block';
-     $('activeUserBadge').textContent = 'Admin Mode';
-   } else {
-     $('openAdminBtn').style.display = 'none';
-     $('activeUserBadge').textContent = `User: ${session.u} | Expiry: ${session.exp}`;
-   }
+   $('openAdminBtn').style.display = session.role === 'admin' ? 'inline-block' : 'none';
+   updateBondUI();
  }
 
  async function attemptLogin(){
@@ -954,7 +1068,7 @@ body { margin: 0; padding: 0; background: #050505; }
    if(!u || !p){ $('loginError').textContent = 'Enter both username and password.'; return; }
 
    if(u === ADMIN_USER && p === ADMIN_PASS){
-     const sess = { role: 'admin', u: ADMIN_USER };
+     const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999 };
      sessionStorage.setItem('acm_session', JSON.stringify(sess));
      applySession(sess);
      return;
@@ -972,7 +1086,7 @@ body { margin: 0; padding: 0; background: #050505; }
        $('loginError').textContent = `Your subscription expired on ${found.exp}. Please contact Admin.`;
        return;
      }
-     const sess = { role: 'user', u: found.u, exp: found.exp };
+     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0 };
      sessionStorage.setItem('acm_session', JSON.stringify(sess));
      applySession(sess);
    } catch(err) {
@@ -997,10 +1111,10 @@ body { margin: 0; padding: 0; background: #050505; }
    const el = $('dbModeBanner');
    if(isOnlineDB()){
      el.style.background = '#0a2e1a'; el.style.color = '#69f0ae';
-     el.textContent = '🟢 ONLINE CLOUD DATABASE CONNECTED — Any user can log in from any PC with Username & Password.';
+     el.textContent = '🟢 ONLINE CLOUD DATABASE CONNECTED — Users, Subscriptions & Bond Counts sync online in real time.';
    } else {
      el.style.background = '#332200'; el.style.color = '#ffd54f';
-     el.textContent = '🟡 LOCAL MODE — Paste your free Firebase Realtime Database URL into FIREBASE_DB_URL in index.html to enable online login from any PC.';
+     el.textContent = '🟡 LOCAL MODE — Paste your free Firebase Realtime Database URL into FIREBASE_DB_URL.';
    }
  }
 
@@ -1008,19 +1122,22 @@ body { margin: 0; padding: 0; background: #050505; }
    const tb = $('adminUserTbody');
    tb.innerHTML = '';
    if(!usersDB.length){
-     tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888">No users created yet.</td></tr>';
+     tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888">No users created yet.</td></tr>';
      return;
    }
    usersDB.forEach((u, idx) => {
      const exp = isExpired(u.exp);
+     const bCount = parseInt(u.bondCount, 10) || 0;
      const tr = document.createElement('tr');
      tr.innerHTML = `
        <td><b>${u.u}</b></td>
        <td>${u.p}</td>
        <td>${u.plan} Mo</td>
        <td>${u.exp}</td>
+       <td><b style="color:#ffd54f">${bCount}</b></td>
        <td><span class="${exp ? 'badge-expired' : 'badge-active'}">${exp ? 'EXPIRED' : 'ACTIVE'}</span></td>
        <td>
+         <button class="mini-act save-fetch-btn" data-act="addbond" data-i="${idx}">+Bond</button>
          <button class="mini-act active" data-act="renew" data-i="${idx}">+1M</button>
          <button class="mini-act logout-btn" data-act="del" data-i="${idx}">Delete</button>
        </td>`;
@@ -1032,7 +1149,18 @@ body { margin: 0; padding: 0; background: #050505; }
        const i = parseInt(btn.dataset.i, 10), act = btn.dataset.act, usr = usersDB[i];
        if(!usr) return;
        try {
-         if(act === 'renew'){
+         if(act === 'addbond'){
+           const cur = parseInt(usr.bondCount, 10) || 0;
+           const addStr = prompt(`Current Bond Count for "${usr.u}": ${cur}\nEnter Bond Count to ADD (use negative to subtract):`, '10');
+           if(addStr === null) return;
+           const addNum = parseInt(addStr, 10);
+           if(isNaN(addNum)){ alert('Invalid number.'); return; }
+           usr.bondCount = Math.max(0, cur + addNum);
+           $('adminMsg').textContent = `Updating Bond Count for "${usr.u}" online...`;
+           await saveUserRecord(usr);
+           renderAdminTable();
+           $('adminMsg').textContent = `Updated Bond Count for "${usr.u}" to ${usr.bondCount} online!`;
+         } else if(act === 'renew'){
            const base = isExpired(usr.exp) ? new Date() : new Date(usr.exp + 'T00:00:00');
            base.setMonth(base.getMonth() + 1);
            usr.exp = base.toISOString().slice(0, 10);
@@ -1067,15 +1195,16 @@ body { margin: 0; padding: 0; background: #050505; }
  $('createUserBtn').onclick = async () => {
    const u = $('newUserName').value.trim(), p = $('newUserPass').value.trim();
    const plan = parseInt($('newUserPlan').value, 10) || 1;
+   const bondCount = Math.max(0, parseInt($('newUserBondCount').value, 10) || 0);
    if(!u || !p){ $('adminMsg').textContent = 'Enter username and password.'; return; }
    if(u.toLowerCase() === ADMIN_USER.toLowerCase()){ $('adminMsg').textContent = 'Cannot use admin username.'; return; }
    const exp = addMonthsISO(plan);
    $('adminMsg').textContent = 'Saving user online...';
    try {
-     await saveUserRecord({ u, p, plan, exp });
+     await saveUserRecord({ u, p, plan, exp, bondCount });
      renderAdminTable();
      $('newUserName').value = ''; $('newUserPass').value = '';
-     $('adminMsg').textContent = `User "${u}" saved online for ${plan} Month(s) (Expires: ${exp}). They can now log in from any PC!`;
+     $('adminMsg').textContent = `User "${u}" saved online (${plan} Mo, Expiry: ${exp}, Bond Count: ${bondCount}).`;
    } catch(err) {
      $('adminMsg').textContent = 'Error saving user: ' + err.message;
    }
@@ -1086,6 +1215,187 @@ body { margin: 0; padding: 0; background: #050505; }
    navigator.clipboard.writeText(url).then(() => {
      $('adminMsg').textContent = 'Copied Website Login URL! Send this link + Username & Password to your user.';
    }).catch(() => prompt('Copy Website Login URL:', url));
+ };
+
+ // ================= BOND / RTC EDITABLE TEXT LAYERS PRINT ENGINE =================
+ function bondFormatDate(date){
+   const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+   return date.getDate() + "-" + m[date.getMonth()] + "-" + date.getFullYear();
+ }
+ function bondFormatTime(date){
+   let h = date.getHours(), min = date.getMinutes();
+   const ampm = h >= 12 ? "PM" : "AM";
+   h = h % 12 || 12;
+   return h + ":" + (min < 10 ? "0" + min : min) + " " + ampm;
+ }
+ function resetBondFormValues(){
+   const rnd1 = Math.floor(Math.random() * 9000000) + 2000000;
+   $('bondText1').value = "IN-KA6323842" + rnd1 + "Y";
+   const now = new Date();
+   $('bondText2').value = bondFormatDate(now) + " " + bondFormatTime(now);
+   $('bondText3').value = "SELFPRINT (PU)/ ka-self/ JC ROAD/ KA-BV";
+   let rnd13 = "";
+   for(let i = 0; i < 13; i++) rnd13 += Math.floor(Math.random() * 10);
+   $('bondText4').value = "SUBIN-KAKA-SELF2" + rnd13 + "Y";
+   $('bondText6').value = "Article 4 Affidavit";
+   $('bondText7').value = "AFFIDAVIT";
+   $('bondText8').value = "0 (Zero)";
+   $('bondText12').value = "100 (One Hundred Only)";
+   $('bondStatus').textContent = 'Default bond values reloaded.';
+ }
+
+ async function syncActiveUserBondCount(){
+   if(!activeSession || activeSession.role === 'admin'){ updateBondUI(); return; }
+   try {
+     const fresh = await fetchSingleUser(activeSession.u);
+     if(fresh){
+       activeSession.bondCount = Math.max(0, parseInt(fresh.bondCount, 10) || 0);
+       activeSession.exp = fresh.exp || activeSession.exp;
+       sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+       updateBondUI();
+     }
+   } catch(err) {
+     $('bondStatus').textContent = 'Could not sync online count. Check internet connection.';
+   }
+ }
+
+ async function openBondModal(){
+   $('bondModal').classList.add('open');
+   if(!$('bondText1').value.trim()) resetBondFormValues();
+   $('bondStatus').textContent = 'Syncing online Bond count...';
+   await syncActiveUserBondCount();
+   $('bondStatus').textContent = activeSession && activeSession.role !== 'admin' && activeSession.bondCount <= 0
+     ? 'Bond Count is 0. Contact Admin to add more Bond count.'
+     : 'Ready. Edit fields and click "Run Bond / RTC & Print".';
+ }
+
+ function runBondPrintTab(){
+   const vals = [];
+   for(let i = 1; i <= 12; i++) vals[i] = ($('bondText' + i)?.value || '');
+   const text8FirstLetter = vals[8] ? vals[8].charAt(0) : '';
+   const text8RestOfText  = vals[8] ? vals[8].substring(1) : '';
+   const firstThreeNumbers = vals[12] ? vals[12].substring(0, 3) : '';
+   const restOfText        = vals[12] ? vals[12].substring(3) : '';
+
+   const newTab = window.open('', '_blank');
+   if(!newTab){
+     alert("Pop-up blocked! Please allow pop-ups for this site to print.");
+     return false;
+   }
+
+   newTab.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>Bond / RTC Print</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body { margin: 0; padding: 0; }
+  .a4 {
+    width: 210mm;
+    height: 297mm;
+    background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgANvH0qWhGkSVsMnyXrRWZ-cEk8em8M92CUqUi-KnkTmzu-DqNgYSmkG32I5lDSE2wG_8FnwVNTl2xESFpSw1JhRtTqxlc1dF9SeuhmHOJ6L10rICIHefPNnIU3FBS6IYrQXMwSupX_prp_QWSRaw9BEjRpAcQVEN8z5a0AKCnk9oT0fv6OGGyXe3dXz9E/s1600/Gemini_Generated_Image%20(2)%20-%20Copy.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .a4 div { position: absolute; left: 320px; font-size: 14px; font-family: Arial; }
+  #text1 { top: 264px; font-size: 16px; font-weight: bold; }
+  #text2 { top: 286px; }
+  #text3 { top: 309px; }
+  #text4 { top: 329px; }
+  #text5 { top: 351px; }
+  #text6 { top: 370px; }
+  #text7 { top: 391px; }
+  #text8 { top: 412px; }
+  #text9 { top: 448px; }
+  #text10 { top: 470px; }
+  #text11 { top: 490px; }
+  #text12 { top: 511px; }
+</style>
+</head>
+<body>
+  <div class="a4">
+    <div id="text1">${vals[1]}</div>
+    <div id="text2">${vals[2]}</div>
+    <div id="text3">${vals[3]}</div>
+    <div id="text4">${vals[4]}</div>
+    <div id="text5">${vals[5]}</div>
+    <div id="text6">${vals[6]}</div>
+    <div id="text7">${vals[7]}</div>
+    <div id="text8">${text8FirstLetter}<br>${text8RestOfText}</div>
+    <div id="text9">${vals[9]}</div>
+    <div id="text10">${vals[10]}</div>
+    <div id="text11">${vals[11]}</div>
+    <div id="text12">${firstThreeNumbers}<br>${restOfText}</div>
+  </div>
+</body>
+</html>`);
+   newTab.document.close();
+   setTimeout(() => { newTab.print(); }, 1500);
+   return true;
+ }
+
+ $('runBondPrintBtn').onclick = async () => {
+   if(!activeSession){ alert('Please log in first.'); return; }
+   if(activeSession.role === 'admin'){
+     runBondPrintTab();
+     $('bondStatus').textContent = 'Admin print opened (Unlimited Bond Count).';
+     return;
+   }
+
+   $('runBondPrintBtn').disabled = true;
+   $('bondStatus').textContent = 'Verifying online Bond count...';
+   try {
+     const fresh = await fetchSingleUser(activeSession.u);
+     if(!fresh){
+       $('bondStatus').textContent = 'Account not found online.';
+       return;
+     }
+     if(isExpired(fresh.exp)){
+       alert('Your subscription has expired. Please contact Admin.');
+       return;
+     }
+     const currentCount = Math.max(0, parseInt(fresh.bondCount, 10) || 0);
+     if(currentCount <= 0){
+       activeSession.bondCount = 0;
+       sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+       updateBondUI();
+       alert('You have reached the maximum allowed Bond / RTC Count (0 remaining). Contact Admin.');
+       $('bondStatus').textContent = 'Bond Count is 0. Contact Admin to add more.';
+       return;
+     }
+
+     const opened = runBondPrintTab();
+     if(!opened){
+       updateBondUI();
+       return;
+     }
+
+     fresh.bondCount = currentCount - 1;
+     await saveUserRecord(fresh);
+     activeSession.bondCount = fresh.bondCount;
+     sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+     updateBondUI();
+     $('bondStatus').textContent = `Printed! Online Bond Count Remaining: ${fresh.bondCount}`;
+     if(fresh.bondCount <= 0){
+       alert('Print started. You now have 0 Bond / RTC Count remaining.');
+     }
+   } catch(err) {
+     $('bondStatus').textContent = 'Error updating online Bond count: ' + err.message;
+     updateBondUI();
+   }
+ };
+
+ $('openBondModalBtn').onclick = openBondModal;
+ $('sideBondBtn').onclick = openBondModal;
+ $('closeBondModalBtn').onclick = () => $('bondModal').classList.remove('open');
+ $('bondReloadValuesBtn').onclick = resetBondFormValues;
+ $('bondRefreshCountBtn').onclick = async () => {
+   $('bondStatus').textContent = 'Syncing online count...';
+   await syncActiveUserBondCount();
+   $('bondStatus').textContent = 'Online Bond count synced!';
  };
  // ======================================================================================
 
