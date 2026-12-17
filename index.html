@@ -349,6 +349,7 @@ body { margin: 0; padding: 0; background: #050505; }
       <div class="top-right-controls">
         <span id="activeUserBadge" class="user-badge"></span>
         <button id="openAdminBtn" class="admin-btn" style="display:none">⚙ ADMIN PANEL</button>
+        <button id="openUsageReportTopBtn" class="admin-btn" style="display:none;background:linear-gradient(#7b1fa2,#4a148c);border-color:#ea80fc">📊 USAGE REPORT</button>
         <button id="openChangePwdBtn" class="admin-btn" style="display:none;background:linear-gradient(#00acc1,#006064);border-color:#80deea">🔑 Change Password</button>
         <button id="logoutBtn" class="logout-btn" style="display:none">Logout</button>
         <button id="toggleFsBtn" class="fs-toggle-btn">✕ Exit Full Screen</button>
@@ -381,6 +382,7 @@ body { margin: 0; padding: 0; background: #050505; }
       <button id="openImgToolsBtn" class="save-fetch-btn" style="background:linear-gradient(#00897b,#004d40);border-color:#80cbc4">🖼 IMAGE TOOLS</button>
       <button id="openRecoModalBtn" class="nav-pdf-btn" style="background:linear-gradient(#ff6f00,#e65100);border-color:#ffd54f">🧾 RECO (RECORD ROOM)</button>
       <button id="openEpanModalBtn" class="save-fetch-btn" style="background:linear-gradient(#1e88e5,#0d47a1);border-color:#90caf9">🪪 e-PAN STUDIO</button>
+      <button id="openNadaModalBtn" class="nav-pdf-btn" style="background:linear-gradient(#5e35b1,#311b92);border-color:#b39ddb">🏛 NADA</button>
       <button id="rotateBtn">ROTATE (0°)</button>
       <button id="zoomInBtn">ZOOM +</button>
       <button id="zoomOutBtn">ZOOM −</button>
@@ -600,6 +602,11 @@ body { margin: 0; padding: 0; background: #050505; }
         </div>
 
         <div class="box">
+          <h3>NADA (MR / IMR / NK5)</h3>
+          <button id="sideNadaBtn" style="width:100%;padding:7px;background:linear-gradient(#5e35b1,#311b92);border-color:#b39ddb">OPEN NADA</button>
+        </div>
+
+        <div class="box">
           <h3>PASSPORT PHOTO STUDIO</h3>
           <button id="sidePhotoStudioBtn" style="width:100%;padding:8px">OPEN PHOTO PRINT STUDIO</button>
           <div class="small" style="margin-top:6px">Includes Cropper, Brightness slider, PDF export, and Full A4 / 6 / 12 / 16 / 24 / 48 copy options.</div>
@@ -724,6 +731,7 @@ body { margin: 0; padding: 0; background: #050505; }
       <div id="adminMsg" style="color:#69f0ae;font-size:11px;font-weight:bold;min-height:16px;margin-top:8px"></div>
       <div class="modal-actions">
         <button id="refreshUsersBtn" class="nav-pdf-btn" style="margin-right:auto">↻ Refresh Online Users</button>
+        <button id="openUsageReportBtn" style="background:linear-gradient(#7b1fa2,#4a148c);border-color:#ea80fc">📊 Usage Report</button>
         <button id="copySiteUrlBtn" class="save-fetch-btn">Copy Website Login URL</button>
         <button id="closeAdminBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
       </div>
@@ -747,6 +755,99 @@ body { margin: 0; padding: 0; background: #050505; }
       <div class="modal-actions">
         <button id="editSvcCancelBtn" type="button" style="background:#444;border-color:#888;box-shadow:none">Cancel</button>
         <button id="editSvcSaveBtn" type="button" class="active" style="padding:7px 16px">💾 Save Services &amp; Counts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN USAGE REPORT MODAL -->
+  <div class="modal-backdrop" id="usageReportModal">
+    <div class="modal" style="width:min(1180px,97vw);height:min(93vh,880px);display:flex;flex-direction:column;background:#111">
+      <h3>📊 ADMIN USAGE REPORT — USER ACTIVITY, SERVICE COUNTS &amp; TIMINGS</h3>
+
+      <!-- Filters Bar -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#181822;border:1px solid #3a3a4a;border-radius:6px;padding:7px 9px;margin-bottom:8px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">User:
+            <select id="repFilterUser" class="inline-select" style="min-width:115px"><option value="ALL">All Users</option></select>
+          </label>
+          <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">Service:
+            <select id="repFilterSvc" class="inline-select" style="min-width:130px"><option value="ALL">All Services</option></select>
+          </label>
+          <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">Period:
+            <select id="repFilterRange" class="inline-select">
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d" selected>Last 30 Days</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Dates</option>
+            </select>
+          </label>
+          <span id="repCustomDateWrap" style="display:none;gap:4px;align-items:center">
+            <input id="repDateFrom" type="date" style="width:125px;background:#151515;border:1px solid #666;color:#fff;padding:3px 5px;border-radius:4px;font-size:11px">
+            <span style="color:#aaa;font-size:11px">to</span>
+            <input id="repDateTo" type="date" style="width:125px;background:#151515;border:1px solid #666;color:#fff;padding:3px 5px;border-radius:4px;font-size:11px">
+          </span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button id="repRefreshBtn" type="button" class="nav-pdf-btn" style="padding:5px 10px">↻ Refresh Online</button>
+          <button id="repExportCsvBtn" type="button" class="active" style="padding:5px 10px">📥 Export CSV</button>
+          <button id="repPrintBtn" type="button" class="save-fetch-btn" style="padding:5px 10px">🖨 Print Report</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div id="repKpiStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin-bottom:8px"></div>
+
+      <!-- View Switch Tabs -->
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <button id="repTabSummaryBtn" type="button" class="active" style="padding:5px 12px">👥 User-Wise Summary</button>
+        <button id="repTabLogsBtn" type="button" style="background:#263238;border-color:#78909c;box-shadow:none;padding:5px 12px">🕒 Detailed Timings Log</button>
+        <span id="repStatusMsg" style="margin-left:auto;font-size:11px;color:#80d8ff;font-weight:bold"></span>
+      </div>
+
+      <!-- Tab 1: User-Wise Summary Table -->
+      <div id="repSummaryWrap" class="admin-table-wrap" style="flex:1;max-height:none">
+        <table class="admin-tbl">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Total</th>
+              <th>Ration Card</th>
+              <th>Certificate</th>
+              <th>ID Card</th>
+              <th>Photo</th>
+              <th>Bond</th>
+              <th>Voter MN</th>
+              <th>DE CER</th>
+              <th>RTC</th>
+              <th>e-PAN</th>
+              <th>PDF/Img/RECO</th>
+              <th>Last Active Timing</th>
+            </tr>
+          </thead>
+          <tbody id="repSummaryTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: Detailed Activity Log Table -->
+      <div id="repLogsWrap" class="admin-table-wrap" style="display:none;flex:1;max-height:none">
+        <table class="admin-tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date &amp; Time</th>
+              <th>Username</th>
+              <th>Service</th>
+              <th>Details / Action</th>
+            </tr>
+          </thead>
+          <tbody id="repLogsTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button id="repClearLogsBtn" type="button" class="logout-btn" style="margin-right:auto;padding:5px 10px">🗑 Clear All Logs</button>
+        <button id="closeUsageReportBtn" type="button" style="background:#444;border-color:#888;box-shadow:none">Close</button>
       </div>
     </div>
   </div>
@@ -1347,6 +1448,59 @@ body { margin: 0; padding: 0; background: #050505; }
     </div>
   </div>
 
+  <!-- ================= NADA MODAL (ONLY URL 2, 3 & 5 + FEATURES) ================= -->
+  <div class="modal-backdrop" id="nadaModal">
+    <div class="modal" style="width:min(1340px,98vw);height:min(95vh,920px);display:flex;flex-direction:column;background:#111;padding:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #333;flex-wrap:wrap">
+        <h3 style="margin:0;border:none;padding:0;text-align:left">🏛 NADA — MR, IMR &amp; NK5 STUDIO</h3>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+          <span id="nadaCountBadge" style="color:#69f0ae;font-weight:bold;font-size:11px;margin-right:6px">NADA Count: —</span>
+          <select id="nadaUrlSelect" class="inline-select" style="max-width:420px">
+            <option value="url2">2. MR Mutation Extract (landrecords.karnataka.gov.in/Service11/MR_MutationExtract.aspx)</option>
+            <option value="url3">3. IMR Pages (rtc.karnataka.gov.in/service78/IMRPages.aspx?id=1)</option>
+            <option value="url5">5. NK5 Intermediate (rtc.karnataka.gov.in/Service78/App_IntermediateNK5.aspx)</option>
+          </select>
+          <button id="nadaReloadBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 9px">↻ Reload</button>
+          <button id="nadaOpenTabBtn" type="button" class="nav-pdf-btn" style="padding:4px 9px">↗ Open in New Tab</button>
+          <button id="closeNadaModalBtn" type="button" style="background:#444;border-color:#888;box-shadow:none;padding:4px 12px">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Action Bar for Selected URL (2, 3 or 5) -->
+      <div id="nadaActionBar" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#181824;border:1px solid #445;border-radius:6px;padding:7px 9px;margin-bottom:6px">
+        <!-- URL 2 Actions -->
+        <div id="nadaActsUrl2" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button id="nadaBtnMrPay" type="button" class="save-fetch-btn" style="padding:6px 14px">MR pay (Remove Head)</button>
+        </div>
+
+        <!-- URL 3 Actions -->
+        <div id="nadaActsUrl3" style="display:none;gap:6px;flex-wrap:wrap;align-items:center">
+          <button id="nadaBtnImrPay" type="button" class="active" style="padding:6px 14px">IMR pay (Signer + Ref No + Print)</button>
+        </div>
+
+        <!-- URL 5 Actions (NK5) -->
+        <div id="nadaActsUrl5" style="display:none;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center">
+          <button id="nadaBtnNkPay" type="button" class="save-fetch-btn" style="padding:5px 10px">nk pay (TotalGS=0)</button>
+          <button id="nadaBtnNk5Pay" type="button" class="active" style="padding:5px 10px">Nk5 Pay (Fees=0)</button>
+          <button id="nadaBtnOtcPrint" type="button" class="nav-pdf-btn" style="padding:5px 10px">OTC PRINT</button>
+          <button id="nadaBtnWithoutOtp" type="button" style="background:linear-gradient(#e91e63,#880e4f);border-color:#f48fb1;padding:5px 10px">WITH OUT OTP</button>
+          <button id="nadaBtnDetailsOtp" type="button" class="nav-pdf-btn" style="padding:5px 10px">DETAILS OTP</button>
+          <button id="nadaBtnResiNk5" type="button" style="background:linear-gradient(#00897b,#004d40);border-color:#80cbc4;padding:5px 10px">ResiNK5</button>
+          <button id="nadaBtnOrgEsWithout" type="button" class="save-fetch-btn" style="padding:5px 10px">ORG ES WITHOUT</button>
+          <button id="nadaBtnWithoutEs" type="button" style="background:linear-gradient(#7b1fa2,#4a148c);border-color:#ea80fc;padding:5px 10px">With Out ES</button>
+          <button id="nadaBtnSkipMoEm" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 10px">Skip MoEm</button>
+        </div>
+      </div>
+
+      <!-- Embedded Portal Frame -->
+      <div style="flex:1;min-height:0;border:1px solid #444;border-radius:6px;overflow:hidden;background:#fff">
+        <iframe id="nadaPortalIframe" title="NADA Portal" style="width:100%;height:100%;border:none;display:block;background:#fff" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-downloads allow-modals"></iframe>
+      </div>
+
+      <div id="nadaStatus" style="color:#b39ddb;font-weight:bold;font-size:11px;text-align:center;min-height:16px;margin-top:5px">Select URL 2 (MR), URL 3 (IMR), or URL 5 (NK5) and click an action button.</div>
+    </div>
+  </div>
+
   <!-- ================= e-PAN CARD PRINT STUDIO MODAL ================= -->
   <div class="modal-backdrop" id="epanModal">
     <div class="modal" style="width:min(1340px,98vw);height:min(95vh,920px);display:flex;flex-direction:column;background:#111;padding:10px">
@@ -1910,6 +2064,8 @@ body { margin: 0; padding: 0; background: #050505; }
    applySession(null);
  };
  window.__acmAuth = {
+   dbBase,
+   isOnlineDB,
    getSession: () => activeSession,
    setSession: (s) => applySession(s),
    getUsersDB: () => usersDB,
@@ -6512,7 +6668,8 @@ body { margin: 0; padding: 0; background: #050505; }
     { key: 'pdfTools',    label: 'PDF Tools',        tbIds: ['openPdfToolsBtn'],     sideBtnId: 'sidePdfToolsBtn',    actionIds: ['pdfWsRunBtn'] },
     { key: 'imgTools',    label: 'Image Tools',      tbIds: ['openImgToolsBtn'],     sideBtnId: 'sideImgToolsBtn',    actionIds: ['imgWsRunBtn'] },
     { key: 'reco',        label: 'RECO (Record)',    tbIds: ['openRecoModalBtn'],    sideBtnId: 'sideRecoBtn',        actionIds: ['recoSavePdfBtn','recoPrintPdfBtn'] },
-    { key: 'epan',        label: 'e-PAN Studio',     tbIds: ['openEpanModalBtn'],    sideBtnId: 'sideEpanBtn',        actionIds: [] }
+    { key: 'epan',        label: 'e-PAN Studio',     tbIds: ['openEpanModalBtn'],    sideBtnId: 'sideEpanBtn',        actionIds: [] },
+    { key: 'nada',        label: 'NADA',             tbIds: ['openNadaModalBtn'],    sideBtnId: 'sideNadaBtn',        actionIds: ['nadaBtnMrPay','nadaBtnImrPay','nadaBtnNkPay','nadaBtnNk5Pay','nadaBtnOtcPrint','nadaBtnWithoutOtp','nadaBtnDetailsOtp','nadaBtnOrgEsWithout','nadaBtnWithoutEs'] }
   ];
 
   function normalizeUserServicesAndCounts(u) {
@@ -6948,6 +7105,696 @@ body { margin: 0; padding: 0; background: #050505; }
   if (window.__acmAuth) {
     applyUserFeatureAccessAndBadges(window.__acmAuth.getSession());
   }
+})();
+</script>
+
+<script>
+// ==================== ADMIN USAGE REPORT & ACTIVITY LOGGING SYSTEM ====================
+(() => {
+  const $ = id => document.getElementById(id);
+  const LOG_STORAGE_KEY = 'acm_usage_logs_v1';
+
+  const SVC_LABELS = {
+    cardPrint:   'ID Card Print',
+    photoPrint:  'Photo Print',
+    rationCard:  'Ration Card',
+    bondPrint:   'Bond / RTC',
+    voterMn:     'New Voter MN',
+    deCer:       'DE CER',
+    certificate: 'Certificate',
+    rtcPrint:    'RTC Print',
+    pdfTools:    'PDF Tools',
+    imgTools:    'Image Tools',
+    reco:        'RECO (Record)',
+    epan:        'e-PAN Studio',
+    nada:        'NADA (MR/IMR/NK5)'
+  };
+
+  let cachedLogs = [];
+
+  function localDateISO(d) {
+    const dt = d ? new Date(d) : new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatTiming(ts) {
+    try {
+      return new Date(ts).toLocaleString('en-IN', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: true
+      });
+    } catch {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function readLocalLogs() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function writeLocalLogs(arr) {
+    try {
+      // Keep latest 3000 records locally to avoid quota issues
+      const trimmed = arr.slice(-3000);
+      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(trimmed));
+    } catch {}
+  }
+
+  async function logUsageEvent(svcKey, detail = '') {
+    const auth = window.__acmAuth;
+    const sess = auth ? auth.getSession() : null;
+    if (!sess || !sess.u) return;
+
+    const now = Date.now();
+    const id = `log_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    const entry = {
+      id,
+      user: sess.u,
+      role: sess.role || 'user',
+      service: svcKey,
+      serviceLabel: SVC_LABELS[svcKey] || svcKey,
+      detail: String(detail || '').slice(0, 120),
+      ts: now,
+      dateISO: localDateISO(now),
+      timeStr: formatTiming(now)
+    };
+
+    const local = readLocalLogs();
+    local.push(entry);
+    writeLocalLogs(local);
+    cachedLogs.push(entry);
+
+    if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
+      try {
+        await fetch(`${auth.dbBase()}/usageLogs/${encodeURIComponent(id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+      } catch (err) {
+        console.warn('Online usage log sync failed:', err);
+      }
+    }
+  }
+
+  // Expose globally
+  window.__acmLogUsage = logUsageEvent;
+
+  // ==================== HOOK ALL 12 SERVICES FOR AUTOMATIC LOGGING ====================
+  function attachLogHook(el, svcKey, detailFn) {
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      // Only log if not blocked by count guard
+      if (e.defaultPrevented) return;
+      const auth = window.__acmAuth;
+      const sess = auth ? auth.getSession() : null;
+      if (!sess) return;
+      if (sess.role !== 'admin') {
+        // Skip logging if legacy button was disabled (0 count)
+        if (el.disabled) return;
+      }
+      const det = typeof detailFn === 'function' ? detailFn(el) : (detailFn || el.textContent.trim());
+      logUsageEvent(svcKey, det);
+    }, false);
+  }
+
+  // 1. ID Card Print
+  ['printBtn','multiCardPrintBtn','printBothBtn','saveFrontBtn','saveBackBtn','downloadPdfBtn'].forEach(id => {
+    attachLogHook($(id), 'cardPrint', el => {
+      const preset = $('cardPresetSelect') ? $('cardPresetSelect').value.toUpperCase() : '';
+      return `${el.textContent.trim()}${preset ? ' (' + preset + ')' : ''}`;
+    });
+  });
+
+  // 2. Photo Print
+  ['psPrintBtn','psDownloadPdfBtn'].forEach(id => {
+    attachLogHook($(id), 'photoPrint', el => {
+      const copies = $('psCopyOption') ? $('psCopyOption').value + ' Copies' : '';
+      return `${el.textContent.trim()}${copies ? ' (' + copies + ')' : ''}`;
+    });
+  });
+
+  // 3. Ration Card
+  document.querySelectorAll('[data-ration-print]').forEach(btn => {
+    attachLogHook(btn, 'rationCard', el => `Ration Card ${el.dataset.rationPrint || ''}`);
+  });
+
+  // 4. Bond / RTC
+  attachLogHook($('runBondPrintBtn'), 'bondPrint', () => {
+    const p = $('bondText5') ? $('bondText5').value.trim() : '';
+    return p ? `Bond Print (${p})` : 'Bond / RTC Print';
+  });
+
+  // 5. New Voter MN
+  attachLogHook($('runVoterMnBtn'), 'voterMn', () => {
+    const t = document.querySelector('input[name="voterMnType"]:checked');
+    return `Voter MN (${t ? t.value.toUpperCase() : 'FATHER'})`;
+  });
+
+  // 6. DE CER
+  attachLogHook($('deCerSavePdfBtn'), 'deCer', 'DE CER Save PDF');
+  attachLogHook($('deCerPrintBtn'), 'deCer', 'DE CER Print');
+
+  // 7. Certificate (captures exact active certificate name)
+  ['certSavePdfBtn','certQuickPdfBtn','certPrintBtn'].forEach(id => {
+    attachLogHook($(id), 'certificate', el => {
+      const activeTab = document.querySelector('#certNavList .cert-tab-btn.active');
+      const certName = activeTab ? activeTab.textContent.trim() : 'Certificate';
+      return `${certName} — ${el.textContent.trim()}`;
+    });
+  });
+
+  // 8. RTC Print
+  attachLogHook($('rtcRunPrintBtn'), 'rtcPrint', 'RTC Watermark Print');
+
+  // 9. PDF Tools
+  attachLogHook($('pdfWsRunBtn'), 'pdfTools', () => {
+    const t = $('pdfWsTitle') ? $('pdfWsTitle').textContent.trim() : 'PDF Tool';
+    return t || 'PDF Tool';
+  });
+
+  // 10. Image Tools
+  attachLogHook($('imgWsRunBtn'), 'imgTools', () => {
+    const t = $('imgWsTitle') ? $('imgWsTitle').textContent.trim() : 'Image Tool';
+    return t || 'Image Tool';
+  });
+
+  // 11. RECO (Record Room)
+  attachLogHook($('recoSavePdfBtn'), 'reco', () => {
+    const appNo = $('recoAppNo') ? $('recoAppNo').value.trim() : '';
+    return `RECO Save PDF${appNo ? ' (#' + appNo + ')' : ''}`;
+  });
+  attachLogHook($('recoPrintPdfBtn'), 'reco', () => {
+    const appNo = $('recoAppNo') ? $('recoAppNo').value.trim() : '';
+    return `RECO Print PDF${appNo ? ' (#' + appNo + ')' : ''}`;
+  });
+
+  // 12. e-PAN Studio (inside iframe)
+  const epanIfr = $('epanStudioIframe');
+  if (epanIfr) {
+    epanIfr.addEventListener('load', () => {
+      try {
+        const dlBtn = epanIfr.contentDocument && epanIfr.contentDocument.getElementById('btn-download-pdf');
+        if (dlBtn) {
+          dlBtn.addEventListener('click', (e) => {
+            if (e.defaultPrevented) return;
+            const panEl = epanIfr.contentDocument.getElementById('input-pan');
+            const panVal = panEl ? panEl.value.trim().toUpperCase() : '';
+            logUsageEvent('epan', panVal ? `e-PAN PDF (${panVal})` : 'e-PAN PDF');
+          }, false);
+        }
+      } catch {}
+    });
+  }
+
+  // ==================== FETCH & RENDER USAGE REPORT ====================
+  async function fetchAllUsageLogs() {
+    const auth = window.__acmAuth;
+    let list = readLocalLogs();
+    if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
+      try {
+        const res = await fetch(`${auth.dbBase()}/usageLogs.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            const remote = Object.values(data).filter(x => x && x.ts && x.user);
+            const map = new Map();
+            list.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
+            remote.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
+            list = Array.from(map.values());
+            writeLocalLogs(list);
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load online usage logs:', err);
+      }
+    }
+    list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    cachedLogs = list;
+    return list;
+  }
+
+  function populateFilterDropdowns() {
+    const auth = window.__acmAuth;
+    const userSel = $('repFilterUser');
+    const svcSel = $('repFilterSvc');
+    if (!userSel || !svcSel) return;
+
+    const prevUser = userSel.value || 'ALL';
+    const userSet = new Set();
+    if (auth && auth.getUsersDB) {
+      auth.getUsersDB().forEach(u => { if (u && u.u) userSet.add(u.u); });
+    }
+    cachedLogs.forEach(l => { if (l.user) userSet.add(l.user); });
+
+    userSel.innerHTML = '<option value="ALL">All Users</option>';
+    Array.from(userSet).sort((a, b) => a.localeCompare(b)).forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u;
+      opt.textContent = u;
+      userSel.appendChild(opt);
+    });
+    if (Array.from(userSel.options).some(o => o.value === prevUser)) userSel.value = prevUser;
+
+    if (svcSel.options.length <= 1) {
+      Object.entries(SVC_LABELS).forEach(([k, label]) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = label;
+        svcSel.appendChild(opt);
+      });
+    }
+  }
+
+  function getFilteredLogs() {
+    const uVal = $('repFilterUser') ? $('repFilterUser').value : 'ALL';
+    const sVal = $('repFilterSvc') ? $('repFilterSvc').value : 'ALL';
+    const range = $('repFilterRange') ? $('repFilterRange').value : '30d';
+
+    const today = localDateISO();
+    let fromISO = '0000-00-00';
+    let toISO = '9999-12-31';
+
+    if (range === 'today') {
+      fromISO = today;
+      toISO = today;
+    } else if (range === '7d') {
+      const d = new Date(); d.setDate(d.getDate() - 6);
+      fromISO = localDateISO(d);
+      toISO = today;
+    } else if (range === '30d') {
+      const d = new Date(); d.setDate(d.getDate() - 29);
+      fromISO = localDateISO(d);
+      toISO = today;
+    } else if (range === 'custom') {
+      fromISO = ($('repDateFrom') && $('repDateFrom').value) || '0000-00-00';
+      toISO = ($('repDateTo') && $('repDateTo').value) || '9999-12-31';
+    }
+
+    return cachedLogs.filter(l => {
+      if (uVal !== 'ALL' && l.user !== uVal) return false;
+      if (sVal !== 'ALL' && l.service !== sVal) return false;
+      const dIso = l.dateISO || localDateISO(l.ts);
+      if (dIso < fromISO || dIso > toISO) return false;
+      return true;
+    });
+  }
+
+  function renderReportTables() {
+    const logs = getFilteredLogs();
+
+    // 1. KPI Strip
+    const uniqueUsers = new Set(logs.map(l => l.user)).size;
+    const cntBySvc = {};
+    Object.keys(SVC_LABELS).forEach(k => cntBySvc[k] = 0);
+    logs.forEach(l => { cntBySvc[l.service] = (cntBySvc[l.service] || 0) + 1; });
+
+    const kpis = [
+      { label: 'Total Uses',     val: logs.length, color: '#69f0ae' },
+      { label: 'Active Users',   val: uniqueUsers, color: '#80d8ff' },
+      { label: 'Ration Cards',   val: cntBySvc.rationCard, color: '#ffd54f' },
+      { label: 'Certificates',   val: cntBySvc.certificate, color: '#ea80fc' },
+      { label: 'RTC / Bond / DE',val: cntBySvc.rtcPrint + cntBySvc.bondPrint + cntBySvc.deCer, color: '#a5d6a7' },
+      { label: 'Voter / e-PAN',  val: cntBySvc.voterMn + cntBySvc.epan, color: '#64ffda' },
+      { label: 'Card / Photo',   val: cntBySvc.cardPrint + cntBySvc.photoPrint, color: '#ff8ce2' }
+    ];
+    const kpiStrip = $('repKpiStrip');
+    if (kpiStrip) {
+      kpiStrip.innerHTML = kpis.map(k => `
+        <div style="background:#181822;border:1px solid #333;border-radius:6px;padding:7px 8px;text-align:center">
+          <div style="font-size:10px;color:#aaa;font-weight:bold;text-transform:uppercase">${k.label}</div>
+          <div style="font-size:18px;font-weight:bold;color:${k.color};margin-top:2px">${k.val}</div>
+        </div>
+      `).join('');
+    }
+
+    // 2. User-Wise Summary Table
+    const byUser = new Map();
+    logs.forEach(l => {
+      if (!byUser.has(l.user)) {
+        byUser.set(l.user, {
+          user: l.user, total: 0, lastTs: 0, lastTimeStr: '—',
+          c: { rationCard:0, certificate:0, cardPrint:0, photoPrint:0, bondPrint:0, voterMn:0, deCer:0, rtcPrint:0, epan:0, other:0 }
+        });
+      }
+      const rec = byUser.get(l.user);
+      rec.total++;
+      if ((l.ts || 0) > rec.lastTs) {
+        rec.lastTs = l.ts || 0;
+        rec.lastTimeStr = l.timeStr || formatTiming(l.ts);
+      }
+      if (rec.c[l.service] !== undefined) rec.c[l.service]++;
+      else rec.c.other++;
+    });
+
+    const sumBody = $('repSummaryTbody');
+    if (sumBody) {
+      const rows = Array.from(byUser.values()).sort((a, b) => b.total - a.total);
+      if (!rows.length) {
+        sumBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:#888;padding:18px">No usage records found for this filter.</td></tr>';
+      } else {
+        sumBody.innerHTML = rows.map(r => `
+          <tr>
+            <td><a href="#" class="rep-user-jump" data-u="${r.user}" style="color:#80d8ff;font-weight:bold;text-decoration:underline">${r.user}</a></td>
+            <td><b style="color:#69f0ae">${r.total}</b></td>
+            <td><b style="color:${r.c.rationCard ? '#ffd54f' : '#666'}">${r.c.rationCard}</b></td>
+            <td><b style="color:${r.c.certificate ? '#ea80fc' : '#666'}">${r.c.certificate}</b></td>
+            <td>${r.c.cardPrint}</td>
+            <td>${r.c.photoPrint}</td>
+            <td>${r.c.bondPrint}</td>
+            <td>${r.c.voterMn}</td>
+            <td>${r.c.deCer}</td>
+            <td>${r.c.rtcPrint}</td>
+            <td>${r.c.epan}</td>
+            <td>${r.c.other}</td>
+            <td style="font-size:10px;color:#ccc;white-space:nowrap">${r.lastTimeStr}</td>
+          </tr>
+        `).join('');
+
+        sumBody.querySelectorAll('.rep-user-jump').forEach(a => {
+          a.onclick = (e) => {
+            e.preventDefault();
+            if ($('repFilterUser')) $('repFilterUser').value = a.dataset.u;
+            switchReportTab('logs');
+            renderReportTables();
+          };
+        });
+      }
+    }
+
+    // 3. Detailed Activity Log Table
+    const logBody = $('repLogsTbody');
+    if (logBody) {
+      if (!logs.length) {
+        logBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;padding:18px">No activity logs recorded yet.</td></tr>';
+      } else {
+        logBody.innerHTML = logs.slice(0, 1000).map((l, i) => `
+          <tr>
+            <td style="color:#888">${i + 1}</td>
+            <td style="white-space:nowrap;color:#ffd54f;font-size:10.5px">${l.timeStr || formatTiming(l.ts)}</td>
+            <td><b>${l.user}</b></td>
+            <td><span style="background:#1e293b;color:#80d8ff;border:1px solid #334155;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold">${l.serviceLabel || SVC_LABELS[l.service] || l.service}</span></td>
+            <td style="color:#ddd">${l.detail || '—'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    if ($('repStatusMsg')) {
+      $('repStatusMsg').textContent = `Showing ${logs.length} record(s) across ${uniqueUsers} user(s)`;
+    }
+  }
+
+  function switchReportTab(tab) {
+    const isSum = tab === 'summary';
+    if ($('repSummaryWrap')) $('repSummaryWrap').style.display = isSum ? '' : 'none';
+    if ($('repLogsWrap')) $('repLogsWrap').style.display = isSum ? 'none' : '';
+    if ($('repTabSummaryBtn')) {
+      $('repTabSummaryBtn').className = isSum ? 'active' : '';
+      $('repTabSummaryBtn').style.cssText = isSum ? 'padding:5px 12px' : 'background:#263238;border-color:#78909c;box-shadow:none;padding:5px 12px';
+    }
+    if ($('repTabLogsBtn')) {
+      $('repTabLogsBtn').className = !isSum ? 'active' : '';
+      $('repTabLogsBtn').style.cssText = !isSum ? 'padding:5px 12px' : 'background:#263238;border-color:#78909c;box-shadow:none;padding:5px 12px';
+    }
+  }
+
+  async function openUsageReportModal() {
+    const auth = window.__acmAuth;
+    const sess = auth ? auth.getSession() : null;
+    if (!sess || sess.role !== 'admin') {
+      alert('Admin access required.');
+      return;
+    }
+    $('usageReportModal').classList.add('open');
+    if ($('repStatusMsg')) $('repStatusMsg').textContent = 'Loading online usage logs...';
+    if (auth.loadUsersDB) await auth.loadUsersDB();
+    await fetchAllUsageLogs();
+    populateFilterDropdowns();
+    renderReportTables();
+  }
+
+  // Export CSV
+  function exportReportCsv() {
+    const logs = getFilteredLogs();
+    if (!logs.length) { alert('No usage records to export.'); return; }
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['Date & Time', 'Date (ISO)', 'Username', 'Service', 'Details'];
+    const rows = logs.map(l => [l.timeStr || formatTiming(l.ts), l.dateISO || localDateISO(l.ts), l.user, l.serviceLabel || l.service, l.detail || ''].map(esc).join(','));
+    const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Usage_Report_${localDateISO()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  // Print Report
+  function printUsageReport() {
+    const logs = getFilteredLogs();
+    const w = window.open('', '_blank');
+    if (!w) { alert('Pop-up blocked! Allow pop-ups to print the report.'); return; }
+    const sumHtml = $('repSummaryWrap') ? $('repSummaryWrap').innerHTML : '';
+    const logRows = logs.slice(0, 1000).map((l, i) => `<tr><td>${i+1}</td><td>${l.timeStr || formatTiming(l.ts)}</td><td><b>${l.user}</b></td><td>${l.serviceLabel || l.service}</td><td>${l.detail || '—'}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AI CARD MASTER PRO — Usage Report</title>
+      <style>
+        body{font-family:Arial,sans-serif;font-size:11px;color:#000;margin:16px}
+        h2{margin:0 0 4px;text-align:center}
+        .sub{text-align:center;color:#555;margin-bottom:14px;font-size:11px}
+        h3{margin:14px 0 6px;border-bottom:1px solid #333;padding-bottom:3px}
+        table{width:100%;border-collapse:collapse;margin-bottom:14px}
+        th,td{border:1px solid #999;padding:4px 6px;text-align:left}
+        th{background:#eee}
+        a{color:#000;text-decoration:none}
+      </style></head><body>
+      <h2>AI CARD MASTER PRO — USER USAGE REPORT</h2>
+      <div class="sub">Generated: ${formatTiming(Date.now())} | Records: ${logs.length}</div>
+      <h3>User-Wise Service Summary</h3>
+      ${sumHtml}
+      <h3>Detailed Activity Timings Log</h3>
+      <table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Username</th><th>Service</th><th>Details</th></tr></thead><tbody>${logRows || '<tr><td colspan="5">No records</td></tr>'}</tbody></table>
+      <script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script>
+      </body></html>`);
+    w.document.close();
+  }
+
+  // Wire UI Events
+  if ($('openUsageReportBtn')) $('openUsageReportBtn').onclick = openUsageReportModal;
+  if ($('openUsageReportTopBtn')) $('openUsageReportTopBtn').onclick = openUsageReportModal;
+  if ($('closeUsageReportBtn')) $('closeUsageReportBtn').onclick = () => $('usageReportModal').classList.remove('open');
+  if ($('repRefreshBtn')) $('repRefreshBtn').onclick = openUsageReportModal;
+  if ($('repExportCsvBtn')) $('repExportCsvBtn').onclick = exportReportCsv;
+  if ($('repPrintBtn')) $('repPrintBtn').onclick = printUsageReport;
+  if ($('repTabSummaryBtn')) $('repTabSummaryBtn').onclick = () => switchReportTab('summary');
+  if ($('repTabLogsBtn')) $('repTabLogsBtn').onclick = () => switchReportTab('logs');
+
+  if ($('repFilterUser')) $('repFilterUser').onchange = renderReportTables;
+  if ($('repFilterSvc')) $('repFilterSvc').onchange = renderReportTables;
+  if ($('repDateFrom')) $('repDateFrom').onchange = renderReportTables;
+  if ($('repDateTo')) $('repDateTo').onchange = renderReportTables;
+  if ($('repFilterRange')) $('repFilterRange').onchange = () => {
+    const isCustom = $('repFilterRange').value === 'custom';
+    if ($('repCustomDateWrap')) $('repCustomDateWrap').style.display = isCustom ? 'inline-flex' : 'none';
+    renderReportTables();
+  };
+
+  if ($('repClearLogsBtn')) $('repClearLogsBtn').onclick = async () => {
+    if (!confirm('Clear ALL usage logs permanently (both online and local)?')) return;
+    cachedLogs = [];
+    writeLocalLogs([]);
+    const auth = window.__acmAuth;
+    if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
+      try {
+        await fetch(`${auth.dbBase()}/usageLogs.json`, { method: 'DELETE' });
+      } catch (err) {
+        alert('Error clearing online logs: ' + err.message);
+      }
+    }
+    renderReportTables();
+    if ($('repStatusMsg')) $('repStatusMsg').textContent = 'All usage logs cleared.';
+  };
+
+  // Show/hide top Usage Report button based on Admin session
+  function syncReportBtnVis(sess) {
+    const btn = $('openUsageReportTopBtn');
+    if (btn) btn.style.display = (sess && sess.role === 'admin') ? 'inline-block' : 'none';
+  }
+  window.addEventListener('acm:session-changed', e => syncReportBtnVis(e.detail));
+  if (window.__acmAuth) syncReportBtnVis(window.__acmAuth.getSession());
+})();
+</script>
+
+<script>
+// ==================== NADA (URL 2, 3 & 5 + FEATURES) CONTROLLER ====================
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const NADA_URLS = {
+    url2: 'https://landrecords.karnataka.gov.in/Service11/MR_MutationExtract.aspx',
+    url3: 'https://rtc.karnataka.gov.in/service78/IMRPages.aspx?id=1',
+    url5: 'https://rtc.karnataka.gov.in/Service78/App_IntermediateNK5.aspx'
+  };
+
+  const NADA_SCRIPTS = {
+    mrPay: `document.querySelector("head") && document.querySelector("head").remove();`,
+    imrPay: `(function(){
+      function waitForElement(selector, callback) {
+        var tries = 0;
+        var interval = setInterval(function() {
+          var element = document.querySelector(selector);
+          if (element || ++tries > 50) {
+            clearInterval(interval);
+            if (element) callback(element);
+          }
+        }, 100);
+      }
+      waitForElement("#iFrameViewIMR", function(iframe) {
+        var iFrameDocument = iframe.contentWindow.document;
+        var headElement = iFrameDocument.querySelector('head');
+        if (headElement) headElement.remove();
+        var imageElement = iFrameDocument.querySelector("#htmlpage > div > div > div > div > div > figure > img");
+        if (imageElement) {
+          imageElement.src = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgjA0veq1qh8XmoesK9xZaoB4QSzIHS_bWrocNqkjzOCeTlitaNXeZ9NKDb7Q1bVDl4iMK7E_4AmZRt9hV-S0aXfc8kl-l7n_DHsyfHERNLZt1cBoRQJnmRqp2IH5N7cXAmtICRq5XDubWJ8G0XgCcqvHVQqd277zxJ4mJv-DfLACz386nOKWcS6rP3xbM0/s320/123_Signer.JPEG";
+        }
+        var targetElement = iFrameDocument.querySelector("#htmlpage > div > div > div > div > div > table.noBorder > tbody > tr > td:nth-child(1)");
+        function genStr(len, chars){ let r=""; for(let i=0;i<len;i++) r+=chars.charAt(Math.floor(Math.random()*chars.length)); return r; }
+        function genNum(d){ const min=Math.pow(10,d-1), max=Math.pow(10,d)-1; return Math.floor(min+Math.random()*(max-min+1)); }
+        var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        var newContent = "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ: IMR" + genNum(3)+genStr(1,A)+genNum(1)+genStr(5,A)+genNum(1)+genStr(1,A)+genNum(1)+genStr(1,A)+genNum(1);
+        if (targetElement) targetElement.textContent = newContent;
+      });
+      var targetElementToUpdate = document.querySelector("#ViewIMRModal > div > div.card.card-primary > div > div > div.col-md-11");
+      if (targetElementToUpdate) {
+        targetElementToUpdate.innerHTML = '<h6 class="text-white">Preview</h6><button type="button" id="btnPrint_own" class="btn btn-secondary" onclick="document.getElementById(\\'iFrameViewIMR\\').contentWindow.print()">Print</button>';
+      }
+    })();`,
+    nkPay: `var el = document.querySelector("#ctl00_ContentPlaceHolderNK_txtTotalGSrs"); if(el) el.value = "0";`,
+    nk5Pay: `var el = document.querySelector('#ServiceFees'); if(el) el.value = '0';`,
+    otcPrint: `var el = document.querySelector('#Re_btn_payment_options'); if(el) el.style.display = 'block';`,
+    withoutOtp: `(function(){
+      const btn = document.querySelector("#btnGoTab2");
+      if(btn) btn.disabled = !btn.disabled;
+      ["#AddressK1","#AddressK2","#AddressK3","#PinCode","#Income","#AplificantNameK"].forEach(s => { const x = document.querySelector(s); if(x) x.readOnly = false; });
+      const sf = document.querySelector('#ServiceFees'); if(sf) sf.value = '0';
+      const el = document.querySelector("#RdbWSS"); if(el) el.style.display = (el.style.display === "none") ? "block" : "none";
+      const si = document.querySelector("#SelectImage"); if(si) si.disabled = false;
+      const amt = document.querySelector("#Amt"); if(amt) amt.value = "0";
+    })();`,
+    skipMoEm: `(function(){ var btnGoTab2 = document.querySelector("#btnGoTab2"); if(btnGoTab2){ btnGoTab2.disabled = true; btnGoTab2.disabled = false; } })();`
+  };
+
+  let nadaLoaded = false;
+
+  function syncNadaCountBadge() {
+    const el = $('nadaCountBadge');
+    if (!el || !window.__acmAuth) return;
+    const sess = window.__acmAuth.getSession();
+    if (!sess) { el.textContent = 'NADA Count: —'; return; }
+    if (sess.role === 'admin') {
+      el.textContent = 'NADA Count: Unlimited (Admin)';
+      el.style.color = '#69f0ae';
+    } else {
+      const c = (sess.counts && sess.counts.nada !== undefined) ? Math.max(0, parseInt(sess.counts.nada, 10) || 0) : 0;
+      el.textContent = `NADA Count Remaining: ${c}`;
+      el.style.color = c > 0 ? '#69f0ae' : '#ff5252';
+    }
+  }
+
+  function switchNadaUrl(key) {
+    const url = NADA_URLS[key] || NADA_URLS.url2;
+    if ($('nadaUrlSelect')) $('nadaUrlSelect').value = key;
+    if ($('nadaActsUrl2')) $('nadaActsUrl2').style.display = key === 'url2' ? 'flex' : 'none';
+    if ($('nadaActsUrl3')) $('nadaActsUrl3').style.display = key === 'url3' ? 'flex' : 'none';
+    if ($('nadaActsUrl5')) $('nadaActsUrl5').style.display = key === 'url5' ? 'flex' : 'none';
+    if ($('nadaPortalIframe')) $('nadaPortalIframe').src = url;
+    if ($('nadaStatus')) $('nadaStatus').textContent = `Loaded: ${url}`;
+  }
+
+  function openNadaModal() {
+    $('nadaModal').classList.add('open');
+    syncNadaCountBadge();
+    if (!nadaLoaded) {
+      nadaLoaded = true;
+      switchNadaUrl('url2');
+    }
+  }
+
+  function runNadaScript(scriptKey, label) {
+    const code = NADA_SCRIPTS[scriptKey];
+    if (!code) return;
+    const ifr = $('nadaPortalIframe');
+    let executed = false;
+    try {
+      if (ifr && ifr.contentWindow && ifr.contentWindow.document) {
+        const s = ifr.contentWindow.document.createElement('script');
+        s.textContent = code;
+        ifr.contentWindow.document.body.appendChild(s);
+        executed = true;
+      }
+    } catch (err) {
+      executed = false;
+    }
+
+    if (executed) {
+      $('nadaStatus').textContent = `✔ Executed "${label}" inside NADA portal!`;
+    } else {
+      // Cross-origin browser security fallback: copy script to clipboard for DevTools/WebView2
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      $('nadaStatus').textContent = `📋 Browser blocked cross-origin iframe injection — "${label}" script copied to clipboard! Paste in Portal Console (F12) or run inside WebView2.`;
+    }
+    if (window.__acmLogUsage) window.__acmLogUsage('nada', label);
+    setTimeout(syncNadaCountBadge, 300);
+  }
+
+  function navigateNada(url, label) {
+    if ($('nadaPortalIframe')) $('nadaPortalIframe').src = url;
+    $('nadaStatus').textContent = `Navigated (${label}): ${url}`;
+    if (window.__acmLogUsage) window.__acmLogUsage('nada', label);
+    setTimeout(syncNadaCountBadge, 300);
+  }
+
+  // Open / Close / Navigation
+  if ($('openNadaModalBtn')) $('openNadaModalBtn').onclick = openNadaModal;
+  if ($('sideNadaBtn')) $('sideNadaBtn').onclick = openNadaModal;
+  if ($('closeNadaModalBtn')) $('closeNadaModalBtn').onclick = () => $('nadaModal').classList.remove('open');
+  if ($('nadaUrlSelect')) $('nadaUrlSelect').onchange = () => switchNadaUrl($('nadaUrlSelect').value);
+  if ($('nadaReloadBtn')) $('nadaReloadBtn').onclick = () => {
+    const ifr = $('nadaPortalIframe');
+    if (ifr) ifr.src = ifr.src;
+  };
+  if ($('nadaOpenTabBtn')) $('nadaOpenTabBtn').onclick = () => {
+    const key = $('nadaUrlSelect') ? $('nadaUrlSelect').value : 'url2';
+    window.open(NADA_URLS[key] || NADA_URLS.url2, '_blank', 'noopener,noreferrer');
+  };
+
+  // URL 2 Action
+  if ($('nadaBtnMrPay')) $('nadaBtnMrPay').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('mrPay', 'MR pay (OLD MR)'); });
+
+  // URL 3 Action
+  if ($('nadaBtnImrPay')) $('nadaBtnImrPay').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('imrPay', 'IMR pay (MR)'); });
+
+  // URL 5 Actions (NK5)
+  if ($('nadaBtnNkPay')) $('nadaBtnNkPay').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('nkPay', 'nk pay (TotalGS=0)'); });
+  if ($('nadaBtnNk5Pay')) $('nadaBtnNk5Pay').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('nk5Pay', 'Nk5 Pay (ServiceFees=0)'); });
+  if ($('nadaBtnOtcPrint')) $('nadaBtnOtcPrint').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('otcPrint', 'OTC PRINT'); });
+  if ($('nadaBtnWithoutOtp')) $('nadaBtnWithoutOtp').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('withoutOtp', 'WITH OUT OTP'); });
+  if ($('nadaBtnDetailsOtp')) $('nadaBtnDetailsOtp').addEventListener('click', (e) => { if (!e.defaultPrevented) navigateNada('https://ajsk.karnataka.gov.in/NK5_Online/ApplyNewCertificate/GetApplicantID', 'DETAILS OTP'); });
+  if ($('nadaBtnResiNk5')) $('nadaBtnResiNk5').addEventListener('click', (e) => { if (!e.defaultPrevented) navigateNada('https://ajsk.karnataka.gov.in/NK5_Online/ResidenceCertificate/Apply_New_Residence', 'ResiNK5'); });
+  if ($('nadaBtnOrgEsWithout')) $('nadaBtnOrgEsWithout').addEventListener('click', (e) => { if (!e.defaultPrevented) navigateNada('https://ajsk.karnataka.gov.in/NK5/ESign/ESignCancel', 'ORG ES WITHOUT'); });
+  if ($('nadaBtnWithoutEs')) $('nadaBtnWithoutEs').addEventListener('click', (e) => { if (!e.defaultPrevented) navigateNada('https://ajsk.karnataka.gov.in/NK5_Online/Payment/iWalletPay', 'With Out ES'); });
+  if ($('nadaBtnSkipMoEm')) $('nadaBtnSkipMoEm').addEventListener('click', (e) => { if (!e.defaultPrevented) runNadaScript('skipMoEm', 'Skip MoEm'); });
+
+  window.addEventListener('acm:session-changed', syncNadaCountBadge);
 })();
 </script>
 </body>
