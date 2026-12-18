@@ -1855,7 +1855,7 @@ body { margin: 0; padding: 0; background: #050505; }
        const res = await fetch(`${dbBase()}/users.json`);
        if(!res.ok) throw new Error('HTTP ' + res.status);
        const data = await res.json();
-       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0 }, x)) : [];
+       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, x)) : [];
        localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
        return true;
      } catch(err) {
@@ -1863,16 +1863,21 @@ body { margin: 0; padding: 0; background: #050505; }
        return false;
      }
    } else {
-     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0 }, x)); } catch { usersDB = []; }
+     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, x)); } catch { usersDB = []; }
      return true;
    }
  }
 
  async function saveUserRecord(userObj){
-   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0 }, userObj);
+   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, userObj);
    cleanObj.bondCount = Math.max(0, parseInt(cleanObj.bondCount, 10) || 0);
    cleanObj.deCerCount = Math.max(0, parseInt(cleanObj.deCerCount, 10) || 0);
    cleanObj.rtcCount = Math.max(0, parseInt(cleanObj.rtcCount, 10) || 0);
+   if (cleanObj.counts && cleanObj.counts.nada !== undefined) {
+     cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.counts.nada, 10) || 0);
+   } else {
+     cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.nadaCount, 10) || 0);
+   }
    const idx = usersDB.findIndex(x => x.u.toLowerCase() === cleanObj.u.toLowerCase());
    if(idx >= 0) usersDB[idx] = cleanObj; else usersDB.push(cleanObj);
    localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
@@ -1904,7 +1909,7 @@ body { margin: 0; padding: 0; background: #050505; }
      const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(username))}.json`);
      if(!res.ok) throw new Error('Database connection error');
      const d = await res.json();
-     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0 }, d) : null;
+     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, d) : null;
    }
    await loadUsersDB();
    return usersDB.find(x => x.u.toLowerCase() === username.toLowerCase()) || null;
@@ -2019,7 +2024,7 @@ body { margin: 0; padding: 0; background: #050505; }
      try {
        const liveAdminPass = await getAdminPassword();
        if(p === liveAdminPass){
-         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999 };
+         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999, nadaCount: 999999 };
          sessionStorage.setItem('acm_session', JSON.stringify(sess));
          applySession(sess);
          return;
@@ -2045,7 +2050,7 @@ body { margin: 0; padding: 0; background: #050505; }
        $('loginError').textContent = `Your subscription expired on ${found.exp}. Please contact Admin.`;
        return;
      }
-     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, services: found.services || null, counts: found.counts || null };
+     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, nadaCount: parseInt(found.nadaCount, 10) || 0, services: found.services || null, counts: found.counts || null };
      sessionStorage.setItem('acm_session', JSON.stringify(sess));
      applySession(sess);
    } catch(err) {
@@ -6680,7 +6685,9 @@ body { margin: 0; padding: 0; background: #050505; }
     SERVICES.forEach(s => {
       services[s.key] = hasSvcMap ? !!u.services[s.key] : true;
       let c = 0;
-      if (hasCntMap && u.counts[s.key] !== undefined) {
+      if (s.key === 'nada' && u && u.nadaCount !== undefined) {
+        c = Math.max(0, parseInt(u.nadaCount, 10) || 0);
+      } else if (hasCntMap && u.counts[s.key] !== undefined) {
         c = Math.max(0, parseInt(u.counts[s.key], 10) || 0);
       } else if (s.legacyField && u && u[s.legacyField] !== undefined) {
         c = Math.max(0, parseInt(u[s.legacyField], 10) || 0);
@@ -6757,6 +6764,7 @@ body { margin: 0; padding: 0; background: #050505; }
           bondCount: counts.bondPrint,
           deCerCount: counts.deCer,
           rtcCount: counts.rtcPrint,
+          nadaCount: counts.nada,
           services,
           counts
         });
@@ -6808,6 +6816,7 @@ body { margin: 0; padding: 0; background: #050505; }
     usr.bondCount = counts.bondPrint;
     usr.deCerCount = counts.deCer;
     usr.rtcCount = counts.rtcPrint;
+    usr.nadaCount = counts.nada;
     $('editSvcStatus').textContent = 'Saving online...';
     try {
       await auth.saveUserRecord(usr);
@@ -7003,6 +7012,7 @@ body { margin: 0; padding: 0; background: #050505; }
     sess.bondCount = norm.counts.bondPrint;
     sess.deCerCount = norm.counts.deCer;
     sess.rtcCount = norm.counts.rtcPrint;
+    sess.nadaCount = norm.counts.nada;
     sessionStorage.setItem('acm_session', JSON.stringify(sess));
     applyUserFeatureAccessAndBadges(sess);
 
@@ -7016,6 +7026,7 @@ body { margin: 0; padding: 0; background: #050505; }
         fresh.bondCount = fNorm.counts.bondPrint;
         fresh.deCerCount = fNorm.counts.deCer;
         fresh.rtcCount = fNorm.counts.rtcPrint;
+        fresh.nadaCount = fNorm.counts.nada;
         await auth.saveUserRecord(fresh);
         sess.counts = fNorm.counts;
         sess.services = fNorm.services;
