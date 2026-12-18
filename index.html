@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI CARD MASTER PRO — V RAJ Tech</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
-<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;700&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Akaya+Kanadaka&family=Anek+Kannada:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Benne&family=Hubballi&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Serif+Kannada:wght@400;600;700&family=Padyakke+Expanded+One&family=Tiro+Kannada:ital@0;1&display=swap">
 <style>
 body { margin: 0; padding: 0; background: #050505; }
 #acm-root, #acm-root * { box-sizing: border-box; font-family: Arial, sans-serif; }
@@ -1301,107 +1301,185 @@ body { margin: 0; padding: 0; background: #050505; }
     </div>
   </div>
 
-  <!-- ================= ANY PDF EDITOR MODAL (ADVANCED v2 — TRUE TEXT LAYER STRIP + FULL EDIT SUITE) ================= -->
+  <!-- ================= ANY PDF EDITOR MODAL (ADVANCED PDF-XCHANGE PRO — v25) ================= -->
+  <style>
+    #apeRibbonTabs { display:flex; gap:3px; background:#181820; padding:4px 8px 0; border-bottom:1px solid #333; flex-wrap:wrap; }
+    .ape-rtab { background:#22222c !important; border:1px solid #3a3a4a !important; border-bottom:none !important; border-radius:6px 6px 0 0 !important; padding:5px 13px !important; font-size:11px !important; color:#ccc !important; box-shadow:none !important; }
+    .ape-rtab.active { background:#2b2b3b !important; color:#ffd54f !important; border-color:#ff63d6 !important; }
+    .ape-rpanel { display:none; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 8px; background:#20202b; border-bottom:1px solid #333; }
+    .ape-rpanel.active { display:flex; }
+    .ape-rsep { width:1px; height:22px; background:#444; margin:0 3px; }
+    #apeBodyGrid { flex:1; display:grid; grid-template-columns:126px minmax(0,1fr) 275px; gap:6px; min-height:0; overflow:hidden; margin-top:5px; }
+    #apeThumbPane { background:#14141a; border:1px solid #333; border-radius:6px; display:flex; flex-direction:column; overflow:hidden; }
+    #apeThumbList { flex:1; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:7px; align-items:center; }
+    .ape-thumb-card { width:104px; background:#1e1e28; border:2px solid #333; border-radius:5px; padding:4px; cursor:pointer; text-align:center; }
+    .ape-thumb-card.active { border-color:#ff48d1; background:#2a1426; }
+    .ape-thumb-card canvas { width:92px; height:auto; display:block; margin:0 auto 3px; background:#fff; }
+    .ape-thumb-lbl { font-size:10px; color:#ccc; font-weight:bold; }
+
+    /* Crisp External Text Detection + PDF-XChange Blue Selection Box + 8 Handles + Green Rotate Handle */
+    #apeOverlay .ed-item { position:absolute; box-sizing:border-box; border: 1px solid transparent; cursor: move; }
+    #apeOverlay .ed-item.is-ext-box { border: 1px dashed rgba(33, 150, 243, 0.72); background: rgba(33, 150, 243, 0.10); }
+    #apeOverlay .ed-item.is-ext-box:hover { border: 1.5px solid #00e5ff; background: rgba(0, 229, 255, 0.20); }
+    #apeOverlay .ed-item.is-modified { border: 1px solid rgba(0, 230, 118, 0.8); }
+    #apeOverlay .ed-item.is-selected { border: 2px solid #2196f3 !important; box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.35) !important; z-index: 40 !important; }
+    #apeOverlay .ed-item .pxc-h { position:absolute; width:8px; height:8px; background:#fff; border:1.5px solid #1565c0; display:none; z-index:45; box-sizing:border-box; }
+    #apeOverlay .ed-item.is-selected .pxc-h { display:block; }
+    #apeOverlay .ed-item .pxc-nw { left:-4px; top:-4px; cursor:nwse-resize; }
+    #apeOverlay .ed-item .pxc-n  { left:calc(50% - 4px); top:-4px; cursor:ns-resize; }
+    #apeOverlay .ed-item .pxc-ne { right:-4px; top:-4px; cursor:nesw-resize; }
+    #apeOverlay .ed-item .pxc-e  { right:-4px; top:calc(50% - 4px); cursor:ew-resize; }
+    #apeOverlay .ed-item .pxc-se { right:-4px; bottom:-4px; cursor:nwse-resize; }
+    #apeOverlay .ed-item .pxc-s  { left:calc(50% - 4px); bottom:-4px; cursor:ns-resize; }
+    #apeOverlay .ed-item .pxc-sw { left:-4px; bottom:-4px; cursor:nesw-resize; }
+    #apeOverlay .ed-item .pxc-w  { left:-4px; top:calc(50% - 4px); cursor:ew-resize; }
+    #apeOverlay .ed-item .pxc-rot { left:calc(50% - 5px); top:-22px; width:10px; height:10px; border-radius:50%; background:#00e676; border:1.5px solid #000; cursor:grab; }
+    #apeOverlay .ape-cover-patch { position:absolute; pointer-events:none; z-index:5; }
+
+    /* Right PDF-XChange Properties Pane */
+    #apePropsPane { background:#14141c; border:1px solid #333; border-radius:6px; display:flex; flex-direction:column; overflow:hidden; }
+    .ape-prop-sec { padding:6px 8px; border-bottom:1px solid #2c2c38; font-size:11px; }
+    .ape-prop-hdr { color:#80d8ff; font-weight:bold; font-size:10px; text-transform:uppercase; margin-bottom:5px; letter-spacing:0.5px; }
+    .ape-prop-row { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:4px; }
+    .ape-prop-row label { color:#ccc; font-size:10px; white-space:nowrap; display:inline-flex; align-items:center; gap:3px; }
+    .ape-prop-row input[type="text"], .ape-prop-row textarea { width:100%; background:#0e0e14; border:1px solid #556; color:#fff; padding:4px 6px; border-radius:4px; font-size:12px; }
+    .ape-prop-row input[type="number"] { width:56px; background:#0e0e14; border:1px solid #556; color:#fff; padding:2px 4px; border-radius:4px; font-size:11px; }
+    .ape-prop-row select { flex:1; min-width:0; background:#0e0e14; border:1px solid #556; color:#fff; padding:3px 4px; border-radius:4px; font-size:11px; }
+
+    #apeOverlay.ape-drag-mode { cursor: crosshair !important; }
+    #apeOverlay.ape-drag-mode .ed-item { pointer-events: none !important; opacity: 0.35; }
+    #apeOverlay.ape-eyedrop-mode { cursor: crosshair !important; }
+    #apeOverlay.ape-eyedrop-mode .ed-item { pointer-events: none !important; }
+    #apeSigPadModal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 1000010; }
+    #apeSigPadModal.open { display: flex; }
+    @media (max-width: 1050px) { #apeBodyGrid { grid-template-columns: minmax(0,1fr) 235px; } #apeThumbPane { display:none; } }
+  </style>
   <div class="modal-backdrop" id="anyPdfEditModal">
-    <div class="modal" style="width:min(1380px,98vw);height:min(96vh,940px);display:flex;flex-direction:column;background:#111;padding:10px">
-      <!-- Header Row -->
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;margin-bottom:5px;border-bottom:1px solid #333;flex-wrap:wrap">
-        <h3 style="margin:0;border:none;padding:0;text-align:left;font-size:13px">📝 ANY PDF EDITOR PRO — TRUE TEXT LAYER REMOVAL, LIVE EDIT, FIND/REPLACE &amp; PAGE TOOLS</h3>
-        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-          <input id="apePdfInput" type="file" accept="application/pdf" hidden>
+    <div class="modal" style="width:min(1440px,99vw);height:min(96vh,960px);display:flex;flex-direction:column;background:#111;padding:8px">
+      <!-- Top Title & Quick File Bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:5px;border-bottom:1px solid #333;flex-wrap:wrap">
+        <h3 style="margin:0;border:none;padding:0;text-align:left;font-size:13px">📝 ADVANCED PDF EDITOR PRO — EXTERNAL TEXT DETECT, INDIVIDUAL REMOVE/EDIT, ROTATE &amp; CONVERT ANY FORMAT</h3>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
+          <input id="apePdfInput" type="file" accept="application/pdf,image/*" hidden>
           <input id="apeImgInput" type="file" accept="image/*" hidden>
-          <input id="apePwdInput" type="password" placeholder="PDF Password (opt)" style="width:120px;background:#1b1b22;border:1px solid #666;color:#fff;padding:4px 7px;border-radius:5px;font-size:11px">
-          <button id="apeOpenPdfBtn" type="button" class="save-fetch-btn" style="padding:5px 11px">📂 Open Any PDF</button>
-          <button id="apePrevPgBtn" type="button" class="nav-pdf-btn" style="padding:4px 8px" disabled>◀</button>
-          <span id="apePgCounter" style="font-size:11px;font-weight:bold;color:#ffd54f;min-width:68px;text-align:center">0 / 0</span>
-          <button id="apeNextPgBtn" type="button" class="nav-pdf-btn" style="padding:4px 8px" disabled>▶</button>
-          <button id="apeRotatePgBtn" type="button" title="Rotate Page 90°" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 7px" disabled>⟳ 90°</button>
-          <button id="apeDupPgBtn" type="button" title="Duplicate Page" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 7px" disabled>⧉ Dup</button>
-          <button id="apeBlankPgBtn" type="button" title="Add Blank Page" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 7px" disabled>+ Page</button>
-          <button id="apeDelPgBtn" type="button" title="Delete Current Page" class="logout-btn" style="padding:4px 7px" disabled>🗑 Pg</button>
+          <input id="apePwdInput" type="password" placeholder="PDF Password (opt)" style="width:110px;background:#1b1b22;border:1px solid #666;color:#fff;padding:3px 6px;border-radius:5px;font-size:11px">
+          <button id="apeOpenPdfBtn" type="button" class="save-fetch-btn" style="padding:4px 10px">📂 Open PDF / Image</button>
+          <button id="apeNewBlankBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 8px">📄 Blank</button>
+          <button id="apeUndoBtn" type="button" title="Undo (Ctrl+Z)" style="background:#263238;border-color:#78909c;box-shadow:none;padding:4px 7px">↶</button>
+          <button id="apeRedoBtn" type="button" title="Redo (Ctrl+Y)" style="background:#263238;border-color:#78909c;box-shadow:none;padding:4px 7px">↷</button>
+          <button id="apePrevPgBtn" type="button" class="nav-pdf-btn" style="padding:4px 7px" disabled>◀</button>
+          <span id="apePgCounter" style="font-size:11px;font-weight:bold;color:#ffd54f;min-width:55px;text-align:center">0 / 0</span>
+          <button id="apeNextPgBtn" type="button" class="nav-pdf-btn" style="padding:4px 7px" disabled>▶</button>
           <button id="apeZoomOutBtn" type="button" style="background:#263238;border-color:#80deea;box-shadow:none;padding:4px 7px">−</button>
-          <span id="apeZoomLbl" style="color:#80deea;font-weight:bold;font-size:11px;min-width:38px;text-align:center">100%</span>
+          <span id="apeZoomLbl" style="color:#80deea;font-weight:bold;font-size:11px;min-width:36px;text-align:center">100%</span>
           <button id="apeZoomInBtn" type="button" style="background:#263238;border-color:#80deea;box-shadow:none;padding:4px 7px">+</button>
-          <button id="closeAnyPdfEditBtn" type="button" style="background:#444;border-color:#888;box-shadow:none;padding:4px 11px">✕ Close</button>
+          <button id="closeAnyPdfEditBtn" type="button" style="background:#444;border-color:#888;box-shadow:none;padding:4px 10px">✕ Close</button>
         </div>
       </div>
 
-      <!-- Primary Editing Toolbar -->
-      <div class="ed-toolbar" style="margin-bottom:5px;gap:4px;padding:5px 6px">
-        <button id="apeDetectTextBtn" type="button" class="nav-pdf-btn" style="padding:5px 8px">🔍 Detect Text</button>
-        <button id="apeLiveEditModeBtn" type="button" class="active" style="padding:5px 9px" title="Strip underlying PDF text and keep all detected text as clean editable boxes on top of original background">✨ Live Edit All Text</button>
-        <button id="apeRemoveExtLayerBtn" type="button" class="logout-btn" style="padding:5px 9px" title="Actually erase/strip all text from this PDF page while keeping background &amp; images">🧹 Remove External Text Layer (Page)</button>
-        <button id="apeRemoveAllPagesExtBtn" type="button" class="logout-btn" style="background:#6a0dad;border-color:#ce93d8;padding:5px 9px" title="Strip text layer from ALL pages in the PDF">🧹 Remove Text (All Pages)</button>
-        <button id="apeRestoreOrigBtn" type="button" style="background:#2e7d32;border-color:#a5d6a7;box-shadow:none;padding:5px 8px" title="Restore original PDF page before text removal">↩ Restore PDF</button>
-        <button id="apeToggleExtLayerBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 8px">👁 Boxes: ON</button>
-        <button id="apeFindToggleBtn" type="button" style="background:#1565c0;border-color:#82b1ff;box-shadow:none;padding:5px 8px">🔎 Find/Replace</button>
-        <button id="apeAddTextBtn" type="button" class="save-fetch-btn" style="padding:5px 8px">+ Text</button>
-        <button id="apeAddWhiteoutBtn" type="button" style="background:#455a64;border-color:#cfd8dc;box-shadow:none;padding:5px 8px">⬜ Whiteout</button>
-        <button id="apeAddHighlightBtn" type="button" style="background:#f9a825;border-color:#fff59d;color:#000;box-shadow:none;padding:5px 8px">🖍 Highlight</button>
-        <button id="apeAddRectBtn" type="button" style="background:#1565c0;border-color:#90caf9;box-shadow:none;padding:5px 8px">▭ Box</button>
-        <button id="apeAddLineBtn" type="button" style="background:#283593;border-color:#9fa8da;box-shadow:none;padding:5px 8px">╱ Line</button>
-        <button id="apeAddStampBtn" type="button" style="background:#ad1457;border-color:#f48fb1;box-shadow:none;padding:5px 8px">🔖 Stamp</button>
-        <button id="apeAddImgBtn" type="button" style="background:#6a1b9a;border-color:#ce93d8;box-shadow:none;padding:5px 8px">🖼 Image/Sign</button>
-        <button id="apeDrawModeBtn" type="button" style="background:#00695c;border-color:#80cbc4;box-shadow:none;padding:5px 8px">✏ Draw: OFF</button>
-        <button id="apeUndoBtn" type="button" title="Undo (Ctrl+Z)" style="background:#263238;border-color:#78909c;box-shadow:none;padding:5px 7px">↶</button>
-        <button id="apeRedoBtn" type="button" title="Redo (Ctrl+Y)" style="background:#263238;border-color:#78909c;box-shadow:none;padding:5px 7px">↷</button>
-        <button id="apeClearPageBtn" type="button" class="logout-btn" style="padding:5px 7px">🗑 Clear</button>
+      <!-- PDF-XChange Style Ribbon Tabs -->
+      <div id="apeRibbonTabs">
+        <button type="button" class="ape-rtab active" data-rtab="home">🏠 Home &amp; External Text</button>
+        <button type="button" class="ape-rtab" data-rtab="comment">💬 Comment &amp; Markup</button>
+        <button type="button" class="ape-rtab" data-rtab="organize">📑 Organize, Rotate &amp; Page</button>
+        <button type="button" class="ape-rtab" data-rtab="protect">🛡 Protect, Redact &amp; Stamp</button>
+        <button type="button" class="ape-rtab" data-rtab="convert">🔄 Convert &amp; Export</button>
       </div>
 
-      <!-- Find & Replace Bar (collapsible) -->
-      <div id="apeFindBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:5px 8px;background:#1a2230;border:1px solid #448aff;border-radius:6px;margin-bottom:5px">
+      <!-- Tab 1: Home & External Text -->
+      <div class="ape-rpanel active" id="apePanel_home">
+        <button id="apeEditObjBtn" type="button" class="active" style="padding:5px 9px" title="Click ANY single external text or object to select, edit, move, rotate, or press Delete to remove individually">🖱 Select / Edit Individual</button>
+        <button id="apeDetectTextBtn" type="button" class="nav-pdf-btn" style="padding:5px 9px" title="Detect all external text layers on this page">🔍 Detect External Text</button>
+        <button id="apeSelectOneBtn" type="button" style="background:linear-gradient(#ff6f00,#e65100);border-color:#ffd54f;padding:5px 9px" title="Drag over ANY scanned/Kannada text to edit or erase ONLY that area">✂ Drag-Select 1 Text</button>
+        <button id="apeLiveEditModeBtn" type="button" style="background:#1b5e20;border-color:#a5d6a7;box-shadow:none;padding:5px 9px">✨ Live Edit All</button>
+        <div class="ape-rsep"></div>
+        <button id="apeAddTextBtn" type="button" class="save-fetch-btn" style="padding:5px 8px">⌨ + Text</button>
+        <button id="apeAddWhiteoutBtn" type="button" style="background:#455a64;border-color:#cfd8dc;box-shadow:none;padding:5px 8px">⬜ Whiteout</button>
+        <button id="apeAddImgBtn" type="button" style="background:#6a1b9a;border-color:#ce93d8;box-shadow:none;padding:5px 8px">🖼 + Image</button>
+        <button id="apeSnapshotBtn" type="button" style="background:#00838f;border-color:#80deea;box-shadow:none;padding:5px 8px">📸 Snapshot</button>
+        <div class="ape-rsep"></div>
+        <button id="apeFindToggleBtn" type="button" style="background:#1565c0;border-color:#82b1ff;box-shadow:none;padding:5px 8px">🔎 Find / Replace</button>
+        <button id="apeToggleExtLayerBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 8px">👁 Boxes: ON</button>
+        <button id="apeRemoveExtLayerBtn" type="button" class="logout-btn" style="padding:5px 8px">🧹 Strip All Text (Page)</button>
+        <button id="apeRestoreOrigBtn" type="button" style="background:#2e7d32;border-color:#a5d6a7;box-shadow:none;padding:5px 8px">↩ Restore PDF</button>
+      </div>
+
+      <!-- Tab 2: Comment & Markup -->
+      <div class="ape-rpanel" id="apePanel_comment">
+        <button id="apeAddHighlightBtn" type="button" style="background:#f9a825;border-color:#fff59d;color:#000;box-shadow:none;padding:5px 8px">🖍 Highlight</button>
+        <button id="apeAddStrikeBtn" type="button" style="background:#c62828;border-color:#ef9a9a;box-shadow:none;padding:5px 8px"><s>S</s> Strikeout</button>
+        <button id="apeAddNoteBtn" type="button" style="background:#fbc02d;border-color:#fff59d;color:#000;box-shadow:none;padding:5px 8px">🗒 Sticky Note</button>
+        <button id="apeAddCalloutBtn" type="button" style="background:#ef6c00;border-color:#ffcc80;box-shadow:none;padding:5px 8px">🗯 Callout Box</button>
+        <div class="ape-rsep"></div>
+        <button id="apeAddArrowBtn" type="button" style="background:#1565c0;border-color:#90caf9;box-shadow:none;padding:5px 8px">➔ Arrow</button>
+        <button id="apeAddLineBtn" type="button" style="background:#283593;border-color:#9fa8da;box-shadow:none;padding:5px 8px">╱ Line</button>
+        <button id="apeAddRectBtn" type="button" style="background:#1565c0;border-color:#90caf9;box-shadow:none;padding:5px 8px">▭ Rectangle</button>
+        <button id="apeAddCircleBtn" type="button" style="background:#0277bd;border-color:#81d4fa;box-shadow:none;padding:5px 8px">◯ Oval</button>
+        <button id="apeAddCheckBtn" type="button" style="background:#2e7d32;border-color:#a5d6a7;box-shadow:none;padding:5px 8px">✔ Check</button>
+        <button id="apeAddCrossBtn" type="button" style="background:#c62828;border-color:#ef9a9a;box-shadow:none;padding:5px 8px">✖ Cross</button>
+        <div class="ape-rsep"></div>
+        <button id="apeDrawModeBtn" type="button" style="background:#00695c;border-color:#80cbc4;box-shadow:none;padding:5px 8px">✏ Pencil: OFF</button>
+        <button id="apeClearPageBtn" type="button" class="logout-btn" style="padding:5px 8px">🗑 Clear All Markups</button>
+      </div>
+
+      <!-- Tab 3: Organize, Rotate & Page -->
+      <div class="ape-rpanel" id="apePanel_organize">
+        <button id="apeRotateLeftBtn" type="button" class="nav-pdf-btn" style="padding:5px 8px" disabled>⟲ Rotate −90°</button>
+        <button id="apeRotatePgBtn" type="button" class="nav-pdf-btn" style="padding:5px 8px" disabled>⟳ Rotate +90°</button>
+        <button id="apeRotate180Btn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 8px" disabled>↻ 180°</button>
+        <button id="apeRotateAllBtn" type="button" class="save-fetch-btn" style="padding:5px 8px" disabled>⟳ Rotate All Pages</button>
+        <div class="ape-rsep"></div>
+        <button id="apeMovePgLeftBtn" type="button" style="background:#263238;border-color:#78909c;box-shadow:none;padding:5px 8px" disabled>⬅ Move Left</button>
+        <button id="apeMovePgRightBtn" type="button" style="background:#263238;border-color:#78909c;box-shadow:none;padding:5px 8px" disabled>Move Right ➡</button>
+        <button id="apeDupPgBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 8px" disabled>⧉ Duplicate</button>
+        <button id="apeBlankPgBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:5px 8px" disabled>+ Blank Page</button>
+        <button id="apeDelPgBtn" type="button" class="logout-btn" style="padding:5px 8px" disabled>🗑 Delete Page</button>
+        <div class="ape-rsep"></div>
+        <button id="apeCropPageBtn" type="button" class="save-fetch-btn" style="padding:5px 9px">✂ Crop Page</button>
+        <button id="apeHeaderFooterBtn" type="button" class="nav-pdf-btn" style="padding:5px 9px">🔢 Header / Page #</button>
+        <button id="apeRemoveAllPagesExtBtn" type="button" class="logout-btn" style="background:#6a0dad;border-color:#ce93d8;padding:5px 8px">🧹 Strip Text (All)</button>
+      </div>
+
+      <!-- Tab 4: Protect, Redact & Stamp -->
+      <div class="ape-rpanel" id="apePanel_protect">
+        <button id="apeAddRedactBtn" type="button" style="background:#000;border-color:#ff5252;color:#ff8a80;box-shadow:none;padding:5px 9px">⬛ Redact (Blackout)</button>
+        <button id="apeWatermarkBtn" type="button" class="nav-pdf-btn" style="padding:5px 9px">💧 Watermark (All Pages)</button>
+        <div class="ape-rsep"></div>
+        <button id="apeSignPadBtn" type="button" style="background:#4a148c;border-color:#ea80fc;box-shadow:none;padding:5px 9px">✍ Signature Pad</button>
+        <button id="apeStampApprovedBtn" type="button" style="background:#1b5e20;border-color:#a5d6a7;box-shadow:none;padding:5px 8px">✅ APPROVED</button>
+        <button id="apeStampConfBtn" type="button" style="background:#b71c1c;border-color:#ef9a9a;box-shadow:none;padding:5px 8px">🔒 CONFIDENTIAL</button>
+        <button id="apeStampDraftBtn" type="button" style="background:#e65100;border-color:#ffcc80;box-shadow:none;padding:5px 8px">📝 DRAFT</button>
+        <button id="apeAddStampBtn" type="button" style="background:#ad1457;border-color:#f48fb1;box-shadow:none;padding:5px 8px">🔖 Custom Stamp</button>
+      </div>
+
+      <!-- Tab 5: Convert & Export to Any Format -->
+      <div class="ape-rpanel" id="apePanel_convert">
+        <button id="apeConvPdfBtn" type="button" class="active" style="padding:5px 10px">📄 Save as PDF</button>
+        <button id="apeConvPngBtn" type="button" class="save-fetch-btn" style="padding:5px 10px">🖼 Convert to PNG (Page)</button>
+        <button id="apeConvJpgBtn" type="button" class="save-fetch-btn" style="padding:5px 10px">🖼 Convert to JPG (Page)</button>
+        <button id="apeConvWebpBtn" type="button" style="background:#00838f;border-color:#80deea;box-shadow:none;padding:5px 10px">🖼 Convert to WebP (Page)</button>
+        <div class="ape-rsep"></div>
+        <button id="apeConvZipPngBtn" type="button" class="nav-pdf-btn" style="padding:5px 10px">📦 All Pages → PNG ZIP</button>
+        <button id="apeConvWordBtn" type="button" style="background:#1565c0;border-color:#90caf9;box-shadow:none;padding:5px 10px">📘 Convert to Word (.DOC)</button>
+        <button id="apeConvTxtBtn" type="button" style="background:#37474f;border-color:#b0bec5;box-shadow:none;padding:5px 10px">📝 Extract Text (.TXT)</button>
+      </div>
+
+      <!-- Find & Replace Bar -->
+      <div id="apeFindBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:5px 8px;background:#1a2230;border:1px solid #448aff;border-radius:6px;margin-top:4px">
         <input id="apeFindInput" type="text" placeholder="Find text on page..." style="width:180px;background:#0e131b;border:1px solid #607d8b;color:#fff;padding:4px 7px;border-radius:4px;font-size:11px">
         <input id="apeReplaceInput" type="text" placeholder="Replace with..." style="width:180px;background:#0e131b;border:1px solid #607d8b;color:#fff;padding:4px 7px;border-radius:4px;font-size:11px">
-        <button id="apeReplaceAllBtn" type="button" class="active" style="padding:4px 10px">Replace All on Page</button>
-        <button id="apeEraseMatchBtn" type="button" class="logout-btn" style="padding:4px 10px">Erase Matching Text</button>
+        <button id="apeReplaceAllBtn" type="button" class="active" style="padding:4px 10px">Replace All</button>
+        <button id="apeEraseMatchBtn" type="button" class="logout-btn" style="padding:4px 10px">Erase Matching</button>
         <button id="apeCloseFindBtn" type="button" style="background:#444;border-color:#888;box-shadow:none;padding:4px 8px">✕</button>
       </div>
 
-      <!-- Inspector Bar for Selected Layer / Draw Settings -->
-      <div class="ed-inspector" id="apeInspector" style="margin-bottom:5px;min-height:36px;padding:4px 8px">
-        <span id="apeNoSelMsg" style="color:#aaa;font-size:11px">Open any PDF. Double-click any text box to edit inline, or click <b>🧹 Remove External Text Layer</b> to strip PDF text while keeping the background!</span>
-        <div id="apeControlsWrap" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center">
-          <label id="apeTextLbl">Text: <input id="apeTextVal" type="text" style="width:200px"></label>
-          <label id="apeFontLbl">Font:
-            <select id="apeFontFamily" class="inline-select" style="padding:3px 5px">
-              <option value="Arial, sans-serif">Arial</option>
-              <option value="'Times New Roman', serif">Times New Roman</option>
-              <option value="'Courier New', monospace">Courier New</option>
-              <option value="Verdana, sans-serif">Verdana</option>
-              <option value="Georgia, serif">Georgia</option>
-              <option value="'Noto Sans Kannada', Arial, sans-serif">Kannada</option>
-            </select>
-          </label>
-          <label id="apeSizeLbl">Size: <input id="apeFontSize" type="number" min="6" max="160" value="16" style="width:48px"></label>
-          <label id="apeBoldLbl"><input id="apeFontBold" type="checkbox" style="width:auto"> <b>B</b></label>
-          <label id="apeItalicLbl"><input id="apeFontItalic" type="checkbox" style="width:auto"> <i>I</i></label>
-          <label id="apeUnderLbl"><input id="apeFontUnder" type="checkbox" style="width:auto"> <u>U</u></label>
-          <label id="apeAlignLbl">Align:
-            <select id="apeTextAlign" class="inline-select" style="padding:3px 4px">
-              <option value="left">Left</option>
-              <option value="center">Center</option>
-              <option value="right">Right</option>
-            </select>
-          </label>
-          <label id="apeColorLbl">Color: <input id="apeTextColor" type="color" value="#000000"></label>
-          <label id="apeBgCheckLbl"><input id="apeUseBg" type="checkbox" checked style="width:auto"> Cover Old</label>
-          <label id="apeBgColorLbl">BG: <input id="apeBgColor" type="color" value="#ffffff"></label>
-          <button id="apeAutoBgBtn" type="button" style="background:#263238;border-color:#80cbc4;box-shadow:none;padding:3px 7px;font-size:10px">Auto BG</button>
-          <label id="apeOpacityLbl">Opacity: <input id="apeOpacity" type="range" min="0.1" max="1" step="0.05" value="1" style="width:65px"></label>
-          <label id="apeStrokeLbl" style="display:none">Width: <input id="apeStrokeWidth" type="number" min="1" max="24" value="3" style="width:46px"></label>
-          <button id="apeDupItemBtn" type="button" title="Duplicate (Ctrl+D)" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:4px 7px">⧉</button>
-          <button id="apeDelItemBtn" type="button" class="logout-btn" style="padding:4px 8px" title="Delete &amp; Erase Text (Del)">🗑 Delete / Erase</button>
+      <!-- 3-Pane PDF-XChange Workspace: Left Thumbnails | Center Canvas | Right Properties + Objects -->
+      <div id="apeBodyGrid">
+        <div id="apeThumbPane">
+          <div class="ed-sidebar-hdr">PAGES</div>
+          <div id="apeThumbList"></div>
         </div>
-        <div id="apeDrawControls" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center">
-          <span style="color:#69f0ae;font-weight:bold;font-size:11px">✏ FREEHAND DRAW ACTIVE</span>
-          <label>Pen Color: <input id="apeDrawColor" type="color" value="#ff1744"></label>
-          <label>Brush Size: <input id="apeDrawSize" type="number" min="1" max="30" value="4" style="width:48px"></label>
-          <button id="apeClearStrokesBtn" type="button" class="logout-btn" style="padding:4px 8px">Clear Drawing</button>
-        </div>
-      </div>
 
-      <!-- Workspace: Left Canvas + Overlay, Right Layer List -->
-      <div class="ed-workspace">
         <div class="ed-stage" id="apeStage" style="align-items:flex-start">
           <div class="ed-canvas-wrap" id="apeCanvasWrap" style="display:none">
             <canvas id="apeBaseCanvas" style="display:block;max-width:none"></canvas>
@@ -1409,22 +1487,148 @@ body { margin: 0; padding: 0; background: #050505; }
             <div class="ed-overlay" id="apeOverlay" style="z-index:15"></div>
           </div>
           <div id="apePlaceholder" style="color:#888;text-align:center;margin:auto;font-size:13px;padding:30px">
-            Click <b>📂 Open Any PDF</b> above to load any single or multi-page PDF.<br>
-            Supports <b>True PDF Text-Layer Removal</b> (strips text while keeping background &amp; images),<br>
-            <b>✨ Live Edit All Text</b>, <b>Find &amp; Replace</b>, <b>Whiteout</b>, <b>Stamps</b>, <b>Images</b>, <b>Freehand Draw</b> &amp; <b>Page Tools</b>.
+            Click <b>📂 Open PDF / Image</b> above (or <b>📄 Blank</b>) to start.<br>
+            All external text layers are automatically detected with <b>blue dashed boxes</b>.<br>
+            Click any single text/object to <b>Edit, Move, Resize, Rotate</b>, or press <b>Delete</b> to erase <b>only that item</b>!
           </div>
         </div>
-        <div class="ed-sidebar">
-          <div class="ed-sidebar-hdr">LAYERS &amp; EXTERNAL TEXT (<span id="apeLayerCount">0</span>)</div>
+
+        <!-- Right PDF-XChange Properties & Objects Pane -->
+        <div id="apePropsPane">
+          <div class="ed-sidebar-hdr">PROPERTIES &amp; EXTERNAL TEXT</div>
+
+          <div id="apeDrawControls" class="ape-prop-sec" style="display:none">
+            <div class="ape-prop-hdr">Pencil Tool</div>
+            <div class="ape-prop-row"><label>Pen Color</label><input id="apeDrawColor" type="color" value="#ff1744"></div>
+            <div class="ape-prop-row"><label>Brush Size</label><input id="apeDrawSize" type="number" min="1" max="30" value="4"></div>
+            <button id="apeClearStrokesBtn" type="button" class="logout-btn" style="width:100%;margin-top:4px">Clear Drawing</button>
+          </div>
+
+          <div id="apeNoSelMsg" class="ape-prop-sec" style="color:#aaa;text-align:center;padding:10px 8px">
+            Click any <b>detected text box</b> on the PDF (or in the list below) to edit, move, rotate, or press <b>Delete</b> to erase ONLY that text.
+          </div>
+
+          <div id="apeControlsWrap" style="display:none;overflow-y:auto;max-height:56%">
+            <div class="ape-prop-sec" id="apeTextSec">
+              <div class="ape-prop-hdr">Content &amp; Font</div>
+              <div class="ape-prop-row" id="apeTextLbl"><textarea id="apeTextVal" rows="2" placeholder="Edit English or ಕನ್ನಡ..."></textarea></div>
+              <div class="ape-prop-row" id="apeFontLbl">
+                <label>Font</label>
+                <select id="apeFontFamily">
+                  <optgroup label="Kannada Web Fonts (Always Work in PDF)">
+                    <option value="'Noto Sans Kannada', 'Nirmala UI', 'Tunga', sans-serif">Noto Sans Kannada</option>
+                    <option value="'Noto Serif Kannada', 'Tunga', serif">Noto Serif Kannada</option>
+                    <option value="'Anek Kannada', 'Noto Sans Kannada', sans-serif">Anek Kannada</option>
+                    <option value="'Baloo Tamma 2', 'Noto Sans Kannada', sans-serif">Baloo Tamma 2</option>
+                    <option value="'Tiro Kannada', 'Noto Serif Kannada', serif">Tiro Kannada</option>
+                    <option value="'Hubballi', 'Noto Sans Kannada', sans-serif">Hubballi</option>
+                    <option value="'Benne', 'Noto Serif Kannada', serif">Benne</option>
+                    <option value="'Akaya Kanadaka', 'Noto Sans Kannada', cursive">Akaya Kanadaka</option>
+                    <option value="'Padyakke Expanded One', 'Noto Sans Kannada', serif">Padyakke Expanded</option>
+                  </optgroup>
+                  <optgroup label="System / Nudi / Baraha Kannada">
+                    <option value="'Nirmala UI', 'Noto Sans Kannada', sans-serif">Nirmala UI</option>
+                    <option value="'Tunga', 'Noto Sans Kannada', sans-serif">Tunga</option>
+                    <option value="'Lohit Kannada', 'Noto Sans Kannada', sans-serif">Lohit Kannada</option>
+                    <option value="'Kedage', 'Noto Sans Kannada', sans-serif">Kedage</option>
+                    <option value="'Mallige', 'Noto Sans Kannada', sans-serif">Mallige</option>
+                    <option value="'Sampige', 'Noto Sans Kannada', sans-serif">Sampige</option>
+                    <option value="'Nudi 01 e', 'Nudi 01 k', 'Noto Sans Kannada', sans-serif">Nudi 01 e</option>
+                    <option value="'BRH Kannada', 'Baraha', 'Noto Sans Kannada', sans-serif">BRH Kannada / Baraha</option>
+                  </optgroup>
+                  <optgroup label="English / Standard Fonts">
+                    <option value="Arial, 'Noto Sans Kannada', sans-serif">Arial (+ Kannada)</option>
+                    <option value="'Times New Roman', 'Noto Serif Kannada', serif">Times New Roman</option>
+                    <option value="'Courier New', monospace">Courier New</option>
+                    <option value="Verdana, 'Noto Sans Kannada', sans-serif">Verdana</option>
+                    <option value="Georgia, 'Noto Serif Kannada', serif">Georgia</option>
+                  </optgroup>
+                  <optgroup label="Custom Loaded Fonts" id="apeCustomFontGroup"></optgroup>
+                </select>
+              </div>
+              <div class="ape-prop-row" style="margin-top:-2px">
+                <input id="apeCustomFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
+                <button id="apeLoadFontBtn" type="button" style="width:100%;background:#1b5e20;border-color:#a5d6a7;box-shadow:none;padding:3px 6px;font-size:10px">🔤 + Load Local Kannada Font (.TTF/.OTF)</button>
+              </div>
+              <div class="ape-prop-row" id="apeSizeLbl">
+                <label>Size <input id="apeFontSize" type="number" min="6" max="160" value="16"></label>
+                <label id="apeBoldLbl"><input id="apeFontBold" type="checkbox" style="width:auto"> <b>B</b></label>
+                <label id="apeItalicLbl"><input id="apeFontItalic" type="checkbox" style="width:auto"> <i>I</i></label>
+                <label id="apeUnderLbl"><input id="apeFontUnder" type="checkbox" style="width:auto"> <u>U</u></label>
+              </div>
+              <div class="ape-prop-row" id="apeAlignLbl">
+                <label>Align</label>
+                <select id="apeTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+              </div>
+            </div>
+
+            <div class="ape-prop-sec">
+              <div class="ape-prop-hdr">Style, Rotate &amp; Erase</div>
+              <div class="ape-prop-row">
+                <label id="apeColorLbl">Text <input id="apeTextColor" type="color" value="#000000"></label>
+                <label id="apeBgColorLbl">BG <input id="apeBgColor" type="color" value="#ffffff"></label>
+                <label id="apeBgCheckLbl"><input id="apeUseBg" type="checkbox" checked style="width:auto"> Cover</label>
+              </div>
+              <div class="ape-prop-row">
+                <button id="apeAutoBgBtn" type="button" style="flex:1;background:#263238;border-color:#80cbc4;box-shadow:none;padding:3px 5px;font-size:10px">Auto BG</button>
+                <button id="apeEyedropBtn" type="button" style="flex:1;background:#263238;border-color:#ffd54f;box-shadow:none;padding:3px 5px;font-size:10px">🧪 Pick BG</button>
+              </div>
+              <div class="ape-prop-row">
+                <label id="apeOpacityLbl">Opacity</label><input id="apeOpacity" type="range" min="0.1" max="1" step="0.05" value="1" style="flex:1">
+                <label id="apeStrokeLbl" style="display:none">W <input id="apeStrokeWidth" type="number" min="1" max="24" value="3"></label>
+              </div>
+              <div class="ape-prop-row">
+                <label>Rotate (°) <input id="apeRotateItem" type="number" min="-180" max="180" value="0"></label>
+                <button id="apeBringFrontBtn" type="button" title="Bring Front" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:2px 6px">⬆</button>
+                <button id="apeSendBackBtn" type="button" title="Send Back" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:2px 6px">⬇</button>
+                <button id="apeDupItemBtn" type="button" title="Duplicate (Ctrl+D)" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:2px 6px">⧉</button>
+              </div>
+              <div style="display:flex;gap:5px;margin-top:5px">
+                <button id="apeEraseSelOnlyBtn" type="button" class="logout-btn" style="flex:1;background:#b71c1c;border-color:#ff8a80;padding:5px">🧹 Remove This Only</button>
+                <button id="apeDelItemBtn" type="button" class="logout-btn" style="flex:1;padding:5px">🗑 Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ed-sidebar-hdr" style="border-top:1px solid #333;display:flex;align-items:center;justify-content:space-between;padding:4px 8px">
+            <span>OBJECTS (<span id="apeLayerCount">0</span>)</span>
+            <button id="apeRemoveCheckedBtn" type="button" class="logout-btn" style="padding:2px 6px;font-size:9px;display:none">🧹 Remove Checked</button>
+          </div>
           <div class="ed-list" id="apeItemList"></div>
         </div>
       </div>
 
-      <div class="modal-actions" style="margin-top:6px">
-        <span id="apeStatus" style="margin-right:auto;color:#80deea;font-size:11px;font-weight:bold">Ready. Open any PDF to start editing.</span>
-        <button id="apeSavePngBtn" type="button" class="save-fetch-btn" style="padding:7px 12px;font-size:12px" disabled>🖼 Save Page PNG</button>
-        <button id="apeSavePdfBtn" type="button" class="active" style="padding:7px 16px;font-size:12px" disabled>💾 Save Edited PDF</button>
-        <button id="apePrintPdfBtn" type="button" class="nav-pdf-btn" style="padding:7px 14px;font-size:12px" disabled>🖨 Print PDF</button>
+      <div class="modal-actions" style="margin-top:5px;flex-wrap:wrap">
+        <span id="apeStatus" style="margin-right:auto;color:#80deea;font-size:11px;font-weight:bold">Ready. Open any PDF or Image to start editing.</span>
+        <select id="apeQuickExportFmt" class="inline-select" style="padding:5px 7px">
+          <option value="pdf">PDF (.pdf)</option>
+          <option value="png">PNG Image (.png)</option>
+          <option value="jpg">JPG Image (.jpg)</option>
+          <option value="webp">WebP Image (.webp)</option>
+          <option value="doc">Word Document (.doc)</option>
+          <option value="txt">Plain Text (.txt)</option>
+          <option value="zip">All Pages PNG (.zip)</option>
+        </select>
+        <button id="apeQuickExportBtn" type="button" class="save-fetch-btn" style="padding:6px 12px;font-size:12px" disabled>🔄 Convert &amp; Save</button>
+        <button id="apeSavePdfBtn" type="button" class="active" style="padding:6px 16px;font-size:12px" disabled>💾 Direct Save PDF</button>
+        <button id="apePrintPdfBtn" type="button" class="nav-pdf-btn" style="padding:6px 14px;font-size:12px" disabled>🖨 Print PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Pad Sub-Modal -->
+  <div id="apeSigPadModal">
+    <div class="modal" style="width:min(460px,94vw);background:#15151c">
+      <h3>✍ DRAW SIGNATURE</h3>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:6px">
+        <label style="font-size:11px;color:#ddd">Ink: <input id="apeSigColor" type="color" value="#0d47a1"></label>
+        <label style="font-size:11px;color:#ddd">Size: <input id="apeSigSize" type="number" min="1" max="12" value="3" style="width:45px"></label>
+        <button id="apeSigClearBtn" type="button" class="logout-btn" style="padding:4px 9px">Clear</button>
+      </div>
+      <canvas id="apeSigCanvas" width="420" height="170" style="width:100%;height:170px;background:#fff;border:1px solid #555;border-radius:6px;cursor:crosshair;display:block"></canvas>
+      <div class="modal-actions">
+        <button id="apeSigCancelBtn" type="button" style="background:#444;border-color:#888;box-shadow:none">Cancel</button>
+        <button id="apeSigInsertBtn" type="button" class="active">✔ Insert Signature</button>
       </div>
     </div>
   </div>
@@ -8118,150 +8322,121 @@ body { margin: 0; padding: 0; background: #050505; }
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   const modal = $('anyPdfEditModal');
   if (!modal) return;
 
+  if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  // Ribbon Tab Switching
+  modal.querySelectorAll('.ape-rtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      modal.querySelectorAll('.ape-rtab').forEach(b => b.classList.remove('active'));
+      modal.querySelectorAll('.ape-rpanel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = $('apePanel_' + btn.dataset.rtab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
   // ================= STATE =================
-  let apeOrigBytes = null;          // Original Uint8Array of loaded PDF
-  let apeOrigPdfDoc = null;         // pdf.js doc of original PDF
-  let apeCleanPdfDoc = null;        // pdf.js doc of text-stripped PDF (lazy created)
+  const KANNADA_FONT = "'Noto Sans Kannada', 'Nirmala UI', 'Tunga', sans-serif";
+  const DEFAULT_FONT = "Arial, 'Noto Sans Kannada', sans-serif";
+  let apeOrigBytes = null;
+  let apeOrigPdfDoc = null;
+  let apeCleanPdfDoc = null;
   let apeFileName = 'edited.pdf';
-  let apePages = [];                // Logical page list: [{ uid, srcPage, blank, rotation, stripped, origCanvas, cleanCanvas, items, strokes, undo, redo }]
-  let apeCurIdx = 0;                // Index into apePages
+  let apePages = [];
+  let apeCurIdx = 0;
   let apeZoom = 1.0;
-  let apeRenderScale = 1.75;
+  let apeRenderScale = 1.85;
   let apeSelectedId = null;
+  let apeCheckedIds = new Set();
   let apeShowBoxes = true;
   let apeDrawMode = false;
+  let apeDragMode = null; // null | 'selectOne' | 'snapshot' | 'crop'
+  let apeEyedropMode = false;
   let apeIsDrawing = false;
   let apeCurStroke = null;
   let apeNextId = 1;
   let apeUidSeq = 1;
 
+  function setStatus(msg, color = '#80deea') {
+    const el = $('apeStatus');
+    if (el) { el.textContent = msg; el.style.color = color; }
+  }
   function openModal() { modal.classList.add('open'); }
-  if ($('openAnyPdfEditBtn')) $('openAnyPdfEditBtn').onclick = openModal;
-  if ($('sideAnyPdfEditBtn')) $('sideAnyPdfEditBtn').onclick = openModal;
-  if ($('closeAnyPdfEditBtn')) $('closeAnyPdfEditBtn').onclick = () => modal.classList.remove('open');
+  on('openAnyPdfEditBtn', 'click', openModal);
+  on('sideAnyPdfEditBtn', 'click', openModal);
+  on('closeAnyPdfEditBtn', 'click', () => modal.classList.remove('open'));
 
   function curPage() { return apePages[apeCurIdx] || null; }
+  function requirePage() {
+    const pg = curPage();
+    if (!pg) { setStatus('⚠ Please click "📂 Open PDF / Image" (or "📄 Blank") first!', '#ffd54f'); return null; }
+    return pg;
+  }
+  function isKannadaText(str, fontName) {
+    return /[\u0C80-\u0CFF]/.test(str || '') || /kannada|tunga|nudi|baraha|kedage|mallige|lohit/i.test(fontName || '');
+  }
+  async function ensureFontLoaded(fontFamily, fontSize = 16, bold = false, italic = false) {
+    if (!document.fonts || !document.fonts.load) return;
+    try {
+      const spec = `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize}px ${fontFamily}`;
+      await document.fonts.load(spec, 'ಕನ್ನಡ ABC 123');
+      await document.fonts.ready;
+    } catch {}
+  }
 
-  // ================= TRUE PDF TEXT-LAYER STRIPPER (PDFLib STREAM PARSER) =================
-  // Removes BT ... ET text blocks from PDF content streams & Form XObjects while preserving
-  // all vector graphics, tables, backgrounds, images, borders, and colors!
+  // ================= TRUE PDF TEXT-LAYER STRIPPER =================
   function stripPdfTextOperators(bytes) {
     const str = new TextDecoder('latin1').decode(bytes);
-    let out = '';
-    let i = 0;
-    const len = str.length;
-    let inText = false;
-
+    let out = '', i = 0, len = str.length, inText = false;
     const isDelim = ch => /[\s\(\)<>\[\]\{\}\/%]/.test(ch);
-
     while (i < len) {
       const ch = str[i];
-
-      // Comment
-      if (ch === '%') {
-        let j = i;
-        while (j < len && str[j] !== '\n' && str[j] !== '\r') j++;
-        if (!inText) out += str.slice(i, j);
-        i = j;
-        continue;
-      }
-
-      // Literal string (...)
-      if (ch === '(') {
-        let j = i + 1, depth = 1;
-        while (j < len && depth > 0) {
-          if (str[j] === '\\') { j += 2; continue; }
-          if (str[j] === '(') depth++;
-          else if (str[j] === ')') depth--;
-          j++;
-        }
-        if (!inText) out += str.slice(i, j);
-        i = j;
-        continue;
-      }
-
-      // Hex string <...> (but not dict << ... >>)
-      if (ch === '<' && str[i + 1] !== '<') {
-        let j = i + 1;
-        while (j < len && str[j] !== '>') j++;
-        if (j < len) j++;
-        if (!inText) out += str.slice(i, j);
-        i = j;
-        continue;
-      }
-
-      // Check for BT / ET operators as standalone tokens
-      if (!inText && ch === 'B' && str[i + 1] === 'T') {
-        const prevOk = i === 0 || isDelim(str[i - 1]);
-        const nextOk = (i + 2 >= len) || isDelim(str[i + 2]);
-        if (prevOk && nextOk) {
-          inText = true;
-          i += 2;
-          continue;
-        }
-      }
-      if (inText && ch === 'E' && str[i + 1] === 'T') {
-        const prevOk = i === 0 || isDelim(str[i - 1]);
-        const nextOk = (i + 2 >= len) || isDelim(str[i + 2]);
-        if (prevOk && nextOk) {
-          inText = false;
-          i += 2;
-          out += ' ';
-          continue;
-        }
-      }
-
+      if (ch === '%') { let j = i; while (j < len && str[j] !== '\n' && str[j] !== '\r') j++; if (!inText) out += str.slice(i, j); i = j; continue; }
+      if (ch === '(') { let j = i + 1, d = 1; while (j < len && d > 0) { if (str[j] === '\\') { j += 2; continue; } if (str[j] === '(') d++; else if (str[j] === ')') d--; j++; } if (!inText) out += str.slice(i, j); i = j; continue; }
+      if (ch === '<' && str[i + 1] !== '<') { let j = i + 1; while (j < len && str[j] !== '>') j++; if (j < len) j++; if (!inText) out += str.slice(i, j); i = j; continue; }
+      if (!inText && ch === 'B' && str[i + 1] === 'T' && (i === 0 || isDelim(str[i - 1])) && (i + 2 >= len || isDelim(str[i + 2]))) { inText = true; i += 2; continue; }
+      if (inText && ch === 'E' && str[i + 1] === 'T' && (i === 0 || isDelim(str[i - 1])) && (i + 2 >= len || isDelim(str[i + 2]))) { inText = false; i += 2; out += ' '; continue; }
       if (!inText) out += ch;
       i++;
     }
-
     const res = new Uint8Array(out.length);
     for (let k = 0; k < out.length; k++) res[k] = out.charCodeAt(k) & 0xff;
     return res;
   }
 
   function decodeRawStream(rawStream) {
-    if (window.PDFLib && typeof PDFLib.decodePDFRawStream === 'function') {
-      return PDFLib.decodePDFRawStream(rawStream).decode();
-    }
+    if (window.PDFLib && typeof PDFLib.decodePDFRawStream === 'function') return PDFLib.decodePDFRawStream(rawStream).decode();
     return rawStream.getContents();
   }
-
   function stripStreamRef(pdfDoc, ref, visited) {
     if (!ref) return false;
     const key = ref.toString ? ref.toString() : '';
     if (key && visited.has(key)) return false;
     if (key) visited.add(key);
-
     const obj = pdfDoc.context.lookup(ref);
     if (!obj || !(obj instanceof PDFLib.PDFRawStream)) return false;
     try {
-      const decoded = decodeRawStream(obj);
-      const stripped = stripPdfTextOperators(decoded);
+      const stripped = stripPdfTextOperators(decodeRawStream(obj));
       const newStream = pdfDoc.context.flateStream(stripped);
-      // Preserve Form XObject dictionary keys if present (BBox, Subtype, Resources, Matrix, etc.)
       if (obj.dict) {
         const sub = obj.dict.get(PDFLib.PDFName.of('Subtype'));
         if (sub && sub.toString() === '/Form') {
-          const entries = obj.dict.entries();
-          for (const [k, v] of entries) {
+          for (const [k, v] of obj.dict.entries()) {
             const kn = k.toString();
-            if (kn !== '/Length' && kn !== '/Filter' && kn !== '/DecodeParms') {
-              newStream.dict.set(k, v);
-            }
+            if (kn !== '/Length' && kn !== '/Filter' && kn !== '/DecodeParms') newStream.dict.set(k, v);
           }
         }
       }
       pdfDoc.context.assign(ref, newStream);
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
-
   function stripXObjectsInResources(pdfDoc, resourcesDict, visited) {
     if (!resourcesDict) return;
     const res = resourcesDict instanceof PDFLib.PDFRef ? pdfDoc.context.lookup(resourcesDict) : resourcesDict;
@@ -8270,7 +8445,6 @@ body { margin: 0; padding: 0; background: #050505; }
     if (!xObjEntry) return;
     const xObjs = xObjEntry instanceof PDFLib.PDFRef ? pdfDoc.context.lookup(xObjEntry) : xObjEntry;
     if (!xObjs || typeof xObjs.entries !== 'function') return;
-
     for (const [, val] of xObjs.entries()) {
       if (val instanceof PDFLib.PDFRef) {
         const target = pdfDoc.context.lookup(val);
@@ -8285,216 +8459,265 @@ body { margin: 0; padding: 0; background: #050505; }
       }
     }
   }
-
   async function buildStrippedPdfDoc() {
     if (apeCleanPdfDoc) return apeCleanPdfDoc;
     if (!apeOrigBytes || !window.PDFLib) return null;
     try {
       const pdfDoc = await PDFLib.PDFDocument.load(apeOrigBytes.slice(0), { ignoreEncryption: true });
-      const pages = pdfDoc.getPages();
-      const visited = new Set();
-      let strippedCount = 0;
-
-      for (const pg of pages) {
+      const visited = new Set(); let strippedCount = 0;
+      for (const pg of pdfDoc.getPages()) {
         const contents = pg.node.get(PDFLib.PDFName.of('Contents'));
         if (contents instanceof PDFLib.PDFRef) {
           const looked = pdfDoc.context.lookup(contents);
           if (looked instanceof PDFLib.PDFArray) {
-            for (let idx = 0; idx < looked.size(); idx++) {
-              const item = looked.get(idx);
-              if (item instanceof PDFLib.PDFRef && stripStreamRef(pdfDoc, item, visited)) strippedCount++;
-            }
-          } else {
-            if (stripStreamRef(pdfDoc, contents, visited)) strippedCount++;
-          }
+            for (let i = 0; i < looked.size(); i++) { const it = looked.get(i); if (it instanceof PDFLib.PDFRef && stripStreamRef(pdfDoc, it, visited)) strippedCount++; }
+          } else if (stripStreamRef(pdfDoc, contents, visited)) strippedCount++;
         } else if (contents instanceof PDFLib.PDFArray) {
-          for (let idx = 0; idx < contents.size(); idx++) {
-            const item = contents.get(idx);
-            if (item instanceof PDFLib.PDFRef && stripStreamRef(pdfDoc, item, visited)) strippedCount++;
-          }
+          for (let i = 0; i < contents.size(); i++) { const it = contents.get(i); if (it instanceof PDFLib.PDFRef && stripStreamRef(pdfDoc, it, visited)) strippedCount++; }
         }
         const res = pg.node.get(PDFLib.PDFName.of('Resources'));
         if (res) stripXObjectsInResources(pdfDoc, res, visited);
       }
-
-      if (strippedCount === 0) return null;
+      if (!strippedCount) return null;
       const cleanBytes = await pdfDoc.save();
       apeCleanPdfDoc = await pdfjsLib.getDocument({ data: cleanBytes.slice(0) }).promise;
       return apeCleanPdfDoc;
-    } catch (err) {
-      console.warn('Vector text strip fallback:', err);
-      return null;
-    }
+    } catch { return null; }
   }
 
   // ================= HISTORY =================
   function snapshotPage(pg) {
-    return JSON.stringify({
-      stripped: !!pg.stripped,
-      rotation: pg.rotation || 0,
-      items: pg.items.map(it => ({ ...it, imgEl: undefined })),
-      strokes: pg.strokes
-    });
+    return JSON.stringify({ stripped: !!pg.stripped, rotation: pg.rotation || 0, cleanPatches: pg.cleanPatches || [], items: pg.items.map(it => ({ ...it, imgEl: undefined })), strokes: pg.strokes });
   }
   function pushUndo(pg = curPage()) {
     if (!pg) return;
     pg.undo.push(snapshotPage(pg));
-    if (pg.undo.length > 40) pg.undo.shift();
+    if (pg.undo.length > 50) pg.undo.shift();
     pg.redo = [];
   }
   async function restoreSnap(snapStr, pg = curPage()) {
     if (!pg) return;
     try {
       const d = JSON.parse(snapStr);
-      pg.stripped = !!d.stripped;
-      pg.rotation = d.rotation || 0;
-      pg.items = (d.items || []).map(it => {
-        if (it.type === 'image' && it.imgSrc) {
-          const im = new Image(); im.src = it.imgSrc; it.imgEl = im;
-        }
-        return it;
-      });
-      pg.strokes = d.strokes || [];
-      apeSelectedId = null;
+      pg.stripped = !!d.stripped; pg.rotation = d.rotation || 0; pg.cleanPatches = d.cleanPatches || [];
+      pg.items = (d.items || []).map(it => { if (it.type === 'image' && it.imgSrc) { const im = new Image(); im.src = it.imgSrc; it.imgEl = im; } return it; });
+      pg.strokes = d.strokes || []; apeSelectedId = null; apeCheckedIds.clear();
       await paintCurrentPage();
     } catch {}
   }
 
-  // ================= HELPERS =================
-  function rgbToHex(r, g, b) {
-    return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  // ================= CANVAS HELPERS =================
+  function rgbToHex(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); }
+  function samplePixelHex(canvas, x, y) {
+    if (!canvas || !canvas.width) return '#ffffff';
+    try { const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(Math.max(0, Math.min(canvas.width - 1, Math.round(x))), Math.max(0, Math.min(canvas.height - 1, Math.round(y))), 1, 1).data; return rgbToHex(d[0], d[1], d[2]); } catch { return '#ffffff'; }
   }
   function sampleBorderBg(canvas, x, y, w, h) {
     if (!canvas || !canvas.width) return '#ffffff';
     try {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      const pts = [
-        [x - 3, y - 3], [x + w + 3, y - 3],
-        [x - 3, y + h + 3], [x + w + 3, y + h + 3],
-        [x + w / 2, y - 3], [x + w / 2, y + h + 3]
-      ];
+      const pts = [[x - 3, y - 3], [x + w + 3, y - 3], [x - 3, y + h + 3], [x + w + 3, y + h + 3], [x + w / 2, y - 3], [x + w / 2, y + h + 3]];
       let r = 0, g = 0, b = 0, n = 0;
       for (const [px, py] of pts) {
-        const cx = Math.max(0, Math.min(canvas.width - 1, Math.round(px)));
-        const cy = Math.max(0, Math.min(canvas.height - 1, Math.round(py)));
-        const d = ctx.getImageData(cx, cy, 1, 1).data;
+        const d = ctx.getImageData(Math.max(0, Math.min(canvas.width - 1, Math.round(px))), Math.max(0, Math.min(canvas.height - 1, Math.round(py))), 1, 1).data;
         r += d[0]; g += d[1]; b += d[2]; n++;
       }
       return n ? rgbToHex(Math.round(r / n), Math.round(g / n), Math.round(b / n)) : '#ffffff';
     } catch { return '#ffffff'; }
   }
+  function rotateCanvas(src, deg) {
+    const rad = ((deg % 360) + 360) % 360;
+    if (rad === 0) return src;
+    const out = document.createElement('canvas');
+    if (rad === 90 || rad === 270) { out.width = src.height; out.height = src.width; }
+    else { out.width = src.width; out.height = src.height; }
+    const ctx = out.getContext('2d');
+    ctx.translate(out.width / 2, out.height / 2);
+    ctx.rotate(rad * Math.PI / 180);
+    ctx.drawImage(src, -src.width / 2, -src.height / 2);
+    return out;
+  }
 
   async function renderPdfDocPage(pdfJsDoc, srcPageNum, rotation = 0) {
     const page = await pdfJsDoc.getPage(srcPageNum);
-    const vp = page.getViewport({ scale: apeRenderScale, rotation: (page.rotate + rotation) % 360 });
+    const vp = page.getViewport({ scale: apeRenderScale, rotation: (page.rotate + rotation + 360) % 360 });
     const off = document.createElement('canvas');
-    off.width = Math.round(vp.width);
-    off.height = Math.round(vp.height);
+    off.width = Math.round(vp.width); off.height = Math.round(vp.height);
     const ctx = off.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, off.width, off.height);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, off.width, off.height);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     return off;
   }
-
   function makeBlankCanvas() {
     const off = document.createElement('canvas');
-    off.width = Math.round(595 * apeRenderScale);
-    off.height = Math.round(842 * apeRenderScale);
-    const ctx = off.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, off.width, off.height);
+    off.width = Math.round(595 * apeRenderScale); off.height = Math.round(842 * apeRenderScale);
+    const ctx = off.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, off.width, off.height);
     return off;
   }
-
   async function ensureOrigCanvas(pg) {
-    if (pg.blank) {
-      if (!pg.origCanvas) pg.origCanvas = makeBlankCanvas();
-      return pg.origCanvas;
-    }
+    if (pg.customBaseCanvas) return rotateCanvas(pg.customBaseCanvas, pg.rotation || 0);
+    if (pg.blank) { if (!pg.origCanvas) pg.origCanvas = makeBlankCanvas(); return rotateCanvas(pg.origCanvas, pg.rotation || 0); }
     if (!pg.origCanvas || pg.origCanvasRot !== pg.rotation) {
       pg.origCanvas = await renderPdfDocPage(apeOrigPdfDoc, pg.srcPage, pg.rotation);
       pg.origCanvasRot = pg.rotation;
     }
     return pg.origCanvas;
   }
-
   async function ensureCleanCanvas(pg) {
-    if (pg.blank) return ensureOrigCanvas(pg);
+    if (pg.customBaseCanvas || pg.blank) return ensureOrigCanvas(pg);
     if (pg.cleanCanvas && pg.cleanCanvasRot === pg.rotation) return pg.cleanCanvas;
-
-    // 1. Try true vector text stripping via PDFLib
     const cleanDoc = await buildStrippedPdfDoc();
     if (cleanDoc) {
       try {
         pg.cleanCanvas = await renderPdfDocPage(cleanDoc, pg.srcPage, pg.rotation);
-        pg.cleanCanvasRot = pg.rotation;
-        pg.usedVectorStrip = true;
+        pg.cleanCanvasRot = pg.rotation; pg.usedVectorStrip = true;
         return pg.cleanCanvas;
       } catch {}
     }
-
-    // 2. Fallback: clone original canvas and smart-mask every detected text box with border-sampled color
     const orig = await ensureOrigCanvas(pg);
-    const off = document.createElement('canvas');
-    off.width = orig.width;
-    off.height = orig.height;
-    const ctx = off.getContext('2d');
-    ctx.drawImage(orig, 0, 0);
-
-    const extBoxes = pg.items.filter(it => it.isExternal);
-    for (const b of extBoxes) {
-      ctx.fillStyle = sampleBorderBg(orig, b.x, b.y, b.w, b.h);
-      ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4);
+    const off = document.createElement('canvas'); off.width = orig.width; off.height = orig.height;
+    const ctx = off.getContext('2d'); ctx.drawImage(orig, 0, 0);
+    for (const b of pg.items.filter(it => it.isExternal)) {
+      ctx.fillStyle = sampleBorderBg(orig, b.origX ?? b.x, b.origY ?? b.y, b.origW ?? b.w, b.origH ?? b.h);
+      ctx.fillRect((b.origX ?? b.x) - 2, (b.origY ?? b.y) - 2, (b.origW ?? b.w) + 4, (b.origH ?? b.h) + 4);
     }
-    pg.cleanCanvas = off;
-    pg.cleanCanvasRot = pg.rotation;
-    pg.usedVectorStrip = false;
+    pg.cleanCanvas = off; pg.cleanCanvasRot = pg.rotation; pg.usedVectorStrip = false;
     return pg.cleanCanvas;
   }
 
+  // Extract crisp transparent ink-only glyph sprite by diffing origCanvas vs cleanCanvas
+  function extractGlyphSprite(pg, x, y, w, h) {
+    const orig = pg.origCanvas, clean = pg.cleanCanvas;
+    if (!orig || !clean || !pg.usedVectorStrip) return null;
+    const rx = Math.max(0, Math.floor(x)), ry = Math.max(0, Math.floor(y));
+    const rw = Math.max(1, Math.min(orig.width - rx, Math.ceil(w)));
+    const rh = Math.max(1, Math.min(orig.height - ry, Math.ceil(h)));
+    try {
+      const oData = orig.getContext('2d', { willReadFrequently: true }).getImageData(rx, ry, rw, rh);
+      const cData = clean.getContext('2d', { willReadFrequently: true }).getImageData(rx, ry, rw, rh);
+      const sp = document.createElement('canvas'); sp.width = rw; sp.height = rh;
+      const sCtx = sp.getContext('2d');
+      const out = sCtx.createImageData(rw, rh);
+      const od = oData.data, cd = cData.data, d = out.data;
+      for (let i = 0; i < od.length; i += 4) {
+        const diff = Math.abs(od[i] - cd[i]) + Math.abs(od[i+1] - cd[i+1]) + Math.abs(od[i+2] - cd[i+2]);
+        if (diff > 28) {
+          d[i] = od[i]; d[i+1] = od[i+1]; d[i+2] = od[i+2]; d[i+3] = 255;
+        } else {
+          d[i+3] = 0;
+        }
+      }
+      sCtx.putImageData(out, 0, 0);
+      return sp.toDataURL('image/png');
+    } catch { return null; }
+  }
+
+  // Paint origCanvas + apply cleanCanvas patches ONLY where individual external texts were removed/moved/edited
+  async function drawCleanPatchedBase(pg, targetCtx) {
+    const base = pg.stripped ? await ensureCleanCanvas(pg) : await ensureOrigCanvas(pg);
+    targetCtx.drawImage(base, 0, 0);
+    if (pg.stripped) return;
+    const clean = pg.cleanCanvas || await ensureCleanCanvas(pg);
+    const patches = [];
+    for (const p of (pg.cleanPatches || [])) patches.push(p);
+    for (const it of pg.items) {
+      if (it.isExternal && it.modified && it.origX !== undefined) {
+        patches.push({ x: it.origX, y: it.origY, w: it.origW, h: it.origH, bg: it.origBg });
+      }
+    }
+    for (const p of patches) {
+      const rx = Math.max(0, Math.floor(p.x - 1)), ry = Math.max(0, Math.floor(p.y - 1));
+      const rw = Math.max(1, Math.min(base.width - rx, Math.ceil(p.w + 2)));
+      const rh = Math.max(1, Math.min(base.height - ry, Math.ceil(p.h + 2)));
+      if (clean && pg.usedVectorStrip) {
+        targetCtx.drawImage(clean, rx, ry, rw, rh, rx, ry, rw, rh);
+      } else {
+        targetCtx.fillStyle = p.bg || '#ffffff';
+        targetCtx.fillRect(rx, ry, rw, rh);
+      }
+    }
+  }
+
+  // ================= THUMBNAILS SIDEBAR =================
+  async function renderThumbnails() {
+    const box = $('apeThumbList');
+    if (!box) return;
+    box.innerHTML = '';
+    for (let i = 0; i < apePages.length; i++) {
+      const pg = apePages[i];
+      const card = document.createElement('div');
+      card.className = 'ape-thumb-card' + (i === apeCurIdx ? ' active' : '');
+      const tc = document.createElement('canvas');
+      tc.width = 96; tc.height = 132;
+      const lbl = document.createElement('div');
+      lbl.className = 'ape-thumb-lbl';
+      lbl.textContent = `Page ${i + 1}`;
+      card.appendChild(tc); card.appendChild(lbl);
+      card.onclick = () => showPageIndex(i);
+      box.appendChild(card);
+
+      ensureOrigCanvas(pg).then(src => {
+        const ratio = src.height / (src.width || 1);
+        tc.width = 96; tc.height = Math.max(46, Math.round(96 * ratio));
+        tc.getContext('2d').drawImage(src, 0, 0, tc.width, tc.height);
+      }).catch(() => {});
+    }
+  }
+
+  // ================= EXTERNAL TEXT LAYER DETECTION (KANNADA + ENGLISH) =================
   async function detectTextForPage(pg, force = false) {
-    if (pg.blank || !apeOrigPdfDoc) return 0;
+    if (pg.blank || pg.customBaseCanvas || !apeOrigPdfDoc) return 0;
     if (!force && pg.textDetected) return pg.items.filter(it => it.isExternal).length;
-
     const page = await apeOrigPdfDoc.getPage(pg.srcPage);
-    const vp = page.getViewport({ scale: apeRenderScale, rotation: (page.rotate + pg.rotation) % 360 });
+    const vp = page.getViewport({ scale: apeRenderScale, rotation: (page.rotate + pg.rotation + 360) % 360 });
     const tc = await page.getTextContent();
-
     if (force) pg.items = pg.items.filter(it => !it.isExternal);
     const origCanvas = await ensureOrigCanvas(pg);
-    let added = 0;
 
+    const rawSpans = [];
     for (const ti of tc.items) {
       const raw = ti.str || '';
       if (!raw.trim()) continue;
       const tx = pdfjsLib.Util.transform(vp.transform, ti.transform);
       const fontH = Math.max(10, Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || 14);
-      const x = tx[4];
-      const y = tx[5] - fontH * 0.88;
-      const w = Math.max(24, (ti.width * apeRenderScale) + 8);
-      const h = Math.max(14, fontH * 1.25);
-      const bgHex = sampleBorderBg(origCanvas, x, y, w, h);
-
+      const wEst = Math.max(12, Math.abs(ti.width * apeRenderScale) + 4);
+      const x = Math.max(0, Math.min(origCanvas.width - 10, tx[4]));
+      const y = Math.max(0, Math.min(origCanvas.height - 10, tx[5] - fontH * 0.88));
+      const h = Math.max(14, fontH * 1.28);
+      rawSpans.push({ text: raw, x, y, w: wEst, h, fontH, fontName: ti.fontName || '', kannada: isKannadaText(raw, ti.fontName) });
+    }
+    rawSpans.sort((a, b) => (Math.abs(a.y - b.y) < Math.min(a.h, b.h) * 0.45) ? (a.x - b.x) : (a.y - b.y));
+    const merged = [];
+    for (const sp of rawSpans) {
+      const prev = merged[merged.length - 1];
+      if (prev && Math.abs(prev.y - sp.y) < Math.min(prev.h, sp.h) * 0.45) {
+        const gap = sp.x - (prev.x + prev.w);
+        const maxGap = (prev.kannada || sp.kannada) ? sp.fontH * 1.1 : sp.fontH * 0.52;
+        if (gap > -sp.fontH * 0.6 && gap <= maxGap) {
+          const needsSpace = gap > sp.fontH * 0.20 && !prev.text.endsWith(' ') && !sp.text.startsWith(' ');
+          prev.text += (needsSpace ? ' ' : '') + sp.text;
+          const right = Math.max(prev.x + prev.w, sp.x + sp.w);
+          prev.x = Math.min(prev.x, sp.x); prev.w = right - prev.x;
+          prev.y = Math.min(prev.y, sp.y); prev.h = Math.max(prev.h, sp.h);
+          prev.fontH = Math.max(prev.fontH, sp.fontH); prev.kannada = prev.kannada || sp.kannada;
+          continue;
+        }
+      }
+      merged.push({ ...sp });
+    }
+    let added = 0;
+    for (const m of merged) {
+      const w = Math.max(22, m.w + 6);
+      const bgHex = sampleBorderBg(origCanvas, m.x, m.y, w, m.h);
       pg.items.push({
-        id: 'ape_' + (apeNextId++),
-        type: 'text',
-        isExternal: true,
-        modified: false,
-        text: raw,
-        origText: raw,
-        x, y, w, h,
-        origBox: { x, y, w, h },
-        fontSize: Math.round(fontH),
-        fontFamily: 'Arial, sans-serif',
-        bold: /bold/i.test(ti.fontName || ''),
-        italic: /italic|oblique/i.test(ti.fontName || ''),
-        underline: false,
-        align: 'left',
-        color: '#000000',
-        useBg: true,
-        bgColor: bgHex,
-        opacity: 1
+        id: 'ape_' + (apeNextId++), type: 'text', isExternal: true, modified: false,
+        text: m.text, origText: m.text,
+        x: m.x, y: m.y, w, h: m.h,
+        origX: m.x, origY: m.y, origW: w, origH: m.h, origBg: bgHex,
+        rotation: 0,
+        fontSize: Math.round(m.fontH), fontFamily: m.kannada ? KANNADA_FONT : DEFAULT_FONT,
+        bold: /bold/i.test(m.fontName), italic: /italic|oblique/i.test(m.fontName), underline: false, align: 'left',
+        color: '#000000', useBg: true, bgColor: bgHex, opacity: 1
       });
       added++;
     }
@@ -8502,210 +8725,266 @@ body { margin: 0; padding: 0; background: #050505; }
     return added;
   }
 
+  // ================= RENDERING =================
   function updateZoomUI() {
-    $('apeZoomLbl').textContent = Math.round(apeZoom * 100) + '%';
-    const wrap = $('apeCanvasWrap');
-    const base = $('apeBaseCanvas');
-    if (!base.width) return;
+    if ($('apeZoomLbl')) $('apeZoomLbl').textContent = Math.round(apeZoom * 100) + '%';
+    const wrap = $('apeCanvasWrap'), base = $('apeBaseCanvas'), dc = $('apeDrawCanvas');
+    if (!base || !base.width) return;
     const dispW = Math.round((base.width / apeRenderScale) * apeZoom);
     const dispH = Math.round((base.height / apeRenderScale) * apeZoom);
-    wrap.style.width = dispW + 'px';
-    wrap.style.height = dispH + 'px';
-    base.style.width = dispW + 'px';
-    base.style.height = dispH + 'px';
-    const dc = $('apeDrawCanvas');
-    dc.style.width = dispW + 'px';
-    dc.style.height = dispH + 'px';
+    wrap.style.width = dispW + 'px'; wrap.style.height = dispH + 'px';
+    base.style.width = dispW + 'px'; base.style.height = dispH + 'px';
+    dc.style.width = dispW + 'px'; dc.style.height = dispH + 'px';
     renderOverlay();
   }
 
   async function paintCurrentPage() {
-    const pg = curPage();
-    if (!pg) return;
+    const pg = curPage(); if (!pg) return;
     const srcCanvas = pg.stripped ? await ensureCleanCanvas(pg) : await ensureOrigCanvas(pg);
     const base = $('apeBaseCanvas');
-    base.width = srcCanvas.width;
-    base.height = srcCanvas.height;
-    base.getContext('2d').drawImage(srcCanvas, 0, 0);
-
+    base.width = srcCanvas.width; base.height = srcCanvas.height;
+    await drawCleanPatchedBase(pg, base.getContext('2d'));
     const dc = $('apeDrawCanvas');
-    dc.width = srcCanvas.width;
-    dc.height = srcCanvas.height;
+    dc.width = srcCanvas.width; dc.height = srcCanvas.height;
 
     $('apePlaceholder').style.display = 'none';
     $('apeCanvasWrap').style.display = 'inline-block';
     $('apePgCounter').textContent = `${apeCurIdx + 1} / ${apePages.length}`;
     $('apePrevPgBtn').disabled = apeCurIdx <= 0;
     $('apeNextPgBtn').disabled = apeCurIdx >= apePages.length - 1;
+    $('apeMovePgLeftBtn').disabled = apeCurIdx <= 0;
+    $('apeMovePgRightBtn').disabled = apeCurIdx >= apePages.length - 1;
+    $('apeRotateLeftBtn').disabled = false;
     $('apeRotatePgBtn').disabled = false;
+    $('apeRotate180Btn').disabled = false;
+    $('apeRotateAllBtn').disabled = false;
     $('apeDupPgBtn').disabled = false;
     $('apeBlankPgBtn').disabled = false;
     $('apeDelPgBtn').disabled = apePages.length <= 1;
     $('apeSavePdfBtn').disabled = false;
-    $('apeSavePngBtn').disabled = false;
+    $('apeQuickExportBtn').disabled = false;
     $('apePrintPdfBtn').disabled = false;
 
     updateZoomUI();
     redrawStrokes();
     syncInspector();
+    renderThumbnails();
   }
 
   async function showPageIndex(idx) {
     if (!apePages.length) return;
     apeCurIdx = Math.max(0, Math.min(apePages.length - 1, idx));
     apeSelectedId = null;
+    apeCheckedIds.clear();
     const pg = curPage();
-    $('apeStatus').textContent = `Loading page ${apeCurIdx + 1} / ${apePages.length}...`;
-    if (!pg.textDetected && !pg.blank) {
+    setStatus(`Loading page ${apeCurIdx + 1} / ${apePages.length}...`);
+    if (!pg.textDetected && !pg.blank && !pg.customBaseCanvas) {
       const n = await detectTextForPage(pg, false);
-      $('apeStatus').textContent = n > 0
-        ? `Page ${apeCurIdx + 1}: Detected ${n} text box(es). Click "🧹 Remove External Text Layer" to erase PDF text, or "✨ Live Edit All Text" to edit cleanly.`
-        : `Page ${apeCurIdx + 1}: Scanned/image PDF (no embedded text layer). Use + Text, Whiteout, Image, or Draw.`;
+      if (n > 0) {
+        await ensureCleanCanvas(pg);
+        setStatus(`✅ Page ${apeCurIdx + 1}: Original PDF crisp + ${n} external text layer(s) detected. Click any text to move, rotate, edit, or press Delete (zero white patches)!`, '#69f0ae');
+      } else {
+        setStatus(`Page ${apeCurIdx + 1}: Scanned PDF / Image. Use ✂ Drag-Select 1 Text or ⌨ + Text.`);
+      }
     } else {
-      $('apeStatus').textContent = `Page ${apeCurIdx + 1} / ${apePages.length}${pg.stripped ? ' [PDF Text Layer Removed]' : ''}.`;
+      setStatus(`Page ${apeCurIdx + 1} / ${apePages.length}${pg.stripped ? ' [Text Layer Stripped]' : ''}.`);
     }
     await paintCurrentPage();
   }
 
   function redrawStrokes() {
-    const pg = curPage();
-    const dc = $('apeDrawCanvas');
+    const pg = curPage(), dc = $('apeDrawCanvas');
     if (!pg || !dc || !dc.width) return;
-    const ctx = dc.getContext('2d');
-    ctx.clearRect(0, 0, dc.width, dc.height);
+    const ctx = dc.getContext('2d'); ctx.clearRect(0, 0, dc.width, dc.height);
     for (const st of pg.strokes) {
       if (!st.pts || st.pts.length < 2) continue;
-      ctx.save();
-      ctx.strokeStyle = st.color || '#ff1744';
-      ctx.lineWidth = st.width || 4;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(st.pts[0].x, st.pts[0].y);
+      ctx.save(); ctx.strokeStyle = st.color || '#ff1744'; ctx.lineWidth = st.width || 4;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(st.pts[0].x, st.pts[0].y);
       for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i].x, st.pts[i].y);
-      ctx.stroke();
-      ctx.restore();
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  function updateCheckedBtnUI() {
+    const btn = $('apeRemoveCheckedBtn');
+    if (!btn) return;
+    if (apeCheckedIds.size > 0) {
+      btn.style.display = 'inline-block';
+      btn.textContent = `🧹 Remove Checked (${apeCheckedIds.size})`;
+    } else {
+      btn.style.display = 'none';
     }
   }
 
   function renderOverlay() {
-    const pg = curPage();
-    const ov = $('apeOverlay');
-    const list = $('apeItemList');
-    const base = $('apeBaseCanvas');
-    ov.innerHTML = '';
-    list.innerHTML = '';
-    if (!pg || !base.width) {
-      if ($('apeLayerCount')) $('apeLayerCount').textContent = '0';
-      return;
-    }
+    const pg = curPage(), ov = $('apeOverlay'), list = $('apeItemList'), base = $('apeBaseCanvas');
+    ov.innerHTML = ''; list.innerHTML = '';
+    if (!pg || !base.width) { if ($('apeLayerCount')) $('apeLayerCount').textContent = '0'; updateCheckedBtnUI(); return; }
 
     const scaleX = base.clientWidth / base.width;
     const scaleY = base.clientHeight / base.height;
     if ($('apeLayerCount')) $('apeLayerCount').textContent = String(pg.items.length);
 
+    // 1) Refresh base canvas with true cleanCanvas patches (zero white patches!)
+    if (base.width && !pg._paintingBase) {
+      drawCleanPatchedBase(pg, base.getContext('2d')).catch(() => {});
+    }
+
+    // 2) Render each interactive item
     pg.items.forEach((it, idx) => {
       if (!apeShowBoxes && it.isExternal && !it.modified && !pg.stripped) return;
 
       const el = document.createElement('div');
-      el.className = 'ed-item' + (it.modified ? ' is-modified' : '') + (it.id === apeSelectedId ? ' is-selected' : '');
+      const isUnmodExt = it.isExternal && !it.modified && !pg.stripped;
+      el.className = 'ed-item'
+        + (isUnmodExt ? ' is-ext-box' : '')
+        + (it.modified ? ' is-modified' : '')
+        + (it.id === apeSelectedId ? ' is-selected' : '');
+      el.dataset.itemId = it.id;
       el.style.left = (it.x * scaleX) + 'px';
       el.style.top = (it.y * scaleY) + 'px';
       el.style.width = (it.w * scaleX) + 'px';
       el.style.height = (it.h * scaleY) + 'px';
       el.style.opacity = it.opacity !== undefined ? String(it.opacity) : '1';
+      el.style.zIndex = it.id === apeSelectedId ? '40' : '15';
 
-      if (it.type === 'text') {
-        if (it.modified || !it.isExternal || pg.stripped) {
-          const cover = it.useBg && !pg.stripped;
-          el.style.background = cover ? (it.bgColor || '#ffffff') : 'transparent';
+      if (it.type === 'text' || it.type === 'note' || it.type === 'callout') {
+        if (it.isExternal && it.modified && !it.textEdited && it.glyphSprite) {
+          el.style.background = 'transparent';
+          const im = document.createElement('img');
+          im.src = it.glyphSprite;
+          im.style.cssText = 'width:100%;height:100%;object-fit:fill;pointer-events:none;display:block;';
+          el.appendChild(im);
+        } else if (it.modified || !it.isExternal || pg.stripped) {
+          const cover = (it.type === 'note' || it.type === 'callout') ? true : (it.useBg && !pg.stripped && !pg.usedVectorStrip);
+          el.style.background = cover ? (it.bgColor || (it.type === 'note' ? '#fff59d' : '#ffffff')) : 'transparent';
           el.style.color = it.color || '#000000';
-          el.style.fontFamily = it.fontFamily || 'Arial, sans-serif';
+          el.style.fontFamily = it.fontFamily || DEFAULT_FONT;
           el.style.fontSize = Math.max(6, (it.fontSize || 16) * scaleY) + 'px';
           el.style.fontWeight = it.bold ? 'bold' : 'normal';
           el.style.fontStyle = it.italic ? 'italic' : 'normal';
           el.style.textDecoration = it.underline ? 'underline' : 'none';
           el.style.textAlign = it.align || 'left';
-          el.style.whiteSpace = 'pre-wrap';
-          el.style.overflow = 'hidden';
-          el.style.lineHeight = '1.15';
+          el.style.whiteSpace = 'pre-wrap'; el.style.overflow = 'hidden'; el.style.lineHeight = '1.18';
+          el.style.padding = (it.type === 'note' || it.type === 'callout') ? '4px 6px' : '0';
+          if (it.type === 'note') { el.style.border = '1.5px solid #fbc02d'; el.style.boxShadow = '2px 2px 6px rgba(0,0,0,0.35)'; }
+          if (it.type === 'callout') { el.style.border = '2px solid ' + (it.color || '#d50000'); el.style.borderRadius = '6px'; }
           el.textContent = it.text;
-          if (!apeShowBoxes && it.id !== apeSelectedId) el.style.border = 'none';
+          if (!apeShowBoxes && it.id !== apeSelectedId && it.type === 'text') el.style.border = 'none';
         } else {
-          el.style.background = 'rgba(0, 188, 212, 0.10)';
-          el.title = 'Click to select, Double-click to edit: ' + it.text;
+          el.title = 'Click to select | Drag to move | Double-click to edit | Delete to remove: ' + it.text;
         }
-      } else if (it.type === 'whiteout') {
-        el.style.background = it.bgColor || '#ffffff';
+      } else if (it.type === 'whiteout' || it.type === 'redact') {
+        el.style.background = it.type === 'redact' ? '#000000' : (it.bgColor || '#ffffff');
         if (!apeShowBoxes && it.id !== apeSelectedId) el.style.border = 'none';
       } else if (it.type === 'highlight') {
         el.style.background = it.bgColor || '#ffeb3b';
         el.style.opacity = String(it.opacity !== undefined ? it.opacity : 0.42);
-        el.style.border = it.id === apeSelectedId ? undefined : 'none';
-      } else if (it.type === 'rect') {
+        if (it.id !== apeSelectedId) el.style.border = 'none';
+      } else if (it.type === 'rect' || it.type === 'circle') {
         el.style.background = it.useBg ? (it.bgColor || 'transparent') : 'transparent';
         el.style.border = `${Math.max(1, (it.strokeWidth || 3) * scaleX)}px solid ${it.color || '#ff1744'}`;
-      } else if (it.type === 'line') {
+        if (it.type === 'circle') el.style.borderRadius = '50%';
+      } else if (it.type === 'line' || it.type === 'strike' || it.type === 'arrow') {
         el.style.background = 'transparent';
-        el.style.border = 'none';
-        const lineBar = document.createElement('div');
-        lineBar.style.cssText = `position:absolute;left:0;right:0;top:50%;height:${Math.max(2, (it.strokeWidth || 3) * scaleY)}px;background:${it.color || '#000000'};transform:translateY(-50%);pointer-events:none;`;
-        el.appendChild(lineBar);
+        if (it.id !== apeSelectedId) el.style.border = 'none';
+        const c = it.color || (it.type === 'strike' ? '#d50000' : '#000000');
+        const sw = Math.max(2, (it.strokeWidth || 3) * scaleY);
+        const bar = document.createElement('div');
+        bar.style.cssText = `position:absolute;left:0;right:${it.type === 'arrow' ? '10px' : '0'};top:50%;height:${sw}px;background:${c};transform:translateY(-50%);pointer-events:none;`;
+        el.appendChild(bar);
+        if (it.type === 'arrow') {
+          const head = document.createElement('div');
+          head.style.cssText = `position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;height:0;border-top:${sw*2.2}px solid transparent;border-bottom:${sw*2.2}px solid transparent;border-left:${sw*3.4}px solid ${c};pointer-events:none;`;
+          el.appendChild(head);
+        }
       } else if (it.type === 'image' && it.imgSrc) {
-        const im = document.createElement('img');
-        im.src = it.imgSrc;
+        const im = document.createElement('img'); im.src = it.imgSrc;
         im.style.cssText = 'width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;';
         el.appendChild(im);
         if (!apeShowBoxes && it.id !== apeSelectedId) el.style.border = 'none';
       }
 
-      const rh = document.createElement('div');
-      rh.className = 'ed-resize';
-      el.appendChild(rh);
+      if (it.rotation) el.style.transform = `rotate(${it.rotation}deg)`;
 
-      // Double-click text for direct inline editing
-      if (it.type === 'text') {
+      // 8 resize handles + green rotation handle
+      ['nw','n','ne','e','se','s','sw','w','rot'].forEach(h => {
+        const hd = document.createElement('div');
+        hd.className = 'pxc-h pxc-' + h;
+        hd.dataset.handle = h;
+        el.appendChild(hd);
+      });
+
+      if (it.type === 'text' || it.type === 'note' || it.type === 'callout') {
         el.ondblclick = ev => {
           ev.stopPropagation();
           apeSelectedId = it.id;
           syncInspector();
-          $('apeTextVal').focus();
-          $('apeTextVal').select();
+          if ($('apeTextVal')) { $('apeTextVal').focus(); $('apeTextVal').select(); }
         };
       }
 
+      // Smooth in-place drag / resize / rotate without destroying `el` during mousedown!
       el.onmousedown = ev => {
-        if (apeDrawMode) return;
+        if (apeDrawMode || apeDragMode || apeEyedropMode) return;
         ev.stopPropagation();
-        apeSelectedId = it.id;
-        renderOverlay();
-        syncInspector();
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const hType = ev.target && ev.target.dataset ? ev.target.dataset.handle : null;
 
-        const isResize = ev.target === rh;
+        if (apeSelectedId !== it.id) {
+          apeSelectedId = it.id;
+          ov.querySelectorAll('.ed-item.is-selected').forEach(n => { n.classList.remove('is-selected'); n.style.zIndex = '15'; });
+          el.classList.add('is-selected');
+          el.style.zIndex = '40';
+          list.querySelectorAll('.ed-list-row').forEach(r => r.classList.toggle('is-selected', r.dataset.itemId === it.id));
+          syncInspector();
+        }
+
         const startX = ev.clientX, startY = ev.clientY;
         const origX = it.x, origY = it.y, origW = it.w, origH = it.h;
         let moved = false;
 
         const onMove = mv => {
-          const dx = (mv.clientX - startX) / scaleX;
-          const dy = (mv.clientY - startY) / scaleY;
-          if (!moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
-            pushUndo();
+          const dx = (mv.clientX - startX) / scaleX, dy = (mv.clientY - startY) / scaleY;
+          if (!moved && (Math.abs(mv.clientX - startX) > 2 || Math.abs(mv.clientY - startY) > 2)) {
+            pushUndo(pg);
             moved = true;
           }
-          if (isResize) {
-            it.w = Math.max(16, origW + dx);
-            it.h = Math.max(10, origH + dy);
+          if (!moved) return;
+          if (hType === 'rot') {
+            const ang = Math.round(Math.atan2(mv.clientY - cy, mv.clientX - cx) * 180 / Math.PI + 90);
+            it.rotation = ang;
+            el.style.transform = `rotate(${ang}deg)`;
+            if ($('apeRotateItem')) $('apeRotateItem').value = ang;
+          } else if (hType) {
+            if (hType.includes('e')) it.w = Math.max(16, origW + dx);
+            if (hType.includes('s')) it.h = Math.max(10, origH + dy);
+            if (hType.includes('w')) { const nw = Math.max(16, origW - dx); it.x = origX + (origW - nw); it.w = nw; }
+            if (hType.includes('n')) { const nh = Math.max(10, origH - dy); it.y = origY + (origH - nh); it.h = nh; }
+            el.style.left = (it.x * scaleX) + 'px';
+            el.style.top = (it.y * scaleY) + 'px';
+            el.style.width = (it.w * scaleX) + 'px';
+            el.style.height = (it.h * scaleY) + 'px';
           } else {
-            it.x = origX + dx;
-            it.y = origY + dy;
+            it.x = origX + dx; it.y = origY + dy;
+            el.style.left = (it.x * scaleX) + 'px';
+            el.style.top = (it.y * scaleY) + 'px';
           }
-          if (it.type === 'text' && it.isExternal) it.modified = true;
-          renderOverlay();
+          if (it.type === 'text' && it.isExternal) {
+            if (!it.modified && !it.textEdited && !it.glyphSprite) {
+              it.glyphSprite = extractGlyphSprite(pg, it.origX, it.origY, it.origW, it.origH);
+              it.useBg = false;
+            }
+            it.modified = true;
+          }
         };
+
         const onUp = () => {
           window.removeEventListener('mousemove', onMove);
           window.removeEventListener('mouseup', onUp);
+          if (moved) { renderOverlay(); syncInspector(); }
         };
         window.addEventListener('mousemove', onMove);
         window.addEventListener('mouseup', onUp);
@@ -8713,73 +8992,87 @@ body { margin: 0; padding: 0; background: #050505; }
 
       ov.appendChild(el);
 
-      // Sidebar row
+      // Right Objects list row with checkbox for batch individual removal + quick X remove button
       const row = document.createElement('div');
       row.className = 'ed-list-row' + (it.modified ? ' is-modified' : '') + (it.id === apeSelectedId ? ' is-selected' : '');
-      const label = it.type === 'text'
-        ? (it.text || '(empty)').slice(0, 22)
-        : (it.type === 'whiteout' ? 'Whiteout' : it.type === 'highlight' ? 'Highlight' : it.type === 'rect' ? 'Box' : it.type === 'line' ? 'Line' : 'Image/Sign');
-      const tag = it.isExternal ? (it.modified ? 'EDIT' : 'EXT') : it.type.toUpperCase();
-      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${idx + 1}. ${label.replace(/</g,'&lt;')}</span><span class="ed-tag">${tag}</span>`;
-      row.onclick = () => {
-        apeSelectedId = it.id;
-        renderOverlay();
-        syncInspector();
+      row.dataset.itemId = it.id;
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = apeCheckedIds.has(it.id);
+      cb.style.cssText = 'width:13px;height:13px;margin:0;cursor:pointer;flex-shrink:0;';
+      cb.onclick = ev => {
+        ev.stopPropagation();
+        if (cb.checked) apeCheckedIds.add(it.id); else apeCheckedIds.delete(it.id);
+        updateCheckedBtnUI();
       };
+
+      const txtSpan = document.createElement('span');
+      txtSpan.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      const label = (it.type === 'text' || it.type === 'note' || it.type === 'callout') ? (it.text || '(empty)').slice(0, 18) : it.type.toUpperCase();
+      txtSpan.textContent = `${idx + 1}. ${label}`;
+
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'ed-tag';
+      tagSpan.textContent = it.isExternal ? (it.modified ? 'EDIT' : 'EXT') : it.type.toUpperCase();
+
+      const delX = document.createElement('span');
+      delX.textContent = '✕';
+      delX.title = 'Remove this item only';
+      delX.style.cssText = 'color:#ff8a80;font-weight:bold;padding:0 3px;cursor:pointer;flex-shrink:0;';
+      delX.onclick = ev => {
+        ev.stopPropagation();
+        apeSelectedId = it.id;
+        deleteSelectedItem();
+      };
+
+      row.appendChild(cb); row.appendChild(txtSpan); row.appendChild(tagSpan); row.appendChild(delX);
+      row.onclick = () => { apeSelectedId = it.id; renderOverlay(); syncInspector(); };
       list.appendChild(row);
     });
+    updateCheckedBtnUI();
   }
 
-  function getSelectedItem() {
-    const pg = curPage();
-    return pg ? (pg.items.find(x => x.id === apeSelectedId) || null) : null;
-  }
+  function getSelectedItem() { const pg = curPage(); return pg ? (pg.items.find(x => x.id === apeSelectedId) || null) : null; }
 
   function syncInspector() {
-    $('apeDrawControls').style.display = apeDrawMode ? 'flex' : 'none';
-    if (apeDrawMode) {
-      $('apeNoSelMsg').style.display = 'none';
-      $('apeControlsWrap').style.display = 'none';
-      return;
-    }
+    $('apeDrawControls').style.display = apeDrawMode ? 'block' : 'none';
+    if (apeDrawMode) { $('apeNoSelMsg').style.display = 'none'; $('apeControlsWrap').style.display = 'none'; return; }
     const it = getSelectedItem();
-    if (!it) {
-      $('apeNoSelMsg').style.display = 'inline';
-      $('apeControlsWrap').style.display = 'none';
-      return;
-    }
+    if (!it) { $('apeNoSelMsg').style.display = 'block'; $('apeControlsWrap').style.display = 'none'; return; }
     $('apeNoSelMsg').style.display = 'none';
-    $('apeControlsWrap').style.display = 'flex';
-    const isText = it.type === 'text';
-    const isRect = it.type === 'rect' || it.type === 'line';
-    $('apeTextLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeFontLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeSizeLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeBoldLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeItalicLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeUnderLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeAlignLbl').style.display = isText ? 'inline-flex' : 'none';
-    $('apeColorLbl').style.display = (isText || isRect) ? 'inline-flex' : 'none';
-    $('apeBgCheckLbl').style.display = (isText || it.type === 'rect') ? 'inline-flex' : 'none';
-    $('apeBgColorLbl').style.display = (isText || it.type === 'whiteout' || it.type === 'highlight' || it.type === 'rect') ? 'inline-flex' : 'none';
-    $('apeAutoBgBtn').style.display = (isText || it.type === 'whiteout') ? 'inline-block' : 'none';
-    $('apeStrokeLbl').style.display = isRect ? 'inline-flex' : 'none';
-    $('apeOpacity').value = it.opacity !== undefined ? it.opacity : 1;
+    $('apeControlsWrap').style.display = 'block';
 
-    if (isText) {
+    const isTextLike = it.type === 'text' || it.type === 'note' || it.type === 'callout';
+    const isShape = it.type === 'rect' || it.type === 'circle' || it.type === 'line' || it.type === 'arrow' || it.type === 'strike';
+    if ($('apeTextSec')) $('apeTextSec').style.display = isTextLike ? 'block' : 'none';
+    $('apeColorLbl').style.display = (isTextLike || isShape) ? 'inline-flex' : 'none';
+    $('apeBgCheckLbl').style.display = (it.type === 'text' || it.type === 'rect' || it.type === 'circle') ? 'inline-flex' : 'none';
+    $('apeBgColorLbl').style.display = (isTextLike || it.type === 'whiteout' || it.type === 'highlight' || it.type === 'rect' || it.type === 'circle') ? 'inline-flex' : 'none';
+    $('apeAutoBgBtn').style.display = (it.type === 'text' || it.type === 'whiteout') ? 'inline-block' : 'none';
+    $('apeEyedropBtn').style.display = (it.type === 'text' || it.type === 'whiteout') ? 'inline-block' : 'none';
+    $('apeStrokeLbl').style.display = isShape ? 'inline-flex' : 'none';
+    $('apeOpacity').value = it.opacity !== undefined ? it.opacity : 1;
+    if ($('apeRotateItem')) $('apeRotateItem').value = it.rotation || 0;
+
+    if (isTextLike) {
       $('apeTextVal').value = it.text || '';
-      $('apeFontFamily').value = it.fontFamily || 'Arial, sans-serif';
+      const selFF = $('apeFontFamily');
+      const targetFF = it.fontFamily || DEFAULT_FONT;
+      if (Array.from(selFF.options).some(o => o.value === targetFF)) selFF.value = targetFF;
+      else selFF.value = isKannadaText(it.text, '') ? KANNADA_FONT : DEFAULT_FONT;
+      if ($('apeTextVal')) $('apeTextVal').style.fontFamily = selFF.value;
       $('apeFontSize').value = it.fontSize || 16;
       $('apeFontBold').checked = !!it.bold;
       $('apeFontItalic').checked = !!it.italic;
       $('apeFontUnder').checked = !!it.underline;
       $('apeTextAlign').value = it.align || 'left';
       $('apeTextColor').value = it.color || '#000000';
-      $('apeUseBg').checked = it.useBg !== false;
+      $('apeUseBg').checked = !!it.useBg;
       $('apeBgColor').value = it.bgColor || '#ffffff';
     } else if (it.type === 'whiteout' || it.type === 'highlight') {
       $('apeBgColor').value = it.bgColor || (it.type === 'highlight' ? '#ffeb3b' : '#ffffff');
-    } else if (isRect) {
+    } else if (isShape) {
       $('apeTextColor').value = it.color || '#ff1744';
       $('apeStrokeWidth').value = it.strokeWidth || 3;
       $('apeUseBg').checked = !!it.useBg;
@@ -8787,496 +9080,455 @@ body { margin: 0; padding: 0; background: #050505; }
     }
   }
 
-  // Click empty canvas deselects
-  $('apeOverlay').onmousedown = () => {
-    if (apeDrawMode) return;
-    apeSelectedId = null;
-    renderOverlay();
-    syncInspector();
-  };
-
-  // ================= INSPECTOR BINDINGS =================
-  $('apeTextVal').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.text = $('apeTextVal').value; it.modified = true; renderOverlay();
-  };
-  $('apeFontFamily').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.fontFamily = $('apeFontFamily').value; it.modified = true; renderOverlay();
-  };
-  $('apeFontSize').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.fontSize = Math.max(6, parseInt($('apeFontSize').value, 10) || 16); it.modified = true; renderOverlay();
-  };
-  $('apeFontBold').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.bold = $('apeFontBold').checked; it.modified = true; renderOverlay();
-  };
-  $('apeFontItalic').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.italic = $('apeFontItalic').checked; it.modified = true; renderOverlay();
-  };
-  $('apeFontUnder').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.underline = $('apeFontUnder').checked; it.modified = true; renderOverlay();
-  };
-  $('apeTextAlign').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.align = $('apeTextAlign').value; it.modified = true; renderOverlay();
-  };
-  $('apeTextColor').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.color = $('apeTextColor').value; it.modified = true; renderOverlay();
-  };
-  $('apeUseBg').onchange = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo(); it.useBg = $('apeUseBg').checked; it.modified = true; renderOverlay();
-  };
-  $('apeBgColor').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.bgColor = $('apeBgColor').value; it.modified = true; renderOverlay();
-  };
-  $('apeOpacity').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.opacity = parseFloat($('apeOpacity').value) || 1; renderOverlay();
-  };
-  $('apeStrokeWidth').oninput = () => {
-    const it = getSelectedItem(); if (!it) return;
-    it.strokeWidth = Math.max(1, parseInt($('apeStrokeWidth').value, 10) || 3); renderOverlay();
-  };
-  $('apeAutoBgBtn').onclick = () => {
-    const it = getSelectedItem(); if (!it) return;
-    pushUndo();
-    const hex = sampleBorderBg($('apeBaseCanvas'), it.x, it.y, it.w, it.h);
-    it.bgColor = hex; $('apeBgColor').value = hex; it.modified = true; renderOverlay();
-  };
-
-  // Delete selected item — if it was an external PDF text box on an unstripped page,
-  // replace it with a seamless background-matched whiteout cover so the PDF text is ACTUALLY erased!
-  function deleteSelectedItem() {
-    const pg = curPage();
-    if (!pg || !apeSelectedId) return;
-    const it = getSelectedItem();
-    if (!it) return;
-    pushUndo(pg);
-    if (it.isExternal && !pg.stripped) {
-      const bg = sampleBorderBg($('apeBaseCanvas'), it.x, it.y, it.w, it.h);
-      pg.items = pg.items.filter(x => x.id !== apeSelectedId);
-      pg.items.push({
-        id: 'ape_' + (apeNextId++),
-        type: 'whiteout', isExternal: false, modified: true,
-        x: it.x - 1, y: it.y - 1, w: it.w + 2, h: it.h + 2,
-        bgColor: bg, opacity: 1
-      });
-      $('apeStatus').textContent = 'Erased selected PDF text using smart background cover!';
-    } else {
-      pg.items = pg.items.filter(x => x.id !== apeSelectedId);
-    }
-    apeSelectedId = null;
-    renderOverlay();
-    syncInspector();
+  // ================= INTERACTIVE MODES =================
+  function setDragMode(mode) {
+    apeDragMode = apeDragMode === mode ? null : mode;
+    if (apeDragMode) { if (apeDrawMode) setDrawMode(false); if (apeEyedropMode) setEyedropMode(false); }
+    $('apeEditObjBtn').classList.toggle('active', !apeDragMode && !apeDrawMode && !apeEyedropMode);
+    $('apeSelectOneBtn').classList.toggle('active', apeDragMode === 'selectOne');
+    $('apeSnapshotBtn').classList.toggle('active', apeDragMode === 'snapshot');
+    $('apeCropPageBtn').classList.toggle('active', apeDragMode === 'crop');
+    $('apeOverlay').classList.toggle('ape-drag-mode', !!apeDragMode);
+    if (apeDragMode === 'selectOne') setStatus('✂ Drag over ANY single text (Kannada or English) to edit or erase ONLY that text!', '#ffd54f');
+    else if (apeDragMode === 'snapshot') setStatus('📸 Drag over any region to save a PNG snapshot!', '#80deea');
+    else if (apeDragMode === 'crop') setStatus('✂ Drag a box to crop this page!', '#ffd54f');
   }
-  $('apeDelItemBtn').onclick = deleteSelectedItem;
-
-  function duplicateSelectedItem() {
-    const pg = curPage();
-    const it = getSelectedItem();
-    if (!pg || !it) return;
-    pushUndo(pg);
-    const copy = { ...it, id: 'ape_' + (apeNextId++), isExternal: false, modified: true, x: it.x + 16, y: it.y + 16 };
-    pg.items.push(copy);
-    apeSelectedId = copy.id;
-    renderOverlay();
-    syncInspector();
+  function setEyedropMode(flag) {
+    apeEyedropMode = !!flag;
+    if (apeEyedropMode) { if (apeDrawMode) setDrawMode(false); if (apeDragMode) setDragMode(null); }
+    $('apeOverlay').classList.toggle('ape-eyedrop-mode', apeEyedropMode);
+    if (apeEyedropMode) setStatus('🧪 Click anywhere on the PDF to pick that exact background color!', '#ffd54f');
   }
-  $('apeDupItemBtn').onclick = duplicateSelectedItem;
-
-  // ================= OPEN ANY PDF =================
-  $('apeOpenPdfBtn').onclick = () => $('apePdfInput').click();
-  $('apePdfInput').onchange = async e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      $('apeStatus').textContent = `Loading ${file.name}...`;
-      const buf = await file.arrayBuffer();
-      apeOrigBytes = new Uint8Array(buf);
-      const pwd = ($('apePwdInput').value || '').trim();
-      apeOrigPdfDoc = await pdfjsLib.getDocument({ data: apeOrigBytes.slice(0), password: pwd || undefined }).promise;
-      apeCleanPdfDoc = null;
-      apeFileName = file.name.replace(/\.pdf$/i, '') + '_edited.pdf';
-      apePages = [];
-      for (let p = 1; p <= apeOrigPdfDoc.numPages; p++) {
-        apePages.push({
-          uid: apeUidSeq++,
-          srcPage: p,
-          blank: false,
-          rotation: 0,
-          stripped: false,
-          textDetected: false,
-          origCanvas: null,
-          origCanvasRot: 0,
-          cleanCanvas: null,
-          cleanCanvasRot: 0,
-          items: [],
-          strokes: [],
-          undo: [],
-          redo: []
-        });
-      }
-      apeSelectedId = null;
-      apeShowBoxes = true;
-      $('apeToggleExtLayerBtn').textContent = '👁 Boxes: ON';
-      await showPageIndex(0);
-    } catch (err) {
-      $('apeStatus').textContent = 'Error opening PDF: ' + (err.message || err);
-    }
-    e.target.value = '';
-  };
-
-  // ================= CORE FIX: TRUE REMOVE EXTERNAL TEXT LAYER & LIVE EDIT MODE =================
-  $('apeDetectTextBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    apeShowBoxes = true;
-    $('apeToggleExtLayerBtn').textContent = '👁 Boxes: ON';
-    const n = await detectTextForPage(pg, true);
-    renderOverlay();
-    syncInspector();
-    $('apeStatus').textContent = `Detected ${n} external text box(es) on page ${apeCurIdx + 1}.`;
-  };
-
-  // 1-CLICK REMOVE EXTERNAL TEXT LAYER (ACTUALLY STRIPS TEXT FROM THE PDF PAGE!)
-  $('apeRemoveExtLayerBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    $('apeStatus').textContent = 'Stripping external text layer from PDF page...';
-    if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false);
-    await ensureCleanCanvas(pg);
-    pg.stripped = true;
-    pg.items = pg.items.filter(it => !it.isExternal);
-    apeSelectedId = null;
-    await paintCurrentPage();
-    $('apeStatus').textContent = pg.usedVectorStrip
-      ? `✅ Removed PDF text layer on Page ${apeCurIdx + 1} (vector text stripped, background & images preserved)!`
-      : `✅ Removed PDF text layer on Page ${apeCurIdx + 1} (smart background-masked)!`;
-  };
-
-  // 1-CLICK REMOVE TEXT LAYER ON ALL PAGES
-  $('apeRemoveAllPagesExtBtn').onclick = async () => {
-    if (!apePages.length) return;
-    $('apeStatus').textContent = `Stripping text layer from all ${apePages.length} page(s)...`;
-    for (let i = 0; i < apePages.length; i++) {
-      const pg = apePages[i];
-      pushUndo(pg);
-      if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false);
-      await ensureCleanCanvas(pg);
-      pg.stripped = true;
-      pg.items = pg.items.filter(it => !it.isExternal);
-    }
-    apeSelectedId = null;
-    await paintCurrentPage();
-    $('apeStatus').textContent = `✅ Removed external text layer from ALL ${apePages.length} page(s)!`;
-  };
-
-  // LIVE EDIT ALL TEXT (STRIPS UNDERLYING PDF TEXT + KEEPS ALL DETECTED TEXT AS CLEAN EDITABLE OVERLAYS)
-  $('apeLiveEditModeBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    $('apeStatus').textContent = 'Converting page to Live Editable Mode...';
-    if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false);
-    if (!pg.items.some(it => it.isExternal)) await detectTextForPage(pg, true);
-    await ensureCleanCanvas(pg);
-    pg.stripped = true;
-    pg.items.forEach(it => {
-      if (it.isExternal) {
-        it.modified = true;
-        it.useBg = false; // transparent over clean stripped background!
-      }
-    });
-    await paintCurrentPage();
-    $('apeStatus').textContent = `✨ Live Edit Mode active! Underlying PDF text stripped — click any text to edit, move, or delete cleanly.`;
-  };
-
-  // RESTORE ORIGINAL PDF PAGE
-  $('apeRestoreOrigBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    pg.stripped = false;
-    await paintCurrentPage();
-    $('apeStatus').textContent = `Restored original PDF layer on Page ${apeCurIdx + 1}.`;
-  };
-
-  $('apeToggleExtLayerBtn').onclick = () => {
-    apeShowBoxes = !apeShowBoxes;
-    $('apeToggleExtLayerBtn').textContent = apeShowBoxes ? '👁 Boxes: ON' : '👁 Boxes: OFF';
-    renderOverlay();
-  };
-
-  // ================= FIND & REPLACE ON PAGE =================
-  $('apeFindToggleBtn').onclick = () => {
-    const bar = $('apeFindBar');
-    bar.style.display = bar.style.display === 'flex' ? 'none' : 'flex';
-    if (bar.style.display === 'flex') $('apeFindInput').focus();
-  };
-  $('apeCloseFindBtn').onclick = () => { $('apeFindBar').style.display = 'none'; };
-
-  $('apeReplaceAllBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    const q = $('apeFindInput').value;
-    const rep = $('apeReplaceInput').value;
-    if (!q) return;
-    pushUndo(pg);
-    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    let count = 0;
-    pg.items.forEach(it => {
-      if (it.type === 'text' && re.test(it.text || '')) {
-        it.text = it.text.replace(re, rep);
-        it.modified = true;
-        count++;
-      }
-    });
-    renderOverlay();
-    syncInspector();
-    $('apeStatus').textContent = count ? `Replaced text in ${count} box(es) on Page ${apeCurIdx + 1}.` : `No matches found for "${q}".`;
-  };
-
-  $('apeEraseMatchBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    const q = $('apeFindInput').value;
-    if (!q) return;
-    pushUndo(pg);
-    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    let count = 0;
-    const kept = [];
-    for (const it of pg.items) {
-      if (it.type === 'text' && re.test(it.text || '')) {
-        count++;
-        if (it.isExternal && !pg.stripped) {
-          const bg = sampleBorderBg($('apeBaseCanvas'), it.x, it.y, it.w, it.h);
-          kept.push({ id: 'ape_' + (apeNextId++), type: 'whiteout', isExternal: false, modified: true, x: it.x - 1, y: it.y - 1, w: it.w + 2, h: it.h + 2, bgColor: bg, opacity: 1 });
-        }
-      } else {
-        kept.push(it);
-      }
-    }
-    pg.items = kept;
-    apeSelectedId = null;
-    renderOverlay();
-    syncInspector();
-    $('apeStatus').textContent = count ? `Erased ${count} matching text box(es) on Page ${apeCurIdx + 1}.` : `No matches found for "${q}".`;
-  };
-
-  // ================= PAGE MANAGEMENT =================
-  $('apePrevPgBtn').onclick = () => { if (apeCurIdx > 0) showPageIndex(apeCurIdx - 1); };
-  $('apeNextPgBtn').onclick = () => { if (apeCurIdx < apePages.length - 1) showPageIndex(apeCurIdx + 1); };
-  $('apeZoomInBtn').onclick = () => { apeZoom = Math.min(2.6, +(apeZoom + 0.15).toFixed(2)); updateZoomUI(); };
-  $('apeZoomOutBtn').onclick = () => { apeZoom = Math.max(0.35, +(apeZoom - 0.15).toFixed(2)); updateZoomUI(); };
-
-  $('apeRotatePgBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    pg.rotation = (pg.rotation + 90) % 360;
-    pg.origCanvas = null;
-    pg.cleanCanvas = null;
-    await paintCurrentPage();
-    $('apeStatus').textContent = `Rotated Page ${apeCurIdx + 1} to ${pg.rotation}°.`;
-  };
-
-  $('apeDupPgBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    const clone = {
-      uid: apeUidSeq++,
-      srcPage: pg.srcPage,
-      blank: pg.blank,
-      rotation: pg.rotation,
-      stripped: pg.stripped,
-      textDetected: pg.textDetected,
-      origCanvas: null,
-      origCanvasRot: -1,
-      cleanCanvas: null,
-      cleanCanvasRot: -1,
-      items: pg.items.map(it => ({ ...it, id: 'ape_' + (apeNextId++) })),
-      strokes: JSON.parse(JSON.stringify(pg.strokes)),
-      undo: [],
-      redo: []
-    };
-    apePages.splice(apeCurIdx + 1, 0, clone);
-    await showPageIndex(apeCurIdx + 1);
-    $('apeStatus').textContent = `Duplicated page (now ${apePages.length} pages).`;
-  };
-
-  $('apeBlankPgBtn').onclick = async () => {
-    if (!apePages.length) return;
-    apePages.splice(apeCurIdx + 1, 0, {
-      uid: apeUidSeq++, srcPage: 0, blank: true, rotation: 0, stripped: false, textDetected: true,
-      origCanvas: null, origCanvasRot: 0, cleanCanvas: null, cleanCanvasRot: 0,
-      items: [], strokes: [], undo: [], redo: []
-    });
-    await showPageIndex(apeCurIdx + 1);
-    $('apeStatus').textContent = `Inserted blank A4 page at position ${apeCurIdx + 1}.`;
-  };
-
-  $('apeDelPgBtn').onclick = async () => {
-    if (apePages.length <= 1) return;
-    if (!confirm(`Delete Page ${apeCurIdx + 1}?`)) return;
-    apePages.splice(apeCurIdx, 1);
-    await showPageIndex(Math.min(apeCurIdx, apePages.length - 1));
-    $('apeStatus').textContent = `Page deleted (${apePages.length} remaining).`;
-  };
-
-  // ================= ADD ELEMENTS =================
-  $('apeAddTextBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    const it = {
-      id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true,
-      text: 'New Text', x: 80, y: 80, w: 220, h: 36,
-      fontSize: 22, fontFamily: 'Arial, sans-serif', bold: false, italic: false, underline: false, align: 'left',
-      color: '#000000', useBg: false, bgColor: '#ffffff', opacity: 1
-    };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddWhiteoutBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    const it = { id: 'ape_' + (apeNextId++), type: 'whiteout', isExternal: false, modified: true, x: 100, y: 120, w: 200, h: 40, bgColor: '#ffffff', opacity: 1 };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddHighlightBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    const it = { id: 'ape_' + (apeNextId++), type: 'highlight', isExternal: false, modified: true, x: 100, y: 160, w: 240, h: 30, bgColor: '#ffeb3b', opacity: 0.42 };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddRectBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    const it = { id: 'ape_' + (apeNextId++), type: 'rect', isExternal: false, modified: true, x: 120, y: 180, w: 200, h: 90, color: '#ff1744', strokeWidth: 3, useBg: false, bgColor: '#ffffff', opacity: 1 };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddLineBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    const it = { id: 'ape_' + (apeNextId++), type: 'line', isExternal: false, modified: true, x: 120, y: 240, w: 240, h: 16, color: '#000000', strokeWidth: 3, opacity: 1 };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddStampBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    const choice = prompt('Enter stamp text (e.g. APPROVED, VERIFIED, COPY, PAID, or today\'s date):', 'VERIFIED — ' + new Date().toLocaleDateString('en-GB'));
-    if (!choice) return;
-    pushUndo(pg);
-    const it = {
-      id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true,
-      text: choice, x: 140, y: 140, w: 260, h: 42,
-      fontSize: 24, fontFamily: 'Arial, sans-serif', bold: true, italic: false, underline: false, align: 'center',
-      color: '#d50000', useBg: false, bgColor: '#ffffff', opacity: 0.85
-    };
-    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-  };
-
-  $('apeAddImgBtn').onclick = () => { if (curPage()) $('apeImgInput').click(); };
-  $('apeImgInput').onchange = e => {
-    const file = e.target.files[0];
-    const pg = curPage();
-    if (!file || !pg) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      pushUndo(pg);
-      const im = new Image();
-      im.onload = () => {
-        const ratio = im.height / (im.width || 1);
-        const w = 180, h = Math.max(40, Math.round(w * ratio));
-        const it = { id: 'ape_' + (apeNextId++), type: 'image', isExternal: false, modified: true, x: 100, y: 100, w, h, imgSrc: reader.result, imgEl: im, opacity: 1 };
-        pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
-      };
-      im.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
-
-  // ================= FREEHAND DRAW =================
-  $('apeDrawModeBtn').onclick = () => {
-    apeDrawMode = !apeDrawMode;
-    $('apeDrawModeBtn').textContent = apeDrawMode ? '✏ Draw: ON' : '✏ Draw: OFF';
+  function setDrawMode(flag) {
+    apeDrawMode = !!flag;
+    if (apeDrawMode) { if (apeDragMode) setDragMode(null); if (apeEyedropMode) setEyedropMode(false); }
+    $('apeEditObjBtn').classList.toggle('active', !apeDragMode && !apeDrawMode && !apeEyedropMode);
+    $('apeDrawModeBtn').textContent = apeDrawMode ? '✏ Pencil: ON' : '✏ Pencil: OFF';
     $('apeDrawModeBtn').classList.toggle('active', apeDrawMode);
     $('apeDrawCanvas').style.pointerEvents = apeDrawMode ? 'auto' : 'none';
     $('apeOverlay').style.pointerEvents = apeDrawMode ? 'none' : 'auto';
     syncInspector();
-  };
-  $('apeClearStrokesBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg); pg.strokes = []; redrawStrokes();
-  };
+  }
 
-  const drawCanvas = $('apeDrawCanvas');
-  drawCanvas.onmousedown = ev => {
-    const pg = curPage();
-    if (!apeDrawMode || !pg) return;
-    pushUndo(pg);
-    apeIsDrawing = true;
-    const r = drawCanvas.getBoundingClientRect();
-    const sx = drawCanvas.width / r.width;
-    const sy = drawCanvas.height / r.height;
-    apeCurStroke = {
-      color: ($('apeDrawColor') && $('apeDrawColor').value) || '#ff1744',
-      width: Math.max(1, parseInt($('apeDrawSize') && $('apeDrawSize').value, 10) || 4),
-      pts: [{ x: (ev.clientX - r.left) * sx, y: (ev.clientY - r.top) * sy }]
-    };
-    pg.strokes.push(apeCurStroke);
-    redrawStrokes();
-  };
-  window.addEventListener('mousemove', ev => {
-    if (!apeIsDrawing || !apeCurStroke) return;
-    const r = drawCanvas.getBoundingClientRect();
-    const sx = drawCanvas.width / r.width;
-    const sy = drawCanvas.height / r.height;
-    apeCurStroke.pts.push({ x: (ev.clientX - r.left) * sx, y: (ev.clientY - r.top) * sy });
-    redrawStrokes();
+  on('apeEditObjBtn', 'click', () => {
+    setDragMode(null); setDrawMode(false); setEyedropMode(false);
+    $('apeEditObjBtn').classList.add('active');
+    setStatus('🖱 Individual Select/Edit active: Click any text/object to edit, move, rotate, or press Delete.', '#69f0ae');
   });
-  window.addEventListener('mouseup', () => { apeIsDrawing = false; apeCurStroke = null; });
+  on('apeSelectOneBtn', 'click', () => { if (requirePage()) setDragMode('selectOne'); });
+  on('apeSnapshotBtn', 'click', () => { if (requirePage()) setDragMode('snapshot'); });
+  on('apeCropPageBtn', 'click', () => { if (requirePage()) setDragMode('crop'); });
+  on('apeEyedropBtn', 'click', () => { if (requirePage()) setEyedropMode(!apeEyedropMode); });
+  on('apeDrawModeBtn', 'click', () => { if (requirePage()) setDrawMode(!apeDrawMode); });
+
+  on('apeOverlay', 'mousedown', ev => {
+    if (apeDrawMode) return;
+    const pg = curPage(), base = $('apeBaseCanvas'), ov = $('apeOverlay');
+    if (!pg || !base.width) return;
+    const rect = ov.getBoundingClientRect();
+    const scaleX = base.clientWidth / base.width, scaleY = base.clientHeight / base.height;
+
+    if (apeEyedropMode) {
+      ev.preventDefault();
+      const hex = samplePixelHex(base, (ev.clientX - rect.left) / scaleX, (ev.clientY - rect.top) / scaleY);
+      const it = getSelectedItem();
+      if (it) { pushUndo(pg); it.bgColor = hex; $('apeBgColor').value = hex; it.modified = true; renderOverlay(); }
+      setEyedropMode(false); setStatus(`🧪 Picked color ${hex}!`, '#69f0ae'); return;
+    }
+    if (!apeDragMode) { apeSelectedId = null; renderOverlay(); syncInspector(); return; }
+
+    ev.preventDefault();
+    const startX = ev.clientX - rect.left, startY = ev.clientY - rect.top;
+    const dragBox = document.createElement('div');
+    dragBox.style.cssText = 'position:absolute;border:2px dashed #ffd54f;background:rgba(255,213,79,0.22);pointer-events:none;z-index:60;';
+    dragBox.style.left = startX + 'px'; dragBox.style.top = startY + 'px';
+    ov.appendChild(dragBox);
+
+    const onMove = mv => {
+      const cx = Math.max(0, Math.min(rect.width, mv.clientX - rect.left));
+      const cy = Math.max(0, Math.min(rect.height, mv.clientY - rect.top));
+      dragBox.style.left = Math.min(startX, cx) + 'px'; dragBox.style.top = Math.min(startY, cy) + 'px';
+      dragBox.style.width = Math.abs(cx - startX) + 'px'; dragBox.style.height = Math.abs(cy - startY) + 'px';
+    };
+    const onUp = async up => {
+      window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+      dragBox.remove();
+      const cx = Math.max(0, Math.min(rect.width, up.clientX - rect.left));
+      const cy = Math.max(0, Math.min(rect.height, up.clientY - rect.top));
+      const bx = Math.min(startX, cx) / scaleX, by = Math.min(startY, cy) / scaleY;
+      const bw = Math.abs(cx - startX) / scaleX, bh = Math.abs(cy - startY) / scaleY;
+      const mode = apeDragMode; setDragMode(null);
+      if (bw < 8 || bh < 6) return;
+
+      if (mode === 'selectOne') {
+        pushUndo(pg);
+        const bgHex = sampleBorderBg(base, bx, by, bw, bh);
+        const hit = pg.items.find(it => it.isExternal && it.x < bx + bw && it.x + it.w > bx && it.y < by + bh && it.y + it.h > by);
+        const it = {
+          id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true,
+          text: hit ? hit.text : '', x: bx, y: by, w: bw, h: bh, rotation: 0,
+          fontSize: Math.max(10, Math.round(bh * 0.72)), fontFamily: KANNADA_FONT,
+          bold: false, italic: false, underline: false, align: 'left',
+          color: '#000000', useBg: true, bgColor: bgHex, opacity: 1
+        };
+        pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
+        if ($('apeTextVal')) { $('apeTextVal').focus(); $('apeTextVal').select(); }
+        setStatus('✅ Area selected! Type new Kannada/English text on the right to replace, or leave empty to erase.', '#69f0ae');
+      } else if (mode === 'snapshot') {
+        const flat = await flattenPageObj(pg);
+        const snap = document.createElement('canvas');
+        snap.width = Math.round(bw); snap.height = Math.round(bh);
+        snap.getContext('2d').drawImage(flat, bx, by, bw, bh, 0, 0, snap.width, snap.height);
+        const a = document.createElement('a'); a.href = snap.toDataURL('image/png');
+        a.download = `snapshot_p${apeCurIdx + 1}.png`; a.click();
+        setStatus('📸 Snapshot saved as PNG!', '#69f0ae');
+      } else if (mode === 'crop') {
+        const flat = await flattenPageObj(pg);
+        const cropped = document.createElement('canvas');
+        cropped.width = Math.round(bw); cropped.height = Math.round(bh);
+        cropped.getContext('2d').drawImage(flat, bx, by, bw, bh, 0, 0, cropped.width, cropped.height);
+        pg.customBaseCanvas = cropped; pg.rotation = 0; pg.items = []; pg.strokes = []; pg.stripped = false; pg.textDetected = true;
+        await paintCurrentPage();
+        setStatus('✂ Page cropped to selected area!', '#69f0ae');
+      }
+    };
+    window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+  });
+
+  // ================= INSPECTOR BINDINGS =================
+  on('apeTextVal', 'input', () => {
+    const pg = curPage(), it = getSelectedItem(); if (!pg || !it) return;
+    it.text = $('apeTextVal').value;
+    if (isKannadaText(it.text, '') && !$('apeFontFamily').value.includes('Kannada')) {
+      it.fontFamily = KANNADA_FONT; $('apeFontFamily').value = KANNADA_FONT;
+    }
+    it.textEdited = true;
+    if (pg.usedVectorStrip) it.useBg = false;
+    it.modified = true; renderOverlay();
+  });
+  on('apeFontFamily', 'change', async () => {
+    const it = getSelectedItem(); if (!it) return;
+    pushUndo(); it.fontFamily = $('apeFontFamily').value; it.modified = true;
+    if ($('apeTextVal')) $('apeTextVal').style.fontFamily = it.fontFamily;
+    await ensureFontLoaded(it.fontFamily, it.fontSize || 16, it.bold, it.italic);
+    renderOverlay();
+  });
+  on('apeLoadFontBtn', 'click', () => $('apeCustomFontInput').click());
+  on('apeCustomFontInput', 'change', async e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const grp = $('apeCustomFontGroup');
+    let lastVal = null;
+    for (const f of files) {
+      try {
+        const famName = f.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/['"]/g, '').trim() || ('CustomFont_' + Date.now());
+        const buf = await f.arrayBuffer();
+        const face = new FontFace(famName, buf);
+        await face.load();
+        document.fonts.add(face);
+        const optVal = `'${famName}', 'Noto Sans Kannada', sans-serif`;
+        if (grp && !Array.from(grp.children).some(o => o.value === optVal)) {
+          const opt = document.createElement('option');
+          opt.value = optVal; opt.textContent = famName + ' (Local)';
+          grp.appendChild(opt);
+        }
+        lastVal = optVal;
+      } catch (err) { setStatus('Font load error: ' + err.message, '#ff5252'); }
+    }
+    if (lastVal) {
+      $('apeFontFamily').value = lastVal;
+      const it = getSelectedItem();
+      if (it) { pushUndo(); it.fontFamily = lastVal; it.modified = true; if ($('apeTextVal')) $('apeTextVal').style.fontFamily = lastVal; renderOverlay(); }
+      setStatus(`🔤 Loaded ${files.length} local font(s)!`, '#69f0ae');
+    }
+    e.target.value = '';
+  });
+  on('apeFontSize', 'input', () => { const it = getSelectedItem(); if (!it) return; it.fontSize = Math.max(6, parseInt($('apeFontSize').value, 10) || 16); it.modified = true; renderOverlay(); });
+  on('apeFontBold', 'change', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); it.bold = $('apeFontBold').checked; it.modified = true; renderOverlay(); });
+  on('apeFontItalic', 'change', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); it.italic = $('apeFontItalic').checked; it.modified = true; renderOverlay(); });
+  on('apeFontUnder', 'change', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); it.underline = $('apeFontUnder').checked; it.modified = true; renderOverlay(); });
+  on('apeTextAlign', 'change', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); it.align = $('apeTextAlign').value; it.modified = true; renderOverlay(); });
+  on('apeTextColor', 'input', () => { const it = getSelectedItem(); if (!it) return; it.color = $('apeTextColor').value; it.modified = true; renderOverlay(); });
+  on('apeUseBg', 'change', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); it.useBg = $('apeUseBg').checked; it.modified = true; renderOverlay(); });
+  on('apeBgColor', 'input', () => { const it = getSelectedItem(); if (!it) return; it.bgColor = $('apeBgColor').value; it.modified = true; renderOverlay(); });
+  on('apeOpacity', 'input', () => { const it = getSelectedItem(); if (!it) return; it.opacity = parseFloat($('apeOpacity').value) || 1; renderOverlay(); });
+  on('apeStrokeWidth', 'input', () => { const it = getSelectedItem(); if (!it) return; it.strokeWidth = Math.max(1, parseInt($('apeStrokeWidth').value, 10) || 3); renderOverlay(); });
+  on('apeRotateItem', 'input', () => { const it = getSelectedItem(); if (!it) return; it.rotation = parseInt($('apeRotateItem').value, 10) || 0; it.modified = true; renderOverlay(); });
+  on('apeAutoBgBtn', 'click', () => { const it = getSelectedItem(); if (!it) return; pushUndo(); const hex = sampleBorderBg($('apeBaseCanvas'), it.x, it.y, it.w, it.h); it.bgColor = hex; $('apeBgColor').value = hex; it.modified = true; renderOverlay(); });
+  on('apeBringFrontBtn', 'click', () => { const pg = curPage(); if (!pg || !apeSelectedId) return; const i = pg.items.findIndex(x => x.id === apeSelectedId); if (i >= 0 && i < pg.items.length - 1) { pushUndo(pg); pg.items.push(pg.items.splice(i, 1)[0]); renderOverlay(); } });
+  on('apeSendBackBtn', 'click', () => { const pg = curPage(); if (!pg || !apeSelectedId) return; const i = pg.items.findIndex(x => x.id === apeSelectedId); if (i > 0) { pushUndo(pg); pg.items.unshift(pg.items.splice(i, 1)[0]); renderOverlay(); } });
+
+  function removeItemById(pg, id) {
+    const it = pg.items.find(x => x.id === id);
+    if (!it) return false;
+    pg.items = pg.items.filter(x => x.id !== id);
+    if (it.isExternal && !pg.stripped) {
+      const rx = it.origX !== undefined ? it.origX : it.x;
+      const ry = it.origY !== undefined ? it.origY : it.y;
+      const rw = it.origW !== undefined ? it.origW : it.w;
+      const rh = it.origH !== undefined ? it.origH : it.h;
+      if (!pg.cleanPatches) pg.cleanPatches = [];
+      pg.cleanPatches.push({ x: rx, y: ry, w: rw, h: rh, bg: it.origBg || '#ffffff' });
+    }
+    return true;
+  }
+
+  function deleteSelectedItem() {
+    const pg = curPage(); if (!pg || !apeSelectedId) return;
+    pushUndo(pg);
+    removeItemById(pg, apeSelectedId);
+    apeCheckedIds.delete(apeSelectedId);
+    apeSelectedId = null;
+    renderOverlay(); syncInspector();
+    setStatus('✅ Removed ONLY the selected text/object!', '#69f0ae');
+  }
+  on('apeDelItemBtn', 'click', deleteSelectedItem);
+  on('apeEraseSelOnlyBtn', 'click', deleteSelectedItem);
+  on('apeRemoveCheckedBtn', 'click', () => {
+    const pg = curPage(); if (!pg || !apeCheckedIds.size) return;
+    pushUndo(pg);
+    const ids = Array.from(apeCheckedIds);
+    ids.forEach(id => removeItemById(pg, id));
+    apeCheckedIds.clear(); apeSelectedId = null;
+    renderOverlay(); syncInspector();
+    setStatus(`✅ Removed ${ids.length} checked item(s)!`, '#69f0ae');
+  });
+
+  function duplicateSelectedItem() {
+    const pg = curPage(), it = getSelectedItem(); if (!pg || !it) return;
+    pushUndo(pg);
+    const copy = { ...it, id: 'ape_' + (apeNextId++), isExternal: false, modified: true, origX: undefined, origY: undefined, origW: undefined, origH: undefined, x: it.x + 16, y: it.y + 16 };
+    pg.items.push(copy); apeSelectedId = copy.id; renderOverlay(); syncInspector();
+  }
+  on('apeDupItemBtn', 'click', duplicateSelectedItem);
+
+  // ================= OPEN PDF OR IMAGE / BLANK =================
+  on('apeOpenPdfBtn', 'click', () => $('apePdfInput').click());
+  on('apeNewBlankBtn', 'click', async () => {
+    apeOrigBytes = null; apeOrigPdfDoc = null; apeCleanPdfDoc = null; apeFileName = 'blank_edited.pdf';
+    apePages = [{ uid: apeUidSeq++, srcPage: 0, blank: true, rotation: 0, stripped: false, textDetected: true, origCanvas: null, origCanvasRot: 0, cleanCanvas: null, cleanCanvasRot: 0, items: [], strokes: [], undo: [], redo: [] }];
+    await showPageIndex(0);
+    setStatus('✅ Created Blank A4 PDF.', '#69f0ae');
+  });
+  on('apePdfInput', 'change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      setStatus(`Loading ${file.name}...`);
+      if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name)) {
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = url; });
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        c.getContext('2d').drawImage(im, 0, 0);
+        URL.revokeObjectURL(url);
+        apeOrigBytes = null; apeOrigPdfDoc = null; apeCleanPdfDoc = null;
+        apeFileName = file.name.replace(/\.[^.]+$/, '') + '_edited.pdf';
+        apePages = [{ uid: apeUidSeq++, srcPage: 0, blank: false, customBaseCanvas: c, rotation: 0, stripped: false, textDetected: true, origCanvas: null, origCanvasRot: 0, cleanCanvas: null, cleanCanvasRot: 0, items: [], strokes: [], undo: [], redo: [] }];
+        await showPageIndex(0);
+        setStatus(`✅ Loaded image "${file.name}". Edit, rotate, or convert to PDF / PNG / JPG / WebP!`, '#69f0ae');
+      } else {
+        apeOrigBytes = new Uint8Array(await file.arrayBuffer());
+        const pwd = ($('apePwdInput').value || '').trim();
+        apeOrigPdfDoc = await pdfjsLib.getDocument({ data: apeOrigBytes.slice(0), password: pwd || undefined }).promise;
+        apeCleanPdfDoc = null; apeFileName = file.name.replace(/\.pdf$/i, '') + '_edited.pdf'; apePages = [];
+        for (let p = 1; p <= apeOrigPdfDoc.numPages; p++) {
+          apePages.push({ uid: apeUidSeq++, srcPage: p, blank: false, rotation: 0, stripped: false, textDetected: false, origCanvas: null, origCanvasRot: 0, cleanCanvas: null, cleanCanvasRot: 0, items: [], strokes: [], undo: [], redo: [] });
+        }
+        apeSelectedId = null; apeShowBoxes = true; $('apeToggleExtLayerBtn').textContent = '👁 Boxes: ON';
+        await showPageIndex(0);
+      }
+    } catch (err) { setStatus('Error opening file: ' + (err.message || err), '#ff5252'); }
+    e.target.value = '';
+  });
+
+  // ================= TEXT LAYER / WATERMARK / HEADER-FOOTER =================
+  on('apeDetectTextBtn', 'click', async () => {
+    const pg = requirePage(); if (!pg) return;
+    pushUndo(pg); apeShowBoxes = true; $('apeToggleExtLayerBtn').textContent = '👁 Boxes: ON';
+    pg.stripped = false;
+    const n = await detectTextForPage(pg, true);
+    if (n > 0) await ensureCleanCanvas(pg);
+    await paintCurrentPage();
+    setStatus(n > 0 ? `🔍 Detected ${n} external text layer(s). Click any text to move, edit, rotate, or press Delete (clean background preserved)!` : 'No selectable external text found (scanned PDF). Use ✂ Drag-Select 1 Text.', '#69f0ae');
+  });
+  on('apeRemoveExtLayerBtn', 'click', async () => { const pg = requirePage(); if (!pg) return; pushUndo(pg); if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false); await ensureCleanCanvas(pg); pg.stripped = true; pg.items = pg.items.filter(it => !it.isExternal); apeSelectedId = null; await paintCurrentPage(); setStatus('✅ Stripped all external text on this page!', '#69f0ae'); });
+  on('apeRemoveAllPagesExtBtn', 'click', async () => { if (!requirePage()) return; for (const pg of apePages) { pushUndo(pg); if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false); await ensureCleanCanvas(pg); pg.stripped = true; pg.items = pg.items.filter(it => !it.isExternal); } apeSelectedId = null; await paintCurrentPage(); setStatus(`✅ Stripped external text on ALL ${apePages.length} page(s)!`, '#69f0ae'); });
+  on('apeLiveEditModeBtn', 'click', async () => { const pg = requirePage(); if (!pg) return; pushUndo(pg); if (!pg.textDetected && !pg.blank) await detectTextForPage(pg, false); if (!pg.items.some(it => it.isExternal) && !pg.blank) await detectTextForPage(pg, true); await ensureCleanCanvas(pg); pg.stripped = true; pg.items.forEach(it => { if (it.isExternal) { it.modified = true; it.useBg = false; } }); await paintCurrentPage(); setStatus('✨ Live Edit All Text active!', '#69f0ae'); });
+  on('apeRestoreOrigBtn', 'click', async () => { const pg = requirePage(); if (!pg) return; pushUndo(pg); pg.stripped = false; pg.customBaseCanvas = null; pg.rotation = 0; pg.origCanvas = null; pg.cleanCanvas = null; pg.items = []; pg.textDetected = false; await showPageIndex(apeCurIdx); setStatus('↩ Restored original PDF page.'); });
+  on('apeToggleExtLayerBtn', 'click', () => { apeShowBoxes = !apeShowBoxes; $('apeToggleExtLayerBtn').textContent = apeShowBoxes ? '👁 Boxes: ON' : '👁 Boxes: OFF'; renderOverlay(); });
+
+  on('apeWatermarkBtn', 'click', async () => {
+    if (!requirePage()) return;
+    const wm = prompt('Enter Watermark text to add across ALL pages:', 'CONFIDENTIAL');
+    if (!wm) return;
+    for (const pg of apePages) {
+      pushUndo(pg);
+      const c = await ensureOrigCanvas(pg);
+      pg.items.push({ id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true, text: wm, x: Math.round(c.width * 0.12), y: Math.round(c.height * 0.42), w: Math.round(c.width * 0.76), h: 110, rotation: -30, fontSize: 74, fontFamily: DEFAULT_FONT, bold: true, italic: false, underline: false, align: 'center', color: '#888888', useBg: false, opacity: 0.25 });
+    }
+    renderOverlay(); syncInspector(); setStatus(`💧 Added watermark "${wm}" to all ${apePages.length} page(s)!`, '#69f0ae');
+  });
+
+  on('apeHeaderFooterBtn', 'click', async () => {
+    if (!requirePage()) return;
+    const hdr = prompt('Enter Header text (leave empty to skip):', '');
+    if (hdr === null) return;
+    const addNum = confirm('Add Page Numbers (Page 1 of N) at the bottom of every page?');
+    for (let i = 0; i < apePages.length; i++) {
+      const pg = apePages[i]; pushUndo(pg);
+      const c = await ensureOrigCanvas(pg);
+      if (hdr.trim()) pg.items.push({ id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true, text: hdr.trim(), x: 40, y: 18, w: c.width - 80, h: 30, rotation: 0, fontSize: 16, fontFamily: DEFAULT_FONT, bold: true, align: 'center', color: '#333333', useBg: false, opacity: 1 });
+      if (addNum) pg.items.push({ id: 'ape_' + (apeNextId++), type: 'text', isExternal: false, modified: true, text: `Page ${i + 1} of ${apePages.length}`, x: 40, y: c.height - 40, w: c.width - 80, h: 28, rotation: 0, fontSize: 15, fontFamily: DEFAULT_FONT, bold: false, align: 'center', color: '#333333', useBg: false, opacity: 1 });
+    }
+    renderOverlay(); syncInspector(); setStatus('🔢 Added Header / Page Numbers to all pages!', '#69f0ae');
+  });
+
+  // ================= FIND & REPLACE =================
+  on('apeFindToggleBtn', 'click', () => { const b = $('apeFindBar'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; if (b.style.display === 'flex') $('apeFindInput').focus(); });
+  on('apeCloseFindBtn', 'click', () => { $('apeFindBar').style.display = 'none'; });
+  on('apeReplaceAllBtn', 'click', () => {
+    const pg = requirePage(); if (!pg) return;
+    const q = $('apeFindInput').value, rep = $('apeReplaceInput').value; if (!q) return;
+    pushUndo(pg); const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let cnt = 0;
+    pg.items.forEach(it => { if (it.type === 'text' && re.test(it.text || '')) { it.text = it.text.replace(re, rep); it.modified = true; cnt++; } });
+    renderOverlay(); syncInspector(); setStatus(cnt ? `Replaced in ${cnt} box(es).` : `No matches for "${q}".`);
+  });
+  on('apeEraseMatchBtn', 'click', () => {
+    const pg = requirePage(); if (!pg) return;
+    const q = $('apeFindInput').value; if (!q) return;
+    pushUndo(pg); const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const matchedIds = pg.items.filter(it => it.type === 'text' && re.test(it.text || '')).map(it => it.id);
+    matchedIds.forEach(id => removeItemById(pg, id));
+    apeSelectedId = null; renderOverlay(); syncInspector();
+    setStatus(matchedIds.length ? `Erased ${matchedIds.length} matching box(es).` : `No matches for "${q}".`);
+  });
+
+  // ================= PAGE MANAGEMENT & ROTATION =================
+  async function rotateSinglePage(pg, deltaDeg) {
+    pushUndo(pg);
+    pg.rotation = ((pg.rotation || 0) + deltaDeg + 360) % 360;
+    pg.origCanvas = null; pg.cleanCanvas = null;
+    if (!pg.blank && !pg.customBaseCanvas) {
+      pg.items = pg.items.filter(it => !it.isExternal);
+      pg.cleanPatches = [];
+      pg.textDetected = false;
+      const n = await detectTextForPage(pg, false);
+      if (n > 0) await ensureCleanCanvas(pg);
+    }
+  }
+  on('apePrevPgBtn', 'click', () => { if (apeCurIdx > 0) showPageIndex(apeCurIdx - 1); });
+  on('apeNextPgBtn', 'click', () => { if (apeCurIdx < apePages.length - 1) showPageIndex(apeCurIdx + 1); });
+  on('apeZoomInBtn', 'click', () => { apeZoom = Math.min(2.6, +(apeZoom + 0.15).toFixed(2)); updateZoomUI(); });
+  on('apeZoomOutBtn', 'click', () => { apeZoom = Math.max(0.35, +(apeZoom - 0.15).toFixed(2)); updateZoomUI(); });
+  on('apeMovePgLeftBtn', 'click', async () => { if (apeCurIdx <= 0) return; [apePages[apeCurIdx - 1], apePages[apeCurIdx]] = [apePages[apeCurIdx], apePages[apeCurIdx - 1]]; await showPageIndex(apeCurIdx - 1); });
+  on('apeMovePgRightBtn', 'click', async () => { if (apeCurIdx >= apePages.length - 1) return; [apePages[apeCurIdx + 1], apePages[apeCurIdx]] = [apePages[apeCurIdx], apePages[apeCurIdx + 1]]; await showPageIndex(apeCurIdx + 1); });
+  on('apeRotateLeftBtn', 'click', async () => { const pg = requirePage(); if (!pg) return; await rotateSinglePage(pg, -90); await paintCurrentPage(); setStatus(`⟲ Rotated Page ${apeCurIdx + 1} (−90°).`, '#69f0ae'); });
+  on('apeRotatePgBtn', 'click', async () => { const pg = requirePage(); if (!pg) return; await rotateSinglePage(pg, 90); await paintCurrentPage(); setStatus(`⟳ Rotated Page ${apeCurIdx + 1} (+90°).`, '#69f0ae'); });
+  on('apeRotate180Btn', 'click', async () => { const pg = requirePage(); if (!pg) return; await rotateSinglePage(pg, 180); await paintCurrentPage(); setStatus(`↻ Rotated Page ${apeCurIdx + 1} (180°).`, '#69f0ae'); });
+  on('apeRotateAllBtn', 'click', async () => { if (!requirePage()) return; for (const pg of apePages) await rotateSinglePage(pg, 90); await paintCurrentPage(); setStatus(`⟳ Rotated ALL ${apePages.length} page(s) by +90°!`, '#69f0ae'); });
+  on('apeDupPgBtn', 'click', async () => {
+    const pg = requirePage(); if (!pg) return;
+    apePages.splice(apeCurIdx + 1, 0, { uid: apeUidSeq++, srcPage: pg.srcPage, blank: pg.blank, customBaseCanvas: pg.customBaseCanvas, rotation: pg.rotation, stripped: pg.stripped, textDetected: pg.textDetected, origCanvas: null, origCanvasRot: -1, cleanCanvas: null, cleanCanvasRot: -1, items: pg.items.map(it => ({ ...it, id: 'ape_' + (apeNextId++) })), strokes: JSON.parse(JSON.stringify(pg.strokes)), undo: [], redo: [] });
+    await showPageIndex(apeCurIdx + 1);
+  });
+  on('apeBlankPgBtn', 'click', async () => {
+    if (!requirePage()) return;
+    apePages.splice(apeCurIdx + 1, 0, { uid: apeUidSeq++, srcPage: 0, blank: true, rotation: 0, stripped: false, textDetected: true, origCanvas: null, origCanvasRot: 0, cleanCanvas: null, cleanCanvasRot: 0, items: [], strokes: [], undo: [], redo: [] });
+    await showPageIndex(apeCurIdx + 1);
+  });
+  on('apeDelPgBtn', 'click', async () => { if (apePages.length <= 1 || !confirm(`Delete Page ${apeCurIdx + 1}?`)) return; apePages.splice(apeCurIdx, 1); await showPageIndex(Math.min(apeCurIdx, apePages.length - 1)); });
+
+  // ================= ADD ELEMENTS =================
+  function addLayer(obj) {
+    const pg = requirePage(); if (!pg) return null;
+    pushUndo(pg);
+    const it = { id: 'ape_' + (apeNextId++), isExternal: false, modified: true, opacity: 1, rotation: 0, ...obj };
+    pg.items.push(it); apeSelectedId = it.id; renderOverlay(); syncInspector();
+    return it;
+  }
+
+  on('apeAddTextBtn', 'click', () => { const it = addLayer({ type: 'text', text: 'Typewriter Text', x: 80, y: 80, w: 220, h: 36, fontSize: 22, fontFamily: DEFAULT_FONT, bold: false, italic: false, underline: false, align: 'left', color: '#000000', useBg: false, bgColor: '#ffffff' }); if (it && $('apeTextVal')) { $('apeTextVal').focus(); $('apeTextVal').select(); } });
+  on('apeAddWhiteoutBtn', 'click', () => addLayer({ type: 'whiteout', x: 100, y: 120, w: 200, h: 40, bgColor: '#ffffff' }));
+  on('apeAddRedactBtn', 'click', () => addLayer({ type: 'redact', x: 100, y: 140, w: 220, h: 34, bgColor: '#000000' }));
+  on('apeAddHighlightBtn', 'click', () => addLayer({ type: 'highlight', x: 100, y: 160, w: 240, h: 28, bgColor: '#ffeb3b', opacity: 0.42 }));
+  on('apeAddStrikeBtn', 'click', () => addLayer({ type: 'strike', x: 100, y: 180, w: 200, h: 14, color: '#d50000', strokeWidth: 3 }));
+  on('apeAddNoteBtn', 'click', () => { const it = addLayer({ type: 'note', text: 'Sticky Note: ', x: 120, y: 120, w: 200, h: 95, fontSize: 16, fontFamily: DEFAULT_FONT, bold: false, align: 'left', color: '#000000', useBg: true, bgColor: '#fff59d' }); if (it && $('apeTextVal')) { $('apeTextVal').focus(); $('apeTextVal').select(); } });
+  on('apeAddCalloutBtn', 'click', () => { const it = addLayer({ type: 'callout', text: 'Callout Note', x: 140, y: 140, w: 210, h: 64, fontSize: 16, fontFamily: DEFAULT_FONT, bold: true, align: 'center', color: '#d50000', useBg: true, bgColor: '#fff8e1' }); if (it && $('apeTextVal')) { $('apeTextVal').focus(); $('apeTextVal').select(); } });
+  on('apeAddArrowBtn', 'click', () => addLayer({ type: 'arrow', x: 120, y: 220, w: 220, h: 24, color: '#d50000', strokeWidth: 3 }));
+  on('apeAddLineBtn', 'click', () => addLayer({ type: 'line', x: 120, y: 240, w: 240, h: 16, color: '#000000', strokeWidth: 3 }));
+  on('apeAddRectBtn', 'click', () => addLayer({ type: 'rect', x: 120, y: 180, w: 200, h: 90, color: '#ff1744', strokeWidth: 3, useBg: false, bgColor: '#ffffff' }));
+  on('apeAddCircleBtn', 'click', () => addLayer({ type: 'circle', x: 150, y: 200, w: 120, h: 120, color: '#1565c0', strokeWidth: 3, useBg: false, bgColor: '#ffffff' }));
+  on('apeAddCheckBtn', 'click', () => addLayer({ type: 'text', text: '✔', x: 120, y: 120, w: 42, h: 42, fontSize: 32, fontFamily: DEFAULT_FONT, bold: true, color: '#00c853', useBg: false }));
+  on('apeAddCrossBtn', 'click', () => addLayer({ type: 'text', text: '✖', x: 160, y: 120, w: 42, h: 42, fontSize: 32, fontFamily: DEFAULT_FONT, bold: true, color: '#d50000', useBg: false }));
+
+  function addStamp(txt, color) { addLayer({ type: 'callout', text: txt, x: 140, y: 140, w: 260, h: 48, fontSize: 24, fontFamily: DEFAULT_FONT, bold: true, align: 'center', color, useBg: false, bgColor: 'transparent', opacity: 0.85 }); }
+  on('apeStampApprovedBtn', 'click', () => addStamp('APPROVED', '#1b5e20'));
+  on('apeStampConfBtn', 'click', () => addStamp('CONFIDENTIAL', '#b71c1c'));
+  on('apeStampDraftBtn', 'click', () => addStamp('DRAFT', '#e65100'));
+  on('apeAddStampBtn', 'click', () => { if (!requirePage()) return; const c = prompt('Enter custom stamp text:', 'VERIFIED — ' + new Date().toLocaleDateString('en-GB')); if (c) addStamp(c, '#d50000'); });
+
+  on('apeAddImgBtn', 'click', () => { if (requirePage()) $('apeImgInput').click(); });
+  on('apeImgInput', 'change', e => {
+    const file = e.target.files[0], pg = curPage(); if (!file || !pg) return;
+    const reader = new FileReader();
+    reader.onload = () => { const im = new Image(); im.onload = () => { const w = 180, h = Math.max(40, Math.round(w * (im.height / (im.width || 1)))); addLayer({ type: 'image', x: 100, y: 100, w, h, imgSrc: reader.result, imgEl: im }); }; im.src = reader.result; };
+    reader.readAsDataURL(file); e.target.value = '';
+  });
+
+  // ================= SIGNATURE PAD =================
+  const sigCanvas = $('apeSigCanvas'); let sigDrawing = false;
+  on('apeSignPadBtn', 'click', () => { if (!requirePage()) return; sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height); $('apeSigPadModal').classList.add('open'); });
+  on('apeSigClearBtn', 'click', () => sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height));
+  on('apeSigCancelBtn', 'click', () => $('apeSigPadModal').classList.remove('open'));
+  if (sigCanvas) {
+    sigCanvas.onmousedown = ev => {
+      sigDrawing = true; const r = sigCanvas.getBoundingClientRect(), ctx = sigCanvas.getContext('2d');
+      ctx.strokeStyle = $('apeSigColor').value || '#0d47a1'; ctx.lineWidth = parseInt($('apeSigSize').value, 10) || 3;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.moveTo((ev.clientX - r.left) * (sigCanvas.width / r.width), (ev.clientY - r.top) * (sigCanvas.height / r.height));
+    };
+    sigCanvas.onmousemove = ev => {
+      if (!sigDrawing) return; const r = sigCanvas.getBoundingClientRect(), ctx = sigCanvas.getContext('2d');
+      ctx.lineTo((ev.clientX - r.left) * (sigCanvas.width / r.width), (ev.clientY - r.top) * (sigCanvas.height / r.height)); ctx.stroke();
+    };
+    window.addEventListener('mouseup', () => { sigDrawing = false; });
+  }
+  on('apeSigInsertBtn', 'click', () => {
+    const dataUrl = sigCanvas.toDataURL('image/png');
+    const im = new Image();
+    im.onload = () => { addLayer({ type: 'image', x: 120, y: 120, w: 200, h: 82, imgSrc: dataUrl, imgEl: im }); $('apeSigPadModal').classList.remove('open'); setStatus('✍ Signature inserted!', '#69f0ae'); };
+    im.src = dataUrl;
+  });
+
+  // ================= PENCIL FREEHAND DRAW =================
+  on('apeClearStrokesBtn', 'click', () => { const pg = requirePage(); if (!pg) return; pushUndo(pg); pg.strokes = []; redrawStrokes(); });
+  const drawCanvas = $('apeDrawCanvas');
+  if (drawCanvas) {
+    drawCanvas.onmousedown = ev => {
+      const pg = curPage(); if (!apeDrawMode || !pg) return;
+      pushUndo(pg); apeIsDrawing = true; const r = drawCanvas.getBoundingClientRect();
+      apeCurStroke = { color: $('apeDrawColor').value || '#ff1744', width: Math.max(1, parseInt($('apeDrawSize').value, 10) || 4), pts: [{ x: (ev.clientX - r.left) * (drawCanvas.width / r.width), y: (ev.clientY - r.top) * (drawCanvas.height / r.height) }] };
+      pg.strokes.push(apeCurStroke); redrawStrokes();
+    };
+    window.addEventListener('mousemove', ev => { if (!apeIsDrawing || !apeCurStroke) return; const r = drawCanvas.getBoundingClientRect(); apeCurStroke.pts.push({ x: (ev.clientX - r.left) * (drawCanvas.width / r.width), y: (ev.clientY - r.top) * (drawCanvas.height / r.height) }); redrawStrokes(); });
+    window.addEventListener('mouseup', () => { apeIsDrawing = false; apeCurStroke = null; });
+  }
 
   // ================= UNDO / REDO / CLEAR / KEYBOARD =================
-  $('apeUndoBtn').onclick = () => {
-    const pg = curPage(); if (!pg || !pg.undo.length) return;
-    pg.redo.push(snapshotPage(pg));
-    restoreSnap(pg.undo.pop(), pg);
-  };
-  $('apeRedoBtn').onclick = () => {
-    const pg = curPage(); if (!pg || !pg.redo.length) return;
-    pg.undo.push(snapshotPage(pg));
-    restoreSnap(pg.redo.pop(), pg);
-  };
-  $('apeClearPageBtn').onclick = () => {
-    const pg = curPage(); if (!pg) return;
-    pushUndo(pg);
-    pg.items = []; pg.strokes = []; apeSelectedId = null;
-    renderOverlay(); redrawStrokes(); syncInspector();
-  };
+  on('apeUndoBtn', 'click', () => { const pg = curPage(); if (!pg || !pg.undo.length) return; pg.redo.push(snapshotPage(pg)); restoreSnap(pg.undo.pop(), pg); });
+  on('apeRedoBtn', 'click', () => { const pg = curPage(); if (!pg || !pg.redo.length) return; pg.undo.push(snapshotPage(pg)); restoreSnap(pg.redo.pop(), pg); });
+  on('apeClearPageBtn', 'click', () => { const pg = requirePage(); if (!pg) return; pushUndo(pg); pg.items = []; pg.strokes = []; apeSelectedId = null; apeCheckedIds.clear(); renderOverlay(); redrawStrokes(); syncInspector(); });
 
   window.addEventListener('keydown', ev => {
     if (!modal.classList.contains('open')) return;
     const tag = (ev.target && ev.target.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !typing) {
-      ev.preventDefault(); $('apeUndoBtn').click(); return;
-    }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y' && !typing) {
-      ev.preventDefault(); $('apeRedoBtn').click(); return;
-    }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !typing) {
-      ev.preventDefault(); duplicateSelectedItem(); return;
-    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !typing) { ev.preventDefault(); $('apeUndoBtn').click(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y' && !typing) { ev.preventDefault(); $('apeRedoBtn').click(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !typing) { ev.preventDefault(); duplicateSelectedItem(); return; }
     if (!typing && apeSelectedId) {
       const it = getSelectedItem(); if (!it) return;
-      if (ev.key === 'Delete' || ev.key === 'Backspace') {
-        ev.preventDefault(); deleteSelectedItem(); return;
-      }
+      if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteSelectedItem(); return; }
       const step = ev.shiftKey ? 10 : 1;
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); it.x -= step; it.modified = true; renderOverlay(); }
       if (ev.key === 'ArrowRight') { ev.preventDefault(); it.x += step; it.modified = true; renderOverlay(); }
@@ -9285,33 +9537,43 @@ body { margin: 0; padding: 0; background: #050505; }
     }
   });
 
-  // ================= FLATTEN & EXPORT =================
+  // ================= FLATTEN & CONVERT TO ANY FORMAT =================
   async function flattenPageObj(pg) {
+    if (document.fonts && document.fonts.ready) {
+      for (const it of pg.items) {
+        if (it.fontFamily) await ensureFontLoaded(it.fontFamily, it.fontSize || 16, it.bold, it.italic);
+      }
+      await document.fonts.ready;
+    }
     const base = pg.stripped ? await ensureCleanCanvas(pg) : await ensureOrigCanvas(pg);
-    const out = document.createElement('canvas');
-    out.width = base.width;
-    out.height = base.height;
+    const out = document.createElement('canvas'); out.width = base.width; out.height = base.height;
     const ctx = out.getContext('2d');
-    ctx.drawImage(base, 0, 0);
+    await drawCleanPatchedBase(pg, ctx);
 
+    // 2) Draw all items
     for (const it of pg.items) {
-      ctx.save();
-      ctx.globalAlpha = it.opacity !== undefined ? it.opacity : 1;
-      if (it.type === 'text') {
+      ctx.save(); ctx.globalAlpha = it.opacity !== undefined ? it.opacity : 1;
+      if (it.rotation) { ctx.translate(it.x + it.w / 2, it.y + it.h / 2); ctx.rotate(it.rotation * Math.PI / 180); ctx.translate(-(it.x + it.w / 2), -(it.y + it.h / 2)); }
+      if (it.type === 'text' || it.type === 'note' || it.type === 'callout') {
         if (it.isExternal && !it.modified && !pg.stripped) { ctx.restore(); continue; }
-        if (it.useBg && !pg.stripped) {
-          ctx.fillStyle = it.bgColor || '#ffffff';
-          ctx.fillRect(it.x, it.y, it.w, it.h);
+        if (it.isExternal && it.modified && !it.textEdited && it.glyphSprite) {
+          await new Promise(res => {
+            const im = new Image(); im.onload = () => { ctx.drawImage(im, it.x, it.y, it.w, it.h); res(); }; im.onerror = res; im.src = it.glyphSprite;
+          });
+          ctx.restore(); continue;
         }
+        const fillBg = (it.type === 'note' || it.type === 'callout') ? (it.bgColor && it.bgColor !== 'transparent') : (it.useBg && !pg.stripped && !pg.usedVectorStrip);
+        if (fillBg) { ctx.fillStyle = it.bgColor || '#ffffff'; ctx.fillRect(it.x, it.y, it.w, it.h); }
+        if (it.type === 'note') { ctx.strokeStyle = '#fbc02d'; ctx.lineWidth = 2; ctx.strokeRect(it.x, it.y, it.w, it.h); }
+        if (it.type === 'callout') { ctx.strokeStyle = it.color || '#d50000'; ctx.lineWidth = 3; ctx.strokeRect(it.x, it.y, it.w, it.h); }
         ctx.fillStyle = it.color || '#000000';
         const fSize = it.fontSize || 16;
-        ctx.font = `${it.italic ? 'italic ' : ''}${it.bold ? 'bold ' : ''}${fSize}px ${it.fontFamily || 'Arial, sans-serif'}`;
-        ctx.textBaseline = 'top';
-        ctx.textAlign = it.align || 'left';
-        const drawX = it.align === 'center' ? (it.x + it.w / 2) : (it.align === 'right' ? (it.x + it.w - 2) : (it.x + 2));
-        const lines = String(it.text || '').split('\n');
-        lines.forEach((ln, li) => {
-          const ly = it.y + 2 + li * fSize * 1.15;
+        ctx.font = `${it.italic ? 'italic ' : ''}${it.bold ? 'bold ' : ''}${fSize}px ${it.fontFamily || DEFAULT_FONT}`;
+        ctx.textBaseline = 'top'; ctx.textAlign = it.align || 'left';
+        const pad = (it.type === 'note' || it.type === 'callout') ? 6 : 2;
+        const drawX = it.align === 'center' ? (it.x + it.w / 2) : (it.align === 'right' ? (it.x + it.w - pad) : (it.x + pad));
+        String(it.text || '').split('\n').forEach((ln, li) => {
+          const ly = it.y + pad + li * fSize * 1.18;
           ctx.fillText(ln, drawX, ly);
           if (it.underline) {
             const mw = ctx.measureText(ln).width;
@@ -9319,106 +9581,138 @@ body { margin: 0; padding: 0; background: #050505; }
             ctx.fillRect(ux, ly + fSize, mw, Math.max(1, fSize / 14));
           }
         });
-      } else if (it.type === 'whiteout') {
-        ctx.fillStyle = it.bgColor || '#ffffff';
-        ctx.fillRect(it.x, it.y, it.w, it.h);
+      } else if (it.type === 'whiteout' || it.type === 'redact') {
+        ctx.fillStyle = it.type === 'redact' ? '#000000' : (it.bgColor || '#ffffff'); ctx.fillRect(it.x, it.y, it.w, it.h);
       } else if (it.type === 'highlight') {
-        ctx.fillStyle = it.bgColor || '#ffeb3b';
-        ctx.fillRect(it.x, it.y, it.w, it.h);
+        ctx.fillStyle = it.bgColor || '#ffeb3b'; ctx.fillRect(it.x, it.y, it.w, it.h);
       } else if (it.type === 'rect') {
         if (it.useBg) { ctx.fillStyle = it.bgColor || '#ffffff'; ctx.fillRect(it.x, it.y, it.w, it.h); }
-        ctx.strokeStyle = it.color || '#ff1744';
-        ctx.lineWidth = it.strokeWidth || 3;
-        ctx.strokeRect(it.x, it.y, it.w, it.h);
-      } else if (it.type === 'line') {
-        ctx.strokeStyle = it.color || '#000000';
-        ctx.lineWidth = it.strokeWidth || 3;
-        ctx.beginPath();
-        ctx.moveTo(it.x, it.y + it.h / 2);
-        ctx.lineTo(it.x + it.w, it.y + it.h / 2);
-        ctx.stroke();
+        ctx.strokeStyle = it.color || '#ff1744'; ctx.lineWidth = it.strokeWidth || 3; ctx.strokeRect(it.x, it.y, it.w, it.h);
+      } else if (it.type === 'circle') {
+        ctx.beginPath(); ctx.ellipse(it.x + it.w / 2, it.y + it.h / 2, it.w / 2, it.h / 2, 0, 0, Math.PI * 2);
+        if (it.useBg) { ctx.fillStyle = it.bgColor || '#ffffff'; ctx.fill(); }
+        ctx.strokeStyle = it.color || '#1565c0'; ctx.lineWidth = it.strokeWidth || 3; ctx.stroke();
+      } else if (it.type === 'line' || it.type === 'strike' || it.type === 'arrow') {
+        const c = it.color || (it.type === 'strike' ? '#d50000' : '#000000');
+        const sw = it.strokeWidth || 3, cy = it.y + it.h / 2;
+        ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = sw;
+        ctx.beginPath(); ctx.moveTo(it.x, cy); ctx.lineTo(it.x + it.w - (it.type === 'arrow' ? sw * 4 : 0), cy); ctx.stroke();
+        if (it.type === 'arrow') {
+          ctx.beginPath(); ctx.moveTo(it.x + it.w, cy);
+          ctx.lineTo(it.x + it.w - sw * 4.5, cy - sw * 2.5);
+          ctx.lineTo(it.x + it.w - sw * 4.5, cy + sw * 2.5);
+          ctx.closePath(); ctx.fill();
+        }
       } else if (it.type === 'image' && it.imgSrc) {
         await new Promise(res => {
           const im = it.imgEl && it.imgEl.complete ? it.imgEl : new Image();
           const draw = () => { ctx.drawImage(im, it.x, it.y, it.w, it.h); res(); };
-          if (im.complete && im.naturalWidth) draw();
-          else { im.onload = draw; im.onerror = res; im.src = it.imgSrc; }
+          if (im.complete && im.naturalWidth) draw(); else { im.onload = draw; im.onerror = res; im.src = it.imgSrc; }
         });
       }
       ctx.restore();
     }
-
     for (const st of pg.strokes) {
       if (!st.pts || st.pts.length < 2) continue;
-      ctx.save();
-      ctx.strokeStyle = st.color || '#ff1744';
-      ctx.lineWidth = st.width || 4;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(st.pts[0].x, st.pts[0].y);
+      ctx.save(); ctx.strokeStyle = st.color || '#ff1744'; ctx.lineWidth = st.width || 4;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(st.pts[0].x, st.pts[0].y);
       for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i].x, st.pts[i].y);
-      ctx.stroke();
-      ctx.restore();
+      ctx.stroke(); ctx.restore();
     }
     return out;
   }
 
-  $('apeSavePngBtn').onclick = async () => {
-    const pg = curPage(); if (!pg) return;
-    const c = await flattenPageObj(pg);
-    const a = document.createElement('a');
-    a.href = c.toDataURL('image/png');
-    a.download = apeFileName.replace(/\.pdf$/i, '') + `_page${apeCurIdx + 1}.png`;
-    a.click();
-    $('apeStatus').textContent = `Saved Page ${apeCurIdx + 1} as PNG!`;
-  };
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
 
-  $('apeSavePdfBtn').onclick = async () => {
-    if (!apePages.length || !window.jspdf) return;
-    $('apeSavePdfBtn').disabled = true;
+  async function exportAsFormat(fmt) {
+    const pg = requirePage(); if (!pg) return;
+    const baseName = apeFileName.replace(/\.pdf$/i, '');
     try {
-      const { jsPDF } = window.jspdf;
-      let doc = null;
-      for (let i = 0; i < apePages.length; i++) {
-        $('apeStatus').textContent = `Exporting page ${i + 1} / ${apePages.length}...`;
-        const c = await flattenPageObj(apePages[i]);
-        const wPt = (c.width / apeRenderScale) * 0.75;
-        const hPt = (c.height / apeRenderScale) * 0.75;
-        const orient = wPt > hPt ? 'l' : 'p';
-        if (!doc) doc = new jsPDF({ orientation: orient, unit: 'pt', format: [wPt, hPt] });
-        else doc.addPage([wPt, hPt], orient);
-        doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, wPt, hPt);
+      if (fmt === 'pdf') {
+        if (!window.jspdf) { setStatus('jsPDF library not loaded.', '#ff5252'); return; }
+        const { jsPDF } = window.jspdf; let doc = null;
+        for (let i = 0; i < apePages.length; i++) {
+          setStatus(`Exporting PDF page ${i + 1} / ${apePages.length}...`);
+          const c = await flattenPageObj(apePages[i]);
+          const wPt = (c.width / apeRenderScale) * 0.75, hPt = (c.height / apeRenderScale) * 0.75;
+          const orient = wPt > hPt ? 'l' : 'p';
+          if (!doc) doc = new jsPDF({ orientation: orient, unit: 'pt', format: [wPt, hPt] });
+          else doc.addPage([wPt, hPt], orient);
+          doc.addImage(c.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, wPt, hPt);
+        }
+        doc.save(apeFileName);
+        setStatus(`✅ Direct-saved ${apeFileName} (${apePages.length} page(s))!`, '#69f0ae');
+      } else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
+        const mime = fmt === 'png' ? 'image/png' : (fmt === 'jpg' ? 'image/jpeg' : 'image/webp');
+        const c = await flattenPageObj(pg);
+        const a = document.createElement('a'); a.href = c.toDataURL(mime, 0.95);
+        a.download = `${baseName}_page${apeCurIdx + 1}.${fmt}`; a.click();
+        setStatus(`✅ Converted Page ${apeCurIdx + 1} to ${fmt.toUpperCase()}!`, '#69f0ae');
+      } else if (fmt === 'zip') {
+        if (!window.JSZip) { setStatus('JSZip library not loaded.', '#ff5252'); return; }
+        const zip = new JSZip();
+        for (let i = 0; i < apePages.length; i++) {
+          setStatus(`Zipping page ${i + 1} / ${apePages.length}...`);
+          const c = await flattenPageObj(apePages[i]);
+          const b64 = c.toDataURL('image/png').split(',')[1];
+          zip.file(`${baseName}_page${i + 1}.png`, b64, { base64: true });
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(blob, `${baseName}_pages.zip`);
+        setStatus(`✅ Exported all ${apePages.length} page(s) as PNG ZIP!`, '#69f0ae');
+      } else if (fmt === 'txt') {
+        const lines = [];
+        for (let i = 0; i < apePages.length; i++) {
+          const p = apePages[i];
+          if (!p.textDetected && !p.blank && !p.customBaseCanvas) await detectTextForPage(p, false);
+          lines.push(`--- PAGE ${i + 1} ---`);
+          p.items.filter(it => it.type === 'text' || it.type === 'note' || it.type === 'callout').forEach(it => { if (it.text) lines.push(it.text); });
+          lines.push('');
+        }
+        downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), `${baseName}.txt`);
+        setStatus('✅ Extracted text to .TXT!', '#69f0ae');
+      } else if (fmt === 'doc') {
+        let htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:'Noto Sans Kannada',Arial,sans-serif;}img{max-width:100%;display:block;margin:10px auto;page-break-after:always;}</style></head><body>`;
+        for (let i = 0; i < apePages.length; i++) {
+          setStatus(`Building Word document page ${i + 1} / ${apePages.length}...`);
+          const c = await flattenPageObj(apePages[i]);
+          htmlDoc += `<img src="${c.toDataURL('image/jpeg', 0.92)}">`;
+        }
+        htmlDoc += '</body></html>';
+        downloadBlob(new Blob(['\ufeff' + htmlDoc], { type: 'application/msword;charset=utf-8' }), `${baseName}.doc`);
+        setStatus(`✅ Converted to Word (${baseName}.doc)!`, '#69f0ae');
       }
-      doc.save(apeFileName);
-      $('apeStatus').textContent = `✅ Saved ${apeFileName} (${apePages.length} page(s))!`;
-    } catch (err) {
-      $('apeStatus').textContent = 'Export error: ' + err.message;
-    } finally {
-      $('apeSavePdfBtn').disabled = false;
-    }
-  };
+    } catch (err) { setStatus('Convert/Export error: ' + err.message, '#ff5252'); }
+  }
 
-  $('apePrintPdfBtn').onclick = async () => {
-    if (!apePages.length) return;
+  on('apeSavePdfBtn', 'click', () => exportAsFormat('pdf'));
+  on('apeQuickExportBtn', 'click', () => exportAsFormat($('apeQuickExportFmt').value || 'pdf'));
+  on('apeConvPdfBtn', 'click', () => exportAsFormat('pdf'));
+  on('apeConvPngBtn', 'click', () => exportAsFormat('png'));
+  on('apeConvJpgBtn', 'click', () => exportAsFormat('jpg'));
+  on('apeConvWebpBtn', 'click', () => exportAsFormat('webp'));
+  on('apeConvZipPngBtn', 'click', () => exportAsFormat('zip'));
+  on('apeConvWordBtn', 'click', () => exportAsFormat('doc'));
+  on('apeConvTxtBtn', 'click', () => exportAsFormat('txt'));
+
+  on('apePrintPdfBtn', 'click', async () => {
+    if (!requirePage()) return;
     $('apePrintPdfBtn').disabled = true;
     try {
       const imgs = [];
-      for (let i = 0; i < apePages.length; i++) {
-        $('apeStatus').textContent = `Preparing page ${i + 1} / ${apePages.length} for print...`;
-        const c = await flattenPageObj(apePages[i]);
-        imgs.push(c.toDataURL('image/jpeg', 0.95));
-      }
+      for (let i = 0; i < apePages.length; i++) { setStatus(`Preparing page ${i + 1} / ${apePages.length}...`); imgs.push((await flattenPageObj(apePages[i])).toDataURL('image/jpeg', 0.95)); }
       const win = window.open('', '_blank');
       if (!win) { alert('Pop-up blocked! Allow pop-ups to print.'); return; }
       win.document.write(`<!DOCTYPE html><html><head><title>Print Edited PDF</title><style>body{margin:0;background:#fff}img{width:100%;display:block;page-break-after:always}@media print{@page{margin:0}}</style></head><body>${imgs.map(s => `<img src="${s}">`).join('')}</body></html>`);
-      win.document.close();
-      setTimeout(() => win.print(), 600);
-      $('apeStatus').textContent = 'Print window opened.';
-    } finally {
-      $('apePrintPdfBtn').disabled = false;
-    }
-  };
+      win.document.close(); setTimeout(() => win.print(), 600);
+      setStatus('Print window opened.');
+    } finally { $('apePrintPdfBtn').disabled = false; }
+  });
 })();
 </script>
 </body>
