@@ -1855,7 +1855,7 @@ body { margin: 0; padding: 0; background: #050505; }
        const res = await fetch(`${dbBase()}/users.json`);
        if(!res.ok) throw new Error('HTTP ' + res.status);
        const data = await res.json();
-       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, x)) : [];
+       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, x)) : [];
        localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
        return true;
      } catch(err) {
@@ -1863,13 +1863,13 @@ body { margin: 0; padding: 0; background: #050505; }
        return false;
      }
    } else {
-     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, x)); } catch { usersDB = []; }
+     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, x)); } catch { usersDB = []; }
      return true;
    }
  }
 
  async function saveUserRecord(userObj){
-   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, userObj);
+   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, userObj);
    cleanObj.bondCount = Math.max(0, parseInt(cleanObj.bondCount, 10) || 0);
    cleanObj.deCerCount = Math.max(0, parseInt(cleanObj.deCerCount, 10) || 0);
    cleanObj.rtcCount = Math.max(0, parseInt(cleanObj.rtcCount, 10) || 0);
@@ -1877,6 +1877,11 @@ body { margin: 0; padding: 0; background: #050505; }
      cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.counts.nada, 10) || 0);
    } else {
      cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.nadaCount, 10) || 0);
+   }
+   if (cleanObj.counts && cleanObj.counts.tempPdf !== undefined) {
+     cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.counts.tempPdf, 10) || 0);
+   } else {
+     cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.tempPdfCount, 10) || 0);
    }
    const idx = usersDB.findIndex(x => x.u.toLowerCase() === cleanObj.u.toLowerCase());
    if(idx >= 0) usersDB[idx] = cleanObj; else usersDB.push(cleanObj);
@@ -1909,7 +1914,7 @@ body { margin: 0; padding: 0; background: #050505; }
      const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(username))}.json`);
      if(!res.ok) throw new Error('Database connection error');
      const d = await res.json();
-     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0 }, d) : null;
+     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, d) : null;
    }
    await loadUsersDB();
    return usersDB.find(x => x.u.toLowerCase() === username.toLowerCase()) || null;
@@ -2024,7 +2029,7 @@ body { margin: 0; padding: 0; background: #050505; }
      try {
        const liveAdminPass = await getAdminPassword();
        if(p === liveAdminPass){
-         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999, nadaCount: 999999 };
+         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999, nadaCount: 999999, tempPdfCount: 999999 };
          sessionStorage.setItem('acm_session', JSON.stringify(sess));
          applySession(sess);
          return;
@@ -2050,7 +2055,7 @@ body { margin: 0; padding: 0; background: #050505; }
        $('loginError').textContent = `Your subscription expired on ${found.exp}. Please contact Admin.`;
        return;
      }
-     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, nadaCount: parseInt(found.nadaCount, 10) || 0, services: found.services || null, counts: found.counts || null };
+     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, nadaCount: parseInt(found.nadaCount, 10) || 0, tempPdfCount: parseInt(found.tempPdfCount, 10) || 0, services: found.services || null, counts: found.counts || null };
      sessionStorage.setItem('acm_session', JSON.stringify(sess));
      applySession(sess);
    } catch(err) {
@@ -6674,7 +6679,8 @@ body { margin: 0; padding: 0; background: #050505; }
     { key: 'imgTools',    label: 'Image Tools',      tbIds: ['openImgToolsBtn'],     sideBtnId: 'sideImgToolsBtn',    actionIds: ['imgWsRunBtn'] },
     { key: 'reco',        label: 'RECO (Record)',    tbIds: ['openRecoModalBtn'],    sideBtnId: 'sideRecoBtn',        actionIds: ['recoSavePdfBtn','recoPrintPdfBtn'] },
     { key: 'epan',        label: 'e-PAN Studio',     tbIds: ['openEpanModalBtn'],    sideBtnId: 'sideEpanBtn',        actionIds: [] },
-    { key: 'nada',        label: 'NADA',             tbIds: ['openNadaModalBtn'],    sideBtnId: 'sideNadaBtn',        actionIds: ['nadaBtnMrPay','nadaBtnImrPay','nadaBtnNkPay','nadaBtnNk5Pay','nadaBtnOtcPrint','nadaBtnWithoutOtp','nadaBtnDetailsOtp','nadaBtnOrgEsWithout','nadaBtnWithoutEs'] }
+    { key: 'nada',        label: 'NADA',             tbIds: ['openNadaModalBtn'],    sideBtnId: 'sideNadaBtn',        actionIds: ['nadaBtnMrPay','nadaBtnImrPay','nadaBtnNkPay','nadaBtnNk5Pay','nadaBtnOtcPrint','nadaBtnWithoutOtp','nadaBtnDetailsOtp','nadaBtnOrgEsWithout','nadaBtnWithoutEs'] },
+    { key: 'tempPdf',     label: 'Temp PDF (App)', tbIds: [], sideBtnId: null, actionIds: [] }
   ];
 
   function normalizeUserServicesAndCounts(u) {
@@ -6687,6 +6693,8 @@ body { margin: 0; padding: 0; background: #050505; }
       let c = 0;
       if (s.key === 'nada' && u && u.nadaCount !== undefined) {
         c = Math.max(0, parseInt(u.nadaCount, 10) || 0);
+      } else if (s.key === 'tempPdf' && u && u.tempPdfCount !== undefined) {
+        c = Math.max(0, parseInt(u.tempPdfCount, 10) || 0);
       } else if (hasCntMap && u.counts[s.key] !== undefined) {
         c = Math.max(0, parseInt(u.counts[s.key], 10) || 0);
       } else if (s.legacyField && u && u[s.legacyField] !== undefined) {
@@ -6765,6 +6773,7 @@ body { margin: 0; padding: 0; background: #050505; }
           deCerCount: counts.deCer,
           rtcCount: counts.rtcPrint,
           nadaCount: counts.nada,
+          tempPdfCount: counts.tempPdf,
           services,
           counts
         });
@@ -6817,6 +6826,7 @@ body { margin: 0; padding: 0; background: #050505; }
     usr.deCerCount = counts.deCer;
     usr.rtcCount = counts.rtcPrint;
     usr.nadaCount = counts.nada;
+    usr.tempPdfCount = counts.tempPdf;
     $('editSvcStatus').textContent = 'Saving online...';
     try {
       await auth.saveUserRecord(usr);
@@ -7013,6 +7023,7 @@ body { margin: 0; padding: 0; background: #050505; }
     sess.deCerCount = norm.counts.deCer;
     sess.rtcCount = norm.counts.rtcPrint;
     sess.nadaCount = norm.counts.nada;
+    sess.tempPdfCount = norm.counts.tempPdf;
     sessionStorage.setItem('acm_session', JSON.stringify(sess));
     applyUserFeatureAccessAndBadges(sess);
 
@@ -7027,6 +7038,7 @@ body { margin: 0; padding: 0; background: #050505; }
         fresh.deCerCount = fNorm.counts.deCer;
         fresh.rtcCount = fNorm.counts.rtcPrint;
         fresh.nadaCount = fNorm.counts.nada;
+        fresh.tempPdfCount = fNorm.counts.tempPdf;
         await auth.saveUserRecord(fresh);
         sess.counts = fNorm.counts;
         sess.services = fNorm.services;
