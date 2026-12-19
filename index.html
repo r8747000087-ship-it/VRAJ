@@ -2198,7 +2198,7 @@ body { margin: 0; padding: 0; background: #050505; }
        const res = await fetch(`${dbBase()}/users.json`);
        if(!res.ok) throw new Error('HTTP ' + res.status);
        const data = await res.json();
-       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, x)) : [];
+       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, x)) : [];
        localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
        return true;
      } catch(err) {
@@ -2206,13 +2206,13 @@ body { margin: 0; padding: 0; background: #050505; }
        return false;
      }
    } else {
-     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, x)); } catch { usersDB = []; }
+     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, x)); } catch { usersDB = []; }
      return true;
    }
  }
 
  async function saveUserRecord(userObj){
-   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, userObj);
+   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, userObj);
    cleanObj.bondCount = Math.max(0, parseInt(cleanObj.bondCount, 10) || 0);
    cleanObj.deCerCount = Math.max(0, parseInt(cleanObj.deCerCount, 10) || 0);
    cleanObj.rtcCount = Math.max(0, parseInt(cleanObj.rtcCount, 10) || 0);
@@ -2225,6 +2225,11 @@ body { margin: 0; padding: 0; background: #050505; }
      cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.counts.tempPdf, 10) || 0);
    } else {
      cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.tempPdfCount, 10) || 0);
+   }
+   if (cleanObj.counts && cleanObj.counts.rtcna !== undefined) {
+     cleanObj.rtcnaCount = Math.max(0, parseInt(cleanObj.counts.rtcna, 10) || 0);
+   } else {
+     cleanObj.rtcnaCount = Math.max(0, parseInt(cleanObj.rtcnaCount, 10) || 0);
    }
    const idx = usersDB.findIndex(x => x.u.toLowerCase() === cleanObj.u.toLowerCase());
    if(idx >= 0) usersDB[idx] = cleanObj; else usersDB.push(cleanObj);
@@ -2257,7 +2262,7 @@ body { margin: 0; padding: 0; background: #050505; }
      const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(username))}.json`);
      if(!res.ok) throw new Error('Database connection error');
      const d = await res.json();
-     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0 }, d) : null;
+     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, d) : null;
    }
    await loadUsersDB();
    return usersDB.find(x => x.u.toLowerCase() === username.toLowerCase()) || null;
@@ -2372,7 +2377,7 @@ body { margin: 0; padding: 0; background: #050505; }
      try {
        const liveAdminPass = await getAdminPassword();
        if(p === liveAdminPass){
-         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999, nadaCount: 999999, tempPdfCount: 999999 };
+         const sess = { role: 'admin', u: ADMIN_USER, bondCount: 999999, deCerCount: 999999, rtcCount: 999999, nadaCount: 999999, tempPdfCount: 999999, rtcnaCount: 999999 };
          sessionStorage.setItem('acm_session', JSON.stringify(sess));
          applySession(sess);
          return;
@@ -2398,7 +2403,7 @@ body { margin: 0; padding: 0; background: #050505; }
        $('loginError').textContent = `Your subscription expired on ${found.exp}. Please contact Admin.`;
        return;
      }
-     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, nadaCount: parseInt(found.nadaCount, 10) || 0, tempPdfCount: parseInt(found.tempPdfCount, 10) || 0, services: found.services || null, counts: found.counts || null };
+     const sess = { role: 'user', u: found.u, exp: found.exp, bondCount: parseInt(found.bondCount, 10) || 0, deCerCount: parseInt(found.deCerCount, 10) || 0, rtcCount: parseInt(found.rtcCount, 10) || 0, nadaCount: parseInt(found.nadaCount, 10) || 0, tempPdfCount: parseInt(found.tempPdfCount, 10) || 0, rtcnaCount: parseInt(found.rtcnaCount, 10) || 0, services: found.services || null, counts: found.counts || null };
      sessionStorage.setItem('acm_session', JSON.stringify(sess));
      applySession(sess);
    } catch(err) {
@@ -7178,6 +7183,7 @@ body { margin: 0; padding: 0; background: #050505; }
     { key: 'epan',        label: 'e-PAN Studio',     tbIds: ['openEpanModalBtn'],    sideBtnId: 'sideEpanBtn',        actionIds: [] },
     { key: 'nada',        label: 'NADA',             tbIds: ['openNadaModalBtn'],    sideBtnId: 'sideNadaBtn',        actionIds: ['nadaBtnMrPay','nadaBtnImrPay','nadaBtnNkPay','nadaBtnNk5Pay','nadaBtnOtcPrint','nadaBtnWithoutOtp','nadaBtnDetailsOtp','nadaBtnOrgEsWithout','nadaBtnWithoutEs'] },
     { key: 'tempPdf',     label: 'Temp PDF (App)', tbIds: [], sideBtnId: null, actionIds: [] },
+    { key: 'rtcna',       label: 'RTCNA (LandRecord)', tbIds: [], sideBtnId: null, actionIds: [], legacyField: 'rtcnaCount' },
     { key: 'anyPdfEdit',  label: 'Any PDF Editor', tbIds: ['openAnyPdfEditBtn'], sideBtnId: 'sideAnyPdfEditBtn', actionIds: ['apeSavePdfBtn','apePrintPdfBtn'] }
   ];
 
