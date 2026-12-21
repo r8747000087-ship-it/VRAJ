@@ -712,6 +712,7 @@ body { margin: 0; padding: 0; background: #050505; }
             <button id="newSvcAllBtn" type="button" class="mini-act active">✔ Select All</button>
             <button id="newSvcNoneBtn" type="button" class="mini-act logout-btn">✕ Clear All</button>
             <button id="newSvcSetCountBtn" type="button" class="mini-act nav-pdf-btn">Set Checked Counts</button>
+            <button id="newSvcUnlimitedBtn" type="button" class="mini-act" style="background:linear-gradient(#ff9800,#e65100);border-color:#ffd54f">∞ Unlimited All</button>
           </div>
         </div>
         <div id="newUserServicesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:5px"></div>
@@ -754,6 +755,7 @@ body { margin: 0; padding: 0; background: #050505; }
           <button id="editSvcAllBtn" type="button" class="mini-act active">✔ Select All</button>
           <button id="editSvcNoneBtn" type="button" class="mini-act logout-btn">✕ Clear All</button>
           <button id="editSvcAddAllBtn" type="button" class="mini-act nav-pdf-btn">+ Add to Checked</button>
+          <button id="editSvcUnlimitedBtn" type="button" class="mini-act" style="background:linear-gradient(#ff9800,#e65100);border-color:#ffd54f">∞ Unlimited All</button>
         </div>
       </div>
       <div id="editUserServicesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;overflow-y:auto;padding:4px"></div>
@@ -1166,6 +1168,38 @@ body { margin: 0; padding: 0; background: #050505; }
         <button id="psPrintBtn" style="background:linear-gradient(#00c853,#007e33);border-color:#69f0ae;box-shadow:none">Print Sheet</button>
         <button id="psClearBtn" style="background:#552222;border-color:#aa5555;box-shadow:none">Clear</button>
         <button id="closePhotoStudioBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
+      </div>
+      <div class="ps-controls" style="background:#141a22;border-color:#3a4a5e;margin-top:-2px;padding:6px 8px;gap:8px;font-size:11px">
+        <label style="margin:0;color:#80d8ff;font-weight:bold;display:inline-flex;align-items:center;gap:4px">
+          <input type="checkbox" id="psBgEnable" style="width:auto"> Change BG:
+        </label>
+        <select id="psBgPreset" class="inline-select" style="padding:2px 5px">
+          <option value="#ffffff">White</option>
+          <option value="#4fc3f7" selected>Sky Blue</option>
+          <option value="#1565c0">Royal Blue</option>
+          <option value="#e0e0e0">Light Grey</option>
+          <option value="#c62828">Red</option>
+          <option value="custom">Custom</option>
+        </select>
+        <input type="color" id="psBgColor" value="#4fc3f7" title="Custom Background Color" style="width:26px;height:22px;padding:0;border:1px solid #666;cursor:pointer">
+        <label style="margin:0;color:#ccc;display:inline-flex;align-items:center;gap:3px">Tol:
+          <input type="range" id="psBgTol" min="10" max="110" value="42" style="width:65px">
+        </label>
+        <span style="color:#444">|</span>
+        <label style="margin:0;color:#f48fb1;font-weight:bold;display:inline-flex;align-items:center;gap:4px">Clear Face Marks:
+          <input type="range" id="psClearMarks" min="0" max="100" value="35" style="width:75px">
+          <span id="psMarksVal" style="min-width:26px">35%</span>
+        </label>
+        <span style="color:#444">|</span>
+        <label style="margin:0;color:#69f0ae;font-weight:bold;display:inline-flex;align-items:center;gap:4px">
+          <input type="checkbox" id="psHdPrint" checked style="width:auto"> HD Print
+        </label>
+        <span style="color:#444">|</span>
+        <label style="margin:0;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">
+          <input type="checkbox" id="psBorderEnable" checked style="width:auto"> Border:
+        </label>
+        <input type="number" id="psBorderWidth" min="1" max="12" value="2" style="width:42px;padding:2px 4px" title="Border Width (px)">
+        <input type="color" id="psBorderColor" value="#000000" title="Border Color" style="width:26px;height:22px;padding:0;border:1px solid #666;cursor:pointer">
       </div>
       <div class="ps-body">
         <div id="psStatus" style="color:#ff70dc;font-weight:bold;font-size:12px">Select one or more photos to begin cropping.</div>
@@ -1928,6 +1962,14 @@ body { margin: 0; padding: 0; background: #050505; }
 #acm-root .a4-drag-viewport.can-pan.is-panning { cursor: grabbing !important; }
 #acm-root .a4-sheet-frame { width: 794px; min-height: 1123px; background: #fff; box-shadow: 0 0 22px rgba(0,0,0,0.9); flex-shrink: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
 #acm-root .a4-sheet-frame img { width: 100%; height: auto; display: block; pointer-events: none; user-select: none; }
+#acm-root .pr-swatch-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; }
+#acm-root .pr-swatch { width:26px; height:26px; border-radius:50%; border:2px solid #555; cursor:pointer; padding:0; box-shadow:none; transition:0.12s; flex-shrink:0; }
+#acm-root .pr-swatch:hover { transform:scale(1.12); filter:none; }
+#acm-root .pr-swatch.active { border:2.5px solid #00e676 !important; box-shadow:0 0 8px #00e676 !important; transform:scale(1.12); }
+#acm-root .pr-swatch.trans-sw { background:repeating-conic-gradient(#bbb 0% 25%, #fff 0% 50%) 50%/10px 10px !important; }
+#acm-root .pr-studio-box { width:100%; display:flex; flex-direction:column; gap:8px; }
+#acm-root .pr-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; background:#141820; border:1px solid #2e3848; border-radius:7px; padding:6px 10px; font-size:11px; }
+
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1941,6 +1983,7 @@ body { margin: 0; padding: 0; background: #050505; }
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
 <script>
 (()=> {
  const root = document.getElementById('acm-root');
@@ -5200,24 +5243,390 @@ body { margin: 0; padding: 0; background: #050505; }
    $('psStatus').textContent=`Sheet ready: ${total} copies generated.`;
  }
  $('psCopyOption').onchange = () => { if(psPhotos.length) psGenerateSheet(); };
- $('psCropBtn').onclick = () => {
+ // Shared Pro Image Engine: Background Replace + Clear Face Marks + HD Clarity
+ window.__acmPhotoEnhance = (function() {
+   function hexToRgb(hex) {
+     const h = (hex || '#ffffff').replace('#', '');
+     const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+   }
+
+   function changeBgColor(canvas, bgHex, tolerance, transparent) {
+     const w = canvas.width, h = canvas.height;
+     const ctx = canvas.getContext('2d');
+     const imgData = ctx.getImageData(0, 0, w, h);
+     const d = imgData.data;
+     const tol = Math.max(8, tolerance || 42);
+     const tolSq = tol * tol * 3;
+
+     // Sample corner pixels to estimate background color
+     const samplePts = [
+       [2, 2], [w - 3, 2], [2, Math.floor(h * 0.25)], [w - 3, Math.floor(h * 0.25)],
+       [Math.floor(w * 0.5), 2]
+     ];
+     let sr = 0, sg = 0, sb = 0, sc = 0;
+     samplePts.forEach(([px, py]) => {
+       if (px >= 0 && px < w && py >= 0 && py < h) {
+         const idx = (py * w + px) * 4;
+         sr += d[idx]; sg += d[idx + 1]; sb += d[idx + 2]; sc++;
+       }
+     });
+     sr /= sc; sg /= sc; sb /= sc;
+
+     // Flood-fill from outer border pixels
+     const visited = new Uint8Array(w * h);
+     const isBg = new Uint8Array(w * h);
+     const queue = new Int32Array(w * h);
+     let head = 0, tail = 0;
+
+     function pushIfMatch(x, y) {
+       const p = y * w + x;
+       if (visited[p]) return;
+       const idx = p * 4;
+       const dr = d[idx] - sr, dg = d[idx + 1] - sg, db = d[idx + 2] - sb;
+       if (dr * dr + dg * dg + db * db <= tolSq) {
+         visited[p] = 1;
+         isBg[p] = 1;
+         queue[tail++] = p;
+       }
+     }
+
+     for (let x = 0; x < w; x++) { pushIfMatch(x, 0); pushIfMatch(x, h - 1); }
+     for (let y = 0; y < h; y++) { pushIfMatch(0, y); pushIfMatch(w - 1, y); }
+
+     while (head < tail) {
+       const p = queue[head++];
+       const x = p % w, y = (p / w) | 0;
+       if (x > 0) pushIfMatch(x - 1, y);
+       if (x < w - 1) pushIfMatch(x + 1, y);
+       if (y > 0) pushIfMatch(x, y - 1);
+       if (y < h - 1) pushIfMatch(x, y + 1);
+     }
+
+     const [nr, ng, nb] = hexToRgb(bgHex);
+     for (let i = 0; i < w * h; i++) {
+       if (isBg[i]) {
+         const idx = i * 4;
+         if (transparent) {
+           d[idx + 3] = 0;
+         } else {
+           d[idx] = nr; d[idx + 1] = ng; d[idx + 2] = nb; d[idx + 3] = 255;
+         }
+       }
+     }
+     ctx.putImageData(imgData, 0, 0);
+   }
+
+   function clearFaceMarksAndHD(canvas, markStrength, hdStrength, brightness, contrast) {
+     const w = canvas.width, h = canvas.height;
+     const ctx = canvas.getContext('2d');
+
+     // Apply brightness/contrast first if needed
+     if ((brightness && brightness !== 1) || (contrast && contrast !== 1)) {
+       const tmp = document.createElement('canvas');
+       tmp.width = w; tmp.height = h;
+       const tctx = tmp.getContext('2d');
+       tctx.filter = `brightness(${brightness || 1}) contrast(${contrast || 1})`;
+       tctx.drawImage(canvas, 0, 0);
+       ctx.clearRect(0, 0, w, h);
+       ctx.drawImage(tmp, 0, 0);
+     }
+
+     // 1. Skin-tone selective smoothing (clears face marks/pimples while keeping eyes/hair sharp)
+     if (markStrength > 0) {
+       const blurC = document.createElement('canvas');
+       blurC.width = w; blurC.height = h;
+       const bctx = blurC.getContext('2d');
+       const rad = Math.max(1, (markStrength / 100) * 3.2);
+       bctx.filter = `blur(${rad.toFixed(1)}px)`;
+       bctx.drawImage(canvas, 0, 0);
+
+       const orig = ctx.getImageData(0, 0, w, h);
+       const blur = bctx.getImageData(0, 0, w, h);
+       const od = orig.data, bd = blur.data;
+       const alpha = Math.min(0.82, (markStrength / 100) * 0.78);
+
+       for (let i = 0; i < od.length; i += 4) {
+         const r = od[i], g = od[i + 1], b = od[i + 2];
+         // Detect skin tones (broad inclusive range)
+         const isSkin = (r > 75 && g > 40 && b > 20 && r > g && r > b && (r - Math.min(g, b)) > 12 && Math.abs(r - g) > 10);
+         if (isSkin) {
+           // Edge-preserving weight: don't blur high-contrast edges (eyes/eyebrows/lips)
+           const diff = Math.abs(r - bd[i]) + Math.abs(g - bd[i + 1]) + Math.abs(b - bd[i + 2]);
+           if (diff < 65) {
+             const wMix = alpha * (1 - diff / 80);
+             od[i]     = Math.min(255, od[i] * (1 - wMix) + bd[i] * wMix + 3);
+             od[i + 1] = Math.min(255, od[i + 1] * (1 - wMix) + bd[i + 1] * wMix + 2);
+             od[i + 2] = Math.min(255, od[i + 2] * (1 - wMix) + bd[i + 2] * wMix + 2);
+           }
+         }
+       }
+       ctx.putImageData(orig, 0, 0);
+     }
+
+     // 2. HD Unsharp Mask clarity
+     if (hdStrength > 0) {
+       const blurC = document.createElement('canvas');
+       blurC.width = w; blurC.height = h;
+       const bctx = blurC.getContext('2d');
+       bctx.filter = 'blur(1.1px)';
+       bctx.drawImage(canvas, 0, 0);
+
+       const orig = ctx.getImageData(0, 0, w, h);
+       const blur = bctx.getImageData(0, 0, w, h);
+       const od = orig.data, bd = blur.data;
+       const amt = (hdStrength / 100) * 0.95;
+
+       for (let i = 0; i < od.length; i += 4) {
+         od[i]     = Math.max(0, Math.min(255, od[i]     + (od[i]     - bd[i])     * amt));
+         od[i + 1] = Math.max(0, Math.min(255, od[i + 1] + (od[i + 1] - bd[i + 1]) * amt));
+         od[i + 2] = Math.max(0, Math.min(255, od[i + 2] + (od[i + 2] - bd[i + 2]) * amt));
+       }
+       ctx.putImageData(orig, 0, 0);
+     }
+   }
+
+   // Lazy MediaPipe AI Selfie Segmentation (PhotoRoom-style person cutout)
+   let mpSeg = null;
+   let mpSegPromise = null;
+   let mpResolveNext = null;
+
+   async function getAiMaskCanvas(sourceImg) {
+     if (typeof SelfieSegmentation === 'undefined') return null;
+     try {
+       if (!mpSeg) {
+         mpSeg = new SelfieSegmentation({
+           locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+         });
+         mpSeg.setOptions({ modelSelection: 1 });
+         mpSeg.onResults((results) => {
+           if (mpResolveNext) {
+             const fn = mpResolveNext;
+             mpResolveNext = null;
+             fn(results.segmentationMask || null);
+           }
+         });
+       }
+       const maskBmp = await new Promise((resolve) => {
+         const t = setTimeout(() => { mpResolveNext = null; resolve(null); }, 7000);
+         mpResolveNext = (m) => { clearTimeout(t); resolve(m); };
+         mpSeg.send({ image: sourceImg }).catch(() => { clearTimeout(t); mpResolveNext = null; resolve(null); });
+       });
+       if (!maskBmp) return null;
+       const mc = document.createElement('canvas');
+       mc.width = sourceImg.naturalWidth || sourceImg.width;
+       mc.height = sourceImg.naturalHeight || sourceImg.height;
+       const mctx = mc.getContext('2d');
+       mctx.drawImage(maskBmp, 0, 0, mc.width, mc.height);
+       // Convert MediaPipe mask into clean alpha-mask (white=subject, transparent=bg)
+       const id = mctx.getImageData(0, 0, mc.width, mc.height);
+       const d = id.data;
+       for (let i = 0; i < d.length; i += 4) {
+         const v = d[i]; // red channel holds foreground confidence (0..255)
+         d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; d[i + 3] = v;
+       }
+       mctx.putImageData(id, 0, 0);
+       return mc;
+     } catch (err) {
+       console.warn('AI segmentation fallback:', err);
+       return null;
+     }
+   }
+
+   function getFloodFillMaskCanvas(sourceImg, tolerance) {
+     const w = sourceImg.naturalWidth || sourceImg.width;
+     const h = sourceImg.naturalHeight || sourceImg.height;
+     const tmp = document.createElement('canvas');
+     tmp.width = w; tmp.height = h;
+     const tctx = tmp.getContext('2d');
+     tctx.drawImage(sourceImg, 0, 0, w, h);
+     changeBgColor(tmp, '#000000', tolerance || 42, true);
+     const id = tctx.getImageData(0, 0, w, h);
+     const d = id.data;
+     for (let i = 0; i < d.length; i += 4) {
+       d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+     }
+     tctx.putImageData(id, 0, 0);
+     return tmp;
+   }
+
+   function refineMaskCanvas(baseMask, featherPx, chokeVal) {
+     const w = baseMask.width, h = baseMask.height;
+     const out = document.createElement('canvas');
+     out.width = w; out.height = h;
+     const ctx = out.getContext('2d');
+     if (featherPx > 0 || chokeVal !== 0) {
+       const blurAmt = Math.max(0.5, featherPx + Math.abs(chokeVal) * 0.7);
+       ctx.filter = `blur(${blurAmt.toFixed(1)}px)`;
+       ctx.drawImage(baseMask, 0, 0);
+       ctx.filter = 'none';
+       const id = ctx.getImageData(0, 0, w, h);
+       const d = id.data;
+       // Threshold shift for choke (negative shrinks mask to remove halo, positive expands)
+       const shift = (chokeVal || 0) * 18;
+       const slope = featherPx > 0 ? Math.max(1.2, 4.5 - featherPx * 0.32) : 6.0;
+       for (let i = 3; i < d.length; i += 4) {
+         let a = (d[i] - 128 + shift) * slope + 128;
+         d[i] = a < 0 ? 0 : (a > 255 ? 255 : a);
+       }
+       ctx.putImageData(id, 0, 0);
+     } else {
+       ctx.drawImage(baseMask, 0, 0);
+     }
+     return out;
+   }
+
+   function renderPhotoRoomComposite(targetCanvas, sourceImg, maskCanvas, opts) {
+     const w = sourceImg.naturalWidth || sourceImg.width;
+     const h = sourceImg.naturalHeight || sourceImg.height;
+     targetCanvas.width = w;
+     targetCanvas.height = h;
+     const ctx = targetCanvas.getContext('2d');
+     ctx.clearRect(0, 0, w, h);
+
+     // 1. Draw Background Layer (Transparent / Solid / Studio Gradient / Custom Image)
+     if (opts.bgType === 'solid' && opts.bgColor !== 'transparent') {
+       ctx.fillStyle = opts.bgColor || '#4fc3f7';
+       ctx.fillRect(0, 0, w, h);
+     } else if (opts.bgType === 'gradient') {
+       const gMap = {
+         studio_blue: ['#64b5f6', '#0d47a1'],
+         studio_grey: ['#f5f7fa', '#90a4ae'],
+         studio_red:  ['#ef5350', '#8e0000'],
+         warm_sunset: ['#ffcc80', '#e65100'],
+         lavender:    ['#e1bee7', '#4a148c'],
+         mint_fresh:  ['#b2dfdb', '#00695c']
+       };
+       const [c1, c2] = gMap[opts.gradPreset] || gMap.studio_blue;
+       const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+       grad.addColorStop(0, c1);
+       grad.addColorStop(1, c2);
+       ctx.fillStyle = grad;
+       ctx.fillRect(0, 0, w, h);
+     } else if (opts.bgType === 'image' && opts.bgImage) {
+       const bi = opts.bgImage;
+       const scale = Math.max(w / bi.naturalWidth, h / bi.naturalHeight);
+       const dw = bi.naturalWidth * scale, dh = bi.naturalHeight * scale;
+       ctx.drawImage(bi, (w - dw) / 2, (h - dh) / 2, dw, dh);
+     }
+
+     // 2. Build Masked Subject Canvas
+     const subj = document.createElement('canvas');
+     subj.width = w; subj.height = h;
+     const sctx = subj.getContext('2d');
+     sctx.drawImage(sourceImg, 0, 0, w, h);
+     if (opts.markStrength > 0 || opts.hdStrength > 0) {
+       clearFaceMarksAndHD(subj, opts.markStrength || 0, opts.hdStrength || 0, 1, opts.hdStrength > 0 ? 1.04 : 1);
+     }
+     const refined = refineMaskCanvas(maskCanvas, opts.feather || 0, opts.choke || 0);
+     sctx.globalCompositeOperation = 'destination-in';
+     sctx.drawImage(refined, 0, 0, w, h);
+     sctx.globalCompositeOperation = 'source-over';
+
+     // 3. Draw Subject with Scale, Y-Offset & Optional PhotoRoom Studio Drop Shadow
+     const sc = (opts.scale || 100) / 100;
+     const yOff = ((opts.yOffset || 0) / 100) * h;
+     const dw = w * sc, dh = h * sc;
+     const dx = (w - dw) / 2;
+     const dy = (h - dh) + yOff;
+
+     ctx.save();
+     if (opts.shadow) {
+       ctx.shadowColor = 'rgba(0,0,0,0.42)';
+       ctx.shadowBlur = Math.max(12, Math.round(w * 0.03));
+       ctx.shadowOffsetX = 0;
+       ctx.shadowOffsetY = Math.max(6, Math.round(h * 0.012));
+     }
+     ctx.drawImage(subj, dx, dy, dw, dh);
+     ctx.restore();
+
+     // 4. Optional Before / After Split Line
+     if (opts.compareSplit && opts.splitPct > 0 && opts.splitPct < 100) {
+       const sx = Math.round((opts.splitPct / 100) * w);
+       ctx.save();
+       ctx.beginPath();
+       ctx.rect(0, 0, sx, h);
+       ctx.clip();
+       ctx.drawImage(sourceImg, 0, 0, w, h);
+       ctx.restore();
+       ctx.save();
+       ctx.strokeStyle = '#00e676';
+       ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
+       ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+       ctx.restore();
+     }
+   }
+
+   return { changeBgColor, clearFaceMarksAndHD, getAiMaskCanvas, getFloodFillMaskCanvas, renderPhotoRoomComposite };
+ })();
+
+ if ($('psBgPreset')) $('psBgPreset').onchange = () => {
+   if ($('psBgPreset').value !== 'custom') $('psBgColor').value = $('psBgPreset').value;
+   $('psBgEnable').checked = true;
+ };
+ if ($('psBgColor')) $('psBgColor').oninput = () => {
+   if ($('psBgPreset')) $('psBgPreset').value = 'custom';
+   if ($('psBgEnable')) $('psBgEnable').checked = true;
+ };
+ if ($('psClearMarks')) $('psClearMarks').oninput = () => {
+   if ($('psMarksVal')) $('psMarksVal').textContent = $('psClearMarks').value + '%';
+ };
+
+ $('psCropBtn').onclick = async () => {
    if(!psCropper) return;
-   const w=Math.round((3.33/2.54)*300), h=Math.round((4.78/2.54)*300);
+   const hdOn = $('psHdPrint') && $('psHdPrint').checked;
+   const dpi = hdOn ? 360 : 300;
+   const w=Math.round((3.33/2.54)*dpi), h=Math.round((4.78/2.54)*dpi);
    const c=psCropper.getCroppedCanvas({width:w,height:h}), t=document.createElement('canvas');
-   t.width=w; t.height=h; const x=t.getContext('2d'); x.filter=`brightness(${psSlider.value})`; x.drawImage(c,0,0);
-   psPhotos.push(t.toDataURL('image/jpeg',1)); psCurrent++;
+   t.width=w; t.height=h; const x=t.getContext('2d');
+   x.filter=`brightness(${psSlider.value})`;
+   x.drawImage(c,0,0);
+   x.filter='none';
+
+   // 1. Change Background & Color if enabled (uses AI Subject Cutout with Flood-Fill fallback)
+   if ($('psBgEnable') && $('psBgEnable').checked) {
+     const bgHex = $('psBgColor').value;
+     const tolVal = parseInt($('psBgTol').value, 10) || 42;
+     const aiMask = await window.__acmPhotoEnhance.getAiMaskCanvas(t);
+     if (aiMask) {
+       const srcCopy = document.createElement('canvas');
+       srcCopy.width = w; srcCopy.height = h;
+       srcCopy.getContext('2d').drawImage(t, 0, 0);
+       window.__acmPhotoEnhance.renderPhotoRoomComposite(t, srcCopy, aiMask, {
+         bgType: 'solid', bgColor: bgHex, feather: 1.5, choke: -0.5, shadow: false, scale: 100, yOffset: 0
+       });
+     } else {
+       window.__acmPhotoEnhance.changeBgColor(t, bgHex, tolVal, false);
+     }
+   }
+   // 2. Clear Face Marks + HD Clarity
+   const markStr = parseInt($('psClearMarks')?.value || '0', 10) || 0;
+   const hdStr = hdOn ? 60 : 0;
+   if (markStr > 0 || hdStr > 0) {
+     window.__acmPhotoEnhance.clearFaceMarksAndHD(t, markStr, hdStr, 1, hdOn ? 1.05 : 1);
+   }
+   // 3. Draw Photo Border directly onto HD photo if enabled
+   if ($('psBorderEnable') && $('psBorderEnable').checked) {
+     const bw = Math.max(1, parseInt($('psBorderWidth')?.value || '2', 10) || 2) * (hdOn ? 2 : 1);
+     x.strokeStyle = $('psBorderColor')?.value || '#000000';
+     x.lineWidth = bw * 2;
+     x.strokeRect(0, 0, w, h);
+   }
+
+   psPhotos.push(t.toDataURL('image/jpeg', 0.98)); psCurrent++;
    if(psCurrent<psFiles.length) psLoadImage();
    else { if(psCropper){psCropper.destroy();psCropper=null;} psCropImg.removeAttribute('src'); psGenerateSheet(); }
  };
  $('psDownloadPdfBtn').onclick = () => {
    const el=$('photoPDF'); if(!el) return;
-   html2pdf().set({margin:0.4,filename:'Passport_Photos.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3},jsPDF:{unit:'cm',format:'a4'}}).from(el).save();
+   const scale = ($('psHdPrint') && $('psHdPrint').checked) ? 4 : 3;
+   html2pdf().set({margin:0.4,filename:'Passport_Photos_HD.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:scale},jsPDF:{unit:'cm',format:'a4'}}).from(el).save();
  };
  $('psPrintBtn').onclick = () => {
    const el=$('photoPDF'); if(!el) return;
    const total=parseInt($('psCopyOption').value,10)||36, win=window.open('','_blank'); if(!win) return;
    const gridCss=total===48?'width:19.84cm;grid-template-columns:repeat(8,2.48cm);grid-auto-rows:3.56cm;':'width:20cm;grid-template-columns:repeat(6,3.33cm);grid-auto-rows:4.78cm;';
-   win.document.write(`<!DOCTYPE html><html><head><title>Passport Photo Print</title><style>@page{size:A4 portrait;margin:0.4cm}body{margin:0;padding:0;background:#fff}.photo-sheet{display:grid;margin:auto;${gridCss}}.passport-photo{width:100%;height:100%;object-fit:cover;border:1px solid #fff;box-sizing:border-box;display:block}</style></head><body>${el.outerHTML}</body></html>`);
+   win.document.write(`<!DOCTYPE html><html><head><title>Passport Photo HD Print</title><style>@page{size:A4 portrait;margin:0.4cm}body{margin:0;padding:0;background:#fff}.photo-sheet{display:grid;margin:auto;${gridCss}}.passport-photo{width:100%;height:100%;object-fit:cover;border:1px solid #fff;box-sizing:border-box;display:block}</style></head><body>${el.outerHTML}</body></html>`);
    win.document.close(); win.onload=()=>win.print();
  };
  $('psClearBtn').onclick = () => { if(psCropper){psCropper.destroy();psCropper=null;} psCropImg.removeAttribute('src'); psFiles=[]; psPhotos=[]; psCurrent=0; psOutput.innerHTML=''; $('psImageInput').value=''; };
@@ -5968,7 +6377,9 @@ body { margin: 0; padding: 0; background: #050505; }
         { id:'img_rotate', name:'Image Rotate', desc:'Rotate 90°/180°/custom angle or flip.' },
         { id:'img_circle', name:'Image Crop Circle', desc:'Crop image into a transparent PNG circle.' },
         { id:'img_merge', name:'Image Merge', desc:'Merge multiple images side-by-side or vertically.', multi:true },
-        { id:'photo_sig', name:'Photo Signature Resize', desc:'Govt portal presets (Passport Photo & Signature + Target KB).' }
+        { id:'photo_sig', name:'Photo Signature Resize', desc:'Govt portal presets (Passport Photo & Signature + Target KB).' },
+        { id:'img_bg_color', name:'Change Background & Color', desc:'Remove photo background & replace with White, Sky Blue, Red, Custom color or Transparent PNG.' },
+        { id:'img_hd_face', name:'HD Clear Face & Marks', desc:'Clear face marks/blemishes & enhance photo to crisp HD quality.' }
       ]
     }
   ];
@@ -6084,6 +6495,212 @@ body { margin: 0; padding: 0; background: #050505; }
           $('iPsW').value = w; $('iPsH').value = h; $('iPsKB').value = kb;
         };
       }, 0);
+    } else if (id === 'img_bg_color') {
+      window.__prState = {
+        mode: 'ai', bgType: 'solid', bgColor: '#4fc3f7', gradPreset: 'studio_blue',
+        bgImage: null, tol: 42, feather: 2, choke: -1, shadow: false, scale: 100, yOffset: 0,
+        markStrength: 0, hdStrength: 0, compareSplit: false, splitPct: 50,
+        brushMode: 'none', brushSize: 28, maskCanvas: null, baseMaskCanvas: null, maskForSrc: null
+      };
+      const SWATCHES = [
+        { c:'transparent', t:'Transparent PNG', cls:'trans-sw' },
+        { c:'#ffffff', t:'White' },
+        { c:'#4fc3f7', t:'Passport Sky Blue' },
+        { c:'#1565c0', t:'Royal Blue' },
+        { c:'#c62828', t:'Studio Red' },
+        { c:'#e8ecef', t:'Light Grey' },
+        { c:'#f5efe6', t:'Warm Cream' },
+        { c:'#f8bbd0', t:'Soft Pink' },
+        { c:'#b2dfdb', t:'Mint Green' },
+        { c:'#263238', t:'Charcoal' },
+        { c:'#000000', t:'Black' }
+      ];
+      const swHtml = SWATCHES.map(s => `<button type="button" class="pr-swatch ${s.cls||''} ${s.c==='#4fc3f7'?'active':''}" data-prcol="${s.c}" title="${s.t}" style="${s.c!=='transparent'?'background:'+s.c+';':''}"></button>`).join('');
+      opt.innerHTML = `
+        <div class="pr-studio-box">
+          <div class="pr-row">
+            <label>Cutout Mode:
+              <select id="prCutMode" class="inline-select">
+                <option value="ai" selected>🤖 AI Auto Cutout (PhotoRoom)</option>
+                <option value="flood">🎯 Color Flood-Fill (Plain BG)</option>
+              </select>
+            </label>
+            <label>BG Style:
+              <select id="prBgType" class="inline-select">
+                <option value="solid" selected>Solid Color</option>
+                <option value="gradient">Studio Gradient</option>
+                <option value="image">Custom BG Photo</option>
+              </select>
+            </label>
+            <select id="prGradPreset" class="inline-select" style="display:none">
+              <option value="studio_blue">Blue Studio Vignette</option>
+              <option value="studio_grey">Soft Grey Studio</option>
+              <option value="studio_red">Studio Red</option>
+              <option value="warm_sunset">Warm Sunset</option>
+              <option value="lavender">Soft Lavender</option>
+              <option value="mint_fresh">Mint Studio</option>
+            </select>
+            <input id="prBgImgInput" type="file" accept="image/*" hidden>
+            <button id="prBgImgBtn" type="button" class="nav-pdf-btn" style="display:none;padding:4px 9px">🖼 Upload BG Image</button>
+            <span id="prTolWrap" style="display:none;align-items:center;gap:4px">Tol: <input id="prTol" type="range" min="10" max="115" value="42" style="width:75px"></span>
+          </div>
+          <div class="pr-row" id="prSwatchRow">
+            <span style="color:#80d8ff;font-weight:bold">Color:</span>
+            <div class="pr-swatch-row">${swHtml}</div>
+            <input id="prCustomCol" type="color" value="#4fc3f7" title="Custom Color Picker" style="width:28px;height:24px;padding:0;border:1px solid #888;cursor:pointer">
+          </div>
+          <div class="pr-row">
+            <label>Edge Soft: <input id="prFeather" type="range" min="0" max="8" step="0.5" value="2" style="width:65px"></label>
+            <label>Edge Trim: <input id="prChoke" type="range" min="-5" max="5" step="0.5" value="-1" style="width:65px"></label>
+            <label>Scale: <input id="prScale" type="range" min="70" max="130" value="100" style="width:65px"></label>
+            <label><input id="prShadow" type="checkbox" style="width:auto"> Studio Shadow</label>
+            <label>HD Face: <input id="prHdFace" type="range" min="0" max="100" value="0" style="width:65px"></label>
+          </div>
+          <div class="pr-row">
+            <label>Touch-Up Brush:
+              <select id="prBrushMode" class="inline-select">
+                <option value="none" selected>None (View)</option>
+                <option value="erase">🧽 Erase Background</option>
+                <option value="restore">🖌 Restore Subject</option>
+              </select>
+            </label>
+            <label>Size: <input id="prBrushSize" type="range" min="6" max="90" value="28" style="width:65px"></label>
+            <button id="prResetMaskBtn" type="button" style="background:#37474f;border-color:#90a4ae;box-shadow:none;padding:3px 8px">↺ Reset Mask</button>
+            <span style="color:#444">|</span>
+            <label><input id="prCompareChk" type="checkbox" style="width:auto"> Before/After</label>
+            <input id="prCompareRng" type="range" min="5" max="95" value="50" style="width:75px;display:none">
+            <span style="color:#444">|</span>
+            <button id="prSendToPhotoBtn" type="button" class="save-fetch-btn" style="padding:4px 9px">📷 Send to Photo Print</button>
+          </div>
+        </div>`;
+      setTimeout(() => {
+        const st = window.__prState;
+        const redraw = () => drawImgEditPreview();
+        const rebuildMask = () => { st.maskForSrc = null; drawImgEditPreview(); };
+
+        opt.querySelectorAll('.pr-swatch').forEach(sw => {
+          sw.onclick = () => {
+            opt.querySelectorAll('.pr-swatch').forEach(b => b.classList.remove('active'));
+            sw.classList.add('active');
+            st.bgType = 'solid';
+            $('prBgType').value = 'solid';
+            $('prGradPreset').style.display = 'none';
+            $('prBgImgBtn').style.display = 'none';
+            st.bgColor = sw.dataset.prcol;
+            if (st.bgColor !== 'transparent') $('prCustomCol').value = st.bgColor;
+            redraw();
+          };
+        });
+        $('prCustomCol').oninput = () => {
+          opt.querySelectorAll('.pr-swatch').forEach(b => b.classList.remove('active'));
+          st.bgType = 'solid';
+          $('prBgType').value = 'solid';
+          st.bgColor = $('prCustomCol').value;
+          redraw();
+        };
+        $('prCutMode').onchange = () => {
+          st.mode = $('prCutMode').value;
+          $('prTolWrap').style.display = st.mode === 'flood' ? 'inline-flex' : 'none';
+          rebuildMask();
+        };
+        $('prBgType').onchange = () => {
+          st.bgType = $('prBgType').value;
+          $('prGradPreset').style.display = st.bgType === 'gradient' ? 'inline-block' : 'none';
+          $('prBgImgBtn').style.display = st.bgType === 'image' ? 'inline-block' : 'none';
+          redraw();
+        };
+        $('prGradPreset').onchange = () => { st.gradPreset = $('prGradPreset').value; redraw(); };
+        $('prBgImgBtn').onclick = () => $('prBgImgInput').click();
+        $('prBgImgInput').onchange = async ev => {
+          const f = ev.target.files[0]; if (!f) return;
+          const url = await fileToImageDataUrl(f);
+          const im = new Image(); im.onload = () => { st.bgImage = im; st.bgType = 'image'; redraw(); }; im.src = url;
+        };
+        $('prTol').oninput = () => { st.tol = parseInt($('prTol').value, 10) || 42; rebuildMask(); };
+        $('prFeather').oninput = () => { st.feather = parseFloat($('prFeather').value) || 0; redraw(); };
+        $('prChoke').oninput = () => { st.choke = parseFloat($('prChoke').value) || 0; redraw(); };
+        $('prScale').oninput = () => { st.scale = parseInt($('prScale').value, 10) || 100; redraw(); };
+        $('prShadow').onchange = () => { st.shadow = $('prShadow').checked; redraw(); };
+        $('prHdFace').oninput = () => {
+          const v = parseInt($('prHdFace').value, 10) || 0;
+          st.markStrength = v; st.hdStrength = Math.round(v * 0.7); redraw();
+        };
+        $('prBrushMode').onchange = () => {
+          st.brushMode = $('prBrushMode').value;
+          $('imgWsCanvas').style.cursor = st.brushMode === 'none' ? 'default' : 'crosshair';
+        };
+        $('prBrushSize').oninput = () => { st.brushSize = parseInt($('prBrushSize').value, 10) || 28; };
+        $('prResetMaskBtn').onclick = () => {
+          if (st.baseMaskCanvas && st.maskCanvas) {
+            const mctx = st.maskCanvas.getContext('2d');
+            mctx.clearRect(0, 0, st.maskCanvas.width, st.maskCanvas.height);
+            mctx.drawImage(st.baseMaskCanvas, 0, 0);
+            redraw();
+          }
+        };
+        $('prCompareChk').onchange = () => {
+          st.compareSplit = $('prCompareChk').checked;
+          $('prCompareRng').style.display = st.compareSplit ? 'inline-block' : 'none';
+          redraw();
+        };
+        $('prCompareRng').oninput = () => { st.splitPct = parseInt($('prCompareRng').value, 10) || 50; redraw(); };
+
+        // Manual Brush Paint on Canvas (Erase BG / Restore Subject)
+        const cvs = $('imgWsCanvas');
+        let painting = false;
+        const paintAt = (ev) => {
+          if (!painting || !st.maskCanvas || st.brushMode === 'none') return;
+          const r = cvs.getBoundingClientRect();
+          const x = (ev.clientX - r.left) * (cvs.width / r.width);
+          const y = (ev.clientY - r.top) * (cvs.height / r.height);
+          const mctx = st.maskCanvas.getContext('2d');
+          mctx.save();
+          mctx.globalCompositeOperation = st.brushMode === 'erase' ? 'destination-out' : 'source-over';
+          mctx.fillStyle = '#ffffff';
+          mctx.beginPath();
+          mctx.arc(x, y, st.brushSize * (cvs.width / Math.max(1, r.width)) * 0.5, 0, Math.PI * 2);
+          mctx.fill();
+          mctx.restore();
+          redraw();
+        };
+        cvs.onmousedown = (ev) => { if (curImgTool && curImgTool.id === 'img_bg_color' && st.brushMode !== 'none') { painting = true; paintAt(ev); } };
+        cvs.onmousemove = (ev) => { if (painting) paintAt(ev); };
+        window.addEventListener('mouseup', () => { painting = false; });
+
+        // 1-Click Send to Passport Photo Studio
+        $('prSendToPhotoBtn').onclick = () => {
+          if (!loadedImgs.length) return;
+          const prevSplit = st.compareSplit;
+          st.compareSplit = false;
+          redraw();
+          const dataUrl = $('imgWsCanvas').toDataURL('image/png');
+          st.compareSplit = prevSplit;
+          $('imgToolsModal').classList.remove('open');
+          $('photoStudioModal').classList.add('open');
+          fetch(dataUrl).then(r => r.blob()).then(b => {
+            const file = new File([b], 'bg_changed_photo.png', { type: 'image/png' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            $('psImageInput').files = dt.files;
+            $('psImageInput').dispatchEvent(new Event('change'));
+          });
+        };
+      }, 0);
+    } else if (id === 'img_hd_face') {
+      opt.innerHTML = `
+        <label>Clear Face Marks: <input id="iHdMarks" type="range" min="0" max="100" value="45" style="width:95px"> <span id="iHdMarksV">45%</span></label>
+        <label>HD Sharpness: <input id="iHdSharp" type="range" min="0" max="100" value="60" style="width:95px"> <span id="iHdSharpV">60%</span></label>
+        <label>Brightness: <input id="iHdBright" type="range" min="0.7" max="1.4" step="0.05" value="1.05" style="width:80px"></label>
+        <label>Contrast: <input id="iHdCont" type="range" min="0.8" max="1.4" step="0.05" value="1.06" style="width:80px"></label>`;
+      setTimeout(() => {
+        ['iHdMarks','iHdSharp','iHdBright','iHdCont'].forEach(k => {
+          $(k).oninput = () => {
+            $('iHdMarksV').textContent = $('iHdMarks').value + '%';
+            $('iHdSharpV').textContent = $('iHdSharp').value + '%';
+            drawImgEditPreview();
+          };
+        });
+      }, 0);
     } else {
       opt.innerHTML = `<span style="color:#aaa;font-size:11px">Load an image above to preview &amp; process.</span>`;
     }
@@ -6129,6 +6746,44 @@ body { margin: 0; padding: 0; background: #050505; }
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
         let y = 0; loadedImgs.forEach(i => { ctx.drawImage(i, 0, y); y += i.naturalHeight + gap; });
       }
+    } else if (curImgTool.id === 'img_bg_color') {
+      const st = window.__prState;
+      if (!st) return;
+      if (st.maskForSrc !== img.src || !st.maskCanvas) {
+        st.maskForSrc = img.src;
+        $('imgWsStatus').textContent = st.mode === 'ai' ? '🤖 Running AI Subject Cutout...' : '🎯 Detecting Background...';
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        ctx.drawImage(img, 0, 0);
+        (async () => {
+          let m = null;
+          if (st.mode === 'ai') {
+            m = await window.__acmPhotoEnhance.getAiMaskCanvas(img);
+          }
+          if (!m) {
+            m = window.__acmPhotoEnhance.getFloodFillMaskCanvas(img, st.tol);
+            if (st.mode === 'ai') $('imgWsStatus').textContent = 'AI offline — used smart Color Flood-Fill cutout.';
+          } else {
+            $('imgWsStatus').textContent = '✔ AI Cutout ready! Pick any color, gradient, shadow, or use Touch-Up Brush.';
+          }
+          st.baseMaskCanvas = m;
+          const work = document.createElement('canvas');
+          work.width = m.width; work.height = m.height;
+          work.getContext('2d').drawImage(m, 0, 0);
+          st.maskCanvas = work;
+          window.__acmPhotoEnhance.renderPhotoRoomComposite(c, img, st.maskCanvas, st);
+        })();
+        return;
+      }
+      window.__acmPhotoEnhance.renderPhotoRoomComposite(c, img, st.maskCanvas, st);
+    } else if (curImgTool.id === 'img_hd_face') {
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0);
+      const mStr = parseInt($('iHdMarks')?.value || '45', 10) || 0;
+      const hStr = parseInt($('iHdSharp')?.value || '60', 10) || 0;
+      const br = parseFloat($('iHdBright')?.value || '1.05') || 1;
+      const ct = parseFloat($('iHdCont')?.value || '1.06') || 1;
+      window.__acmPhotoEnhance.clearFaceMarksAndHD(c, mStr, hStr, br, ct);
     } else {
       c.width = img.naturalWidth; c.height = img.naturalHeight;
       ctx.drawImage(img, 0, 0);
@@ -6206,6 +6861,26 @@ body { margin: 0; padding: 0; background: #050505; }
       const srcC = $('imgWsCanvas');
       downloadBlob(await new Promise(r => srcC.toBlob(r, 'image/jpeg', 0.92)), 'merged_image.jpg');
       st.textContent = `✔ Merged ${loadedImgs.length} images (${srcC.width}×${srcC.height})!`; return;
+    }
+    if (id === 'img_bg_color') {
+      const prs = window.__prState;
+      const srcC = $('imgWsCanvas');
+      if (prs && prs.maskCanvas && loadedImgs.length) {
+        const cleanOpts = Object.assign({}, prs, { compareSplit: false });
+        window.__acmPhotoEnhance.renderPhotoRoomComposite(srcC, loadedImgs[0], prs.maskCanvas, cleanOpts);
+      }
+      const isTrans = prs && prs.bgType === 'solid' && prs.bgColor === 'transparent';
+      const outM = isTrans ? 'image/png' : 'image/jpeg';
+      const outE = isTrans ? 'png' : 'jpg';
+      downloadBlob(await new Promise(r => srcC.toBlob(r, outM, 0.98)), `photoroom_bg_${Date.now()}.${outE}`);
+      if (prs && prs.compareSplit) drawImgEditPreview();
+      st.textContent = `✔ HD Background Changed image (${srcC.width}×${srcC.height}) downloaded!`; return;
+    }
+    if (id === 'img_hd_face') {
+      drawImgEditPreview();
+      const srcC = $('imgWsCanvas');
+      downloadBlob(await new Promise(r => srcC.toBlob(r, 'image/jpeg', 0.98)), 'hd_clear_face.jpg');
+      st.textContent = `✔ HD Clear Face image (${srcC.width}×${srcC.height}) downloaded!`; return;
     }
     if (id === 'img_resize' || id === 'photo_sig') {
       const img = loadedImgs[0];
@@ -7209,23 +7884,59 @@ body { margin: 0; padding: 0; background: #050505; }
     return { services, counts };
   }
 
+  const UNLIMITED_COUNT = 999999;
+  const isUnlimitedCount = c => (parseInt(c, 10) || 0) >= UNLIMITED_COUNT;
+  const fmtCount = c => isUnlimitedCount(c) ? '∞' : String(Math.max(0, parseInt(c, 10) || 0));
+
   function renderServiceGrid(containerId, prefix, svcState, cntState) {
     const box = $(containerId);
     if (!box) return;
     box.innerHTML = '';
     SERVICES.forEach(s => {
       const checked = svcState ? !!svcState[s.key] : true;
-      const val = cntState ? (parseInt(cntState[s.key], 10) || 0) : 10;
+      const rawVal = cntState ? (parseInt(cntState[s.key], 10) || 0) : 10;
+      const isUnl = isUnlimitedCount(rawVal);
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:5px;background:#111;border:1px solid #333;border-radius:5px;padding:4px 7px';
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:4px;background:#111;border:1px solid #333;border-radius:5px;padding:4px 6px';
       row.innerHTML = `
-        <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-size:11px;color:#eee;flex:1">
+        <label style="display:flex;align-items:center;gap:4px;margin:0;cursor:pointer;font-size:11px;color:#eee;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.label}">
           <input type="checkbox" id="${prefix}_chk_${s.key}" ${checked ? 'checked' : ''} style="width:auto;accent-color:#00e676">
-          <span>${s.label}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis">${s.label}</span>
         </label>
-        <input type="number" id="${prefix}_cnt_${s.key}" min="0" value="${val}" title="${s.label} Count" style="width:56px;padding:2px 4px;font-size:11px;text-align:center">
+        <label title="Unlimited ${s.label}" style="display:inline-flex;align-items:center;gap:2px;margin:0;cursor:pointer;font-size:11px;color:#ffd54f;font-weight:bold;flex-shrink:0">
+          <input type="checkbox" id="${prefix}_unl_${s.key}" ${isUnl ? 'checked' : ''} style="width:auto;accent-color:#ff9800">∞
+        </label>
+        <input type="number" id="${prefix}_cnt_${s.key}" min="0" value="${isUnl ? UNLIMITED_COUNT : rawVal}" ${isUnl ? 'disabled' : ''} title="${s.label} Count" style="width:52px;padding:2px 3px;font-size:11px;text-align:center;${isUnl ? 'opacity:0.45;color:#ffd54f' : ''}">
       `;
       box.appendChild(row);
+
+      const chkEl = $(`${prefix}_chk_${s.key}`);
+      const unlEl = $(`${prefix}_unl_${s.key}`);
+      const cntEl = $(`${prefix}_cnt_${s.key}`);
+      if (unlEl && cntEl) {
+        unlEl.onchange = () => {
+          if (unlEl.checked) {
+            if (chkEl) chkEl.checked = true;
+            cntEl.value = UNLIMITED_COUNT;
+            cntEl.disabled = true;
+            cntEl.style.opacity = '0.45';
+            cntEl.style.color = '#ffd54f';
+          } else {
+            cntEl.disabled = false;
+            cntEl.style.opacity = '1';
+            cntEl.style.color = '#fff';
+            if ((parseInt(cntEl.value, 10) || 0) >= UNLIMITED_COUNT) cntEl.value = 10;
+          }
+        };
+      }
+      if (chkEl && unlEl) {
+        chkEl.onchange = () => {
+          if (!chkEl.checked && unlEl.checked) {
+            unlEl.checked = false;
+            if (cntEl) { cntEl.disabled = false; cntEl.style.opacity = '1'; cntEl.style.color = '#fff'; cntEl.value = 0; }
+          }
+        };
+      }
     });
   }
 
@@ -7234,9 +7945,11 @@ body { margin: 0; padding: 0; background: #050505; }
     const counts = {};
     SERVICES.forEach(s => {
       const chk = $(`${prefix}_chk_${s.key}`);
+      const unl = $(`${prefix}_unl_${s.key}`);
       const cnt = $(`${prefix}_cnt_${s.key}`);
-      services[s.key] = chk ? !!chk.checked : true;
-      counts[s.key] = cnt ? Math.max(0, parseInt(cnt.value, 10) || 0) : 0;
+      const isUnl = unl && unl.checked;
+      services[s.key] = isUnl ? true : (chk ? !!chk.checked : true);
+      counts[s.key] = isUnl ? UNLIMITED_COUNT : (cnt ? Math.max(0, parseInt(cnt.value, 10) || 0) : 0);
     });
     return { services, counts };
   }
@@ -7245,15 +7958,35 @@ body { margin: 0; padding: 0; background: #050505; }
   renderServiceGrid('newUserServicesGrid', 'newsvc', null, null);
 
   if ($('newSvcAllBtn')) $('newSvcAllBtn').onclick = () => SERVICES.forEach(s => { const el = $(`newsvc_chk_${s.key}`); if (el) el.checked = true; });
-  if ($('newSvcNoneBtn')) $('newSvcNoneBtn').onclick = () => SERVICES.forEach(s => { const el = $(`newsvc_chk_${s.key}`); if (el) el.checked = false; });
+  if ($('newSvcNoneBtn')) $('newSvcNoneBtn').onclick = () => SERVICES.forEach(s => {
+    const el = $(`newsvc_chk_${s.key}`), unl = $(`newsvc_unl_${s.key}`), cnt = $(`newsvc_cnt_${s.key}`);
+    if (el) el.checked = false;
+    if (unl) unl.checked = false;
+    if (cnt) { cnt.disabled = false; cnt.style.opacity = '1'; cnt.style.color = '#fff'; }
+  });
   if ($('newSvcSetCountBtn')) $('newSvcSetCountBtn').onclick = () => {
     const v = prompt('Enter count to apply to all CHECKED services:', '10');
     if (v === null) return;
     const n = Math.max(0, parseInt(v, 10) || 0);
     SERVICES.forEach(s => {
-      const chk = $(`newsvc_chk_${s.key}`), cnt = $(`newsvc_cnt_${s.key}`);
-      if (chk && chk.checked && cnt) cnt.value = n;
+      const chk = $(`newsvc_chk_${s.key}`), unl = $(`newsvc_unl_${s.key}`), cnt = $(`newsvc_cnt_${s.key}`);
+      if (chk && chk.checked && cnt) {
+        if (unl) unl.checked = isUnlimitedCount(n);
+        cnt.disabled = isUnlimitedCount(n);
+        cnt.style.opacity = isUnlimitedCount(n) ? '0.45' : '1';
+        cnt.style.color = isUnlimitedCount(n) ? '#ffd54f' : '#fff';
+        cnt.value = n;
+      }
     });
+  };
+  if ($('newSvcUnlimitedBtn')) $('newSvcUnlimitedBtn').onclick = () => {
+    SERVICES.forEach(s => {
+      const chk = $(`newsvc_chk_${s.key}`), unl = $(`newsvc_unl_${s.key}`), cnt = $(`newsvc_cnt_${s.key}`);
+      if (chk) chk.checked = true;
+      if (unl) unl.checked = true;
+      if (cnt) { cnt.value = UNLIMITED_COUNT; cnt.disabled = true; cnt.style.opacity = '0.45'; cnt.style.color = '#ffd54f'; }
+    });
+    if ($('adminMsg')) $('adminMsg').textContent = 'All services checked as UNLIMITED (∞)! Click "+ Create User" to save.';
   };
 
   // Override Create User button to save full services + counts map
@@ -7278,6 +8011,7 @@ body { margin: 0; padding: 0; background: #050505; }
           rtcCount: counts.rtcPrint,
           nadaCount: counts.nada,
           tempPdfCount: counts.tempPdf,
+          rtcnaCount: counts.rtcna,
           services,
           counts
         });
@@ -7304,16 +8038,30 @@ body { margin: 0; padding: 0; background: #050505; }
   }
 
   if ($('editSvcAllBtn')) $('editSvcAllBtn').onclick = () => SERVICES.forEach(s => { const el = $(`editsvc_chk_${s.key}`); if (el) el.checked = true; });
-  if ($('editSvcNoneBtn')) $('editSvcNoneBtn').onclick = () => SERVICES.forEach(s => { const el = $(`editsvc_chk_${s.key}`); if (el) el.checked = false; });
+  if ($('editSvcNoneBtn')) $('editSvcNoneBtn').onclick = () => SERVICES.forEach(s => {
+    const el = $(`editsvc_chk_${s.key}`), unl = $(`editsvc_unl_${s.key}`), cnt = $(`editsvc_cnt_${s.key}`);
+    if (el) el.checked = false;
+    if (unl) unl.checked = false;
+    if (cnt) { cnt.disabled = false; cnt.style.opacity = '1'; cnt.style.color = '#fff'; }
+  });
   if ($('editSvcAddAllBtn')) $('editSvcAddAllBtn').onclick = () => {
-    const v = prompt('Add count to all CHECKED services (use negative to subtract):', '10');
+    const v = prompt('Add count to all CHECKED (non-unlimited) services (use negative to subtract):', '10');
     if (v === null) return;
     const n = parseInt(v, 10);
     if (isNaN(n)) return;
     SERVICES.forEach(s => {
-      const chk = $(`editsvc_chk_${s.key}`), cnt = $(`editsvc_cnt_${s.key}`);
-      if (chk && chk.checked && cnt) cnt.value = Math.max(0, (parseInt(cnt.value, 10) || 0) + n);
+      const chk = $(`editsvc_chk_${s.key}`), unl = $(`editsvc_unl_${s.key}`), cnt = $(`editsvc_cnt_${s.key}`);
+      if (chk && chk.checked && cnt && !(unl && unl.checked)) cnt.value = Math.max(0, (parseInt(cnt.value, 10) || 0) + n);
     });
+  };
+  if ($('editSvcUnlimitedBtn')) $('editSvcUnlimitedBtn').onclick = () => {
+    SERVICES.forEach(s => {
+      const chk = $(`editsvc_chk_${s.key}`), unl = $(`editsvc_unl_${s.key}`), cnt = $(`editsvc_cnt_${s.key}`);
+      if (chk) chk.checked = true;
+      if (unl) unl.checked = true;
+      if (cnt) { cnt.value = UNLIMITED_COUNT; cnt.disabled = true; cnt.style.opacity = '0.45'; cnt.style.color = '#ffd54f'; }
+    });
+    if ($('editSvcStatus')) $('editSvcStatus').textContent = 'All services checked as UNLIMITED (∞)! Click "Save Services & Counts" to apply.';
   };
   if ($('editSvcCancelBtn')) $('editSvcCancelBtn').onclick = () => $('editUserSvcModal').classList.remove('open');
 
@@ -7331,6 +8079,7 @@ body { margin: 0; padding: 0; background: #050505; }
     usr.rtcCount = counts.rtcPrint;
     usr.nadaCount = counts.nada;
     usr.tempPdfCount = counts.tempPdf;
+    usr.rtcnaCount = counts.rtcna;
     $('editSvcStatus').textContent = 'Saving online...';
     try {
       await auth.saveUserRecord(usr);
@@ -7360,7 +8109,7 @@ body { margin: 0; padding: 0; background: #050505; }
         const c = counts[s.key];
         const col = c > 0 ? '#0d3b26' : '#4a1818';
         const txt = c > 0 ? '#69f0ae' : '#ff8a80';
-        return `<span style="display:inline-block;background:${col};color:${txt};border:1px solid #333;border-radius:4px;padding:1px 5px;margin:1px;font-size:10px;font-weight:bold">${s.label}: ${c}</span>`;
+        const disp = fmtCount(c); const bCol = isUnlimitedCount(c) ? '#3b2c00' : col; const tCol = isUnlimitedCount(c) ? '#ffd54f' : txt; return `<span style="display:inline-block;background:${bCol};color:${tCol};border:1px solid #333;border-radius:4px;padding:1px 5px;margin:1px;font-size:10px;font-weight:bold">${s.label}: ${disp}</span>`;
       }).join('') || '<span style="color:#ff5252;font-size:10px">No services enabled</span>';
 
       const tr = document.createElement('tr');
@@ -7494,7 +8243,7 @@ body { margin: 0; padding: 0; background: #050505; }
       const summary = SERVICES
         .filter(s => norm.services[s.key])
         .slice(0, 5)
-        .map(s => `${s.label}: ${norm.counts[s.key]}`)
+        .map(s => `${s.label}: ${fmtCount(norm.counts[s.key])}`)
         .join(' | ');
       const extra = SERVICES.filter(s => norm.services[s.key]).length > 5 ? ' ...' : '';
       $('activeUserBadge').textContent = `User: ${session.u} | Exp: ${session.exp}` + (summary ? ` | ${summary}${extra}` : ' | No Services');
@@ -7513,6 +8262,9 @@ body { margin: 0; padding: 0; background: #050505; }
     if (!norm.services[svcKey]) {
       alert(`${svcLabel} is not enabled for your account. Contact Admin.`);
       return false;
+    }
+    if (isUnlimitedCount(norm.counts[svcKey])) {
+      return true; // Unlimited service — allow without decrementing
     }
     if (norm.counts[svcKey] <= 0) {
       alert(`${svcLabel} Count is 0. Contact Admin to add more count.`);
