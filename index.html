@@ -799,14 +799,24 @@ body { margin: 0; padding: 0; background: #050505; }
 
   <!-- ADMIN USAGE REPORT MODAL -->
   <div class="modal-backdrop" id="usageReportModal">
-    <div class="modal" style="width:min(1180px,97vw);height:min(93vh,880px);display:flex;flex-direction:column;background:#111">
-      <h3>📊 ADMIN USAGE REPORT — USER ACTIVITY, SERVICE COUNTS &amp; TIMINGS</h3>
+    <div class="modal" style="width:min(1340px,98vw);height:min(94vh,900px);display:flex;flex-direction:column;background:#111">
+      <h3>📊 ADMIN USAGE REPORT — ALL WEBSITE &amp; WINDOWS APPLICATION ACTIVITY</h3>
 
       <!-- Filters Bar -->
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#181822;border:1px solid #3a3a4a;border-radius:6px;padding:7px 9px;margin-bottom:8px">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
           <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">User:
-            <select id="repFilterUser" class="inline-select" style="min-width:115px"><option value="ALL">All Users</option></select>
+            <select id="repFilterUser" class="inline-select" style="min-width:110px"><option value="ALL">All Users</option></select>
+          </label>
+          <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">Source:
+            <select id="repFilterSource" class="inline-select" style="min-width:145px">
+              <option value="ALL" selected>All Sources (Web + Win App)</option>
+              <option value="web">🌐 Website Only</option>
+              <option value="WIN_ALL">🖥 Windows App (All)</option>
+              <option value="windows">🖥 Win App (Native Tabs)</option>
+              <option value="windows_web">🖥 Win App (VRAJ Web Tab)</option>
+              <option value="rtcna_app">🏛 RTCNA Module (Standalone)</option>
+            </select>
           </label>
           <label style="font-size:11px;color:#ffd54f;font-weight:bold;display:inline-flex;align-items:center;gap:4px">Service:
             <select id="repFilterSvc" class="inline-select" style="min-width:130px"><option value="ALL">All Services</option></select>
@@ -850,16 +860,20 @@ body { margin: 0; padding: 0; background: #050505; }
             <tr>
               <th>Username</th>
               <th>Total</th>
-              <th>Ration Card</th>
-              <th>Certificate</th>
+              <th>🌐 Web</th>
+              <th>🖥 Win App</th>
+              <th>Ration</th>
+              <th>Cert</th>
               <th>ID Card</th>
               <th>Photo</th>
               <th>Bond</th>
-              <th>Voter MN</th>
+              <th>Voter</th>
               <th>DE CER</th>
               <th>RTC</th>
+              <th>NADA</th>
+              <th>RTCNA</th>
               <th>e-PAN</th>
-              <th>PDF/Img/RECO</th>
+              <th>Other</th>
               <th>Last Active Timing</th>
             </tr>
           </thead>
@@ -874,6 +888,7 @@ body { margin: 0; padding: 0; background: #050505; }
             <tr>
               <th>#</th>
               <th>Date &amp; Time</th>
+              <th>Source / App</th>
               <th>Username</th>
               <th>Service</th>
               <th>Details / Action</th>
@@ -9473,6 +9488,9 @@ body { margin: 0; padding: 0; background: #050505; }
     const sess = auth ? auth.getSession() : null;
     if (!sess || !sess.u) return;
 
+    const inWinWebView = (window.__acmHostApp === 'windows_web');
+    const srcCode = inWinWebView ? 'windows_web' : 'web';
+    const srcLabel = inWinWebView ? 'Windows App (VRAJ Tab)' : 'Website';
     const now = Date.now();
     const id = `log_${now}_${Math.random().toString(36).slice(2, 7)}`;
     const entry = {
@@ -9482,6 +9500,8 @@ body { margin: 0; padding: 0; background: #050505; }
       service: svcKey,
       serviceLabel: SVC_LABELS[svcKey] || svcKey,
       detail: String(detail || '').slice(0, 120),
+      source: srcCode,
+      sourceLabel: srcLabel,
       ts: now,
       dateISO: localDateISO(now),
       timeStr: formatTiming(now)
@@ -9700,8 +9720,36 @@ body { margin: 0; padding: 0; background: #050505; }
     }
   }
 
+  function getLogSourceCode(l) {
+    const s = String((l && l.source) || '').trim().toLowerCase();
+    if (s === 'windows' || s === 'windows_web' || s === 'rtcna_app' || s === 'web') return s;
+    if (s.includes('rtcna')) return 'rtcna_app';
+    if (s.includes('win')) return 'windows';
+    return 'web';
+  }
+  function isWinSourceCode(code) {
+    return code === 'windows' || code === 'windows_web' || code === 'rtcna_app';
+  }
+  function getLogSourceDisplay(l) {
+    const code = getLogSourceCode(l);
+    if (l && l.sourceLabel) return String(l.sourceLabel);
+    if (code === 'windows') return 'Windows App';
+    if (code === 'windows_web') return 'Windows App (VRAJ Tab)';
+    if (code === 'rtcna_app') return 'RTCNA Module';
+    return 'Website';
+  }
+  function getLogSourceBadgeHtml(l) {
+    const code = getLogSourceCode(l);
+    const lbl = escHtml(getLogSourceDisplay(l));
+    if (code === 'windows') return `<span style="background:#3e2723;color:#ffcc80;border:1px solid #ff9800;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap">🖥 ${lbl}</span>`;
+    if (code === 'windows_web') return `<span style="background:#311b92;color:#d1c4e9;border:1px solid #9575cd;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap">🖥 ${lbl}</span>`;
+    if (code === 'rtcna_app') return `<span style="background:#1b5e20;color:#c8e6c9;border:1px solid #66bb6a;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap">🏛 ${lbl}</span>`;
+    return `<span style="background:#0d47a1;color:#bbdefb;border:1px solid #42a5f5;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap">🌐 ${lbl}</span>`;
+  }
+
   function getFilteredLogs() {
     const uVal = $('repFilterUser') ? $('repFilterUser').value : 'ALL';
+    const srcVal = $('repFilterSource') ? $('repFilterSource').value : 'ALL';
     const sVal = $('repFilterSvc') ? $('repFilterSvc').value : 'ALL';
     const range = $('repFilterRange') ? $('repFilterRange').value : '30d';
 
@@ -9727,6 +9775,9 @@ body { margin: 0; padding: 0; background: #050505; }
 
     return cachedLogs.filter(l => {
       if (uVal !== 'ALL' && l.user !== uVal) return false;
+      const code = getLogSourceCode(l);
+      if (srcVal === 'WIN_ALL') { if (!isWinSourceCode(code)) return false; }
+      else if (srcVal !== 'ALL' && code !== srcVal) return false;
       if (sVal !== 'ALL' && l.service !== sVal) return false;
       const dIso = l.dateISO || localDateISO(l.ts);
       if (dIso < fromISO || dIso > toISO) return false;
@@ -9739,16 +9790,24 @@ body { margin: 0; padding: 0; background: #050505; }
 
     // 1. KPI Strip
     const uniqueUsers = new Set(logs.map(l => l.user)).size;
+    let webTotal = 0, winTotal = 0;
     const cntBySvc = {};
     Object.keys(SVC_LABELS).forEach(k => cntBySvc[k] = 0);
-    logs.forEach(l => { cntBySvc[l.service] = (cntBySvc[l.service] || 0) + 1; });
+    logs.forEach(l => {
+      cntBySvc[l.service] = (cntBySvc[l.service] || 0) + 1;
+      if (isWinSourceCode(getLogSourceCode(l))) winTotal++;
+      else webTotal++;
+    });
 
     const kpis = [
       { label: 'Total Uses',     val: logs.length, color: '#69f0ae' },
+      { label: '🌐 Website',     val: webTotal, color: '#64b5f6' },
+      { label: '🖥 Windows App', val: winTotal, color: '#ffb74d' },
       { label: 'Active Users',   val: uniqueUsers, color: '#80d8ff' },
       { label: 'Ration Cards',   val: cntBySvc.rationCard, color: '#ffd54f' },
       { label: 'Certificates',   val: cntBySvc.certificate, color: '#ea80fc' },
       { label: 'RTC / Bond / DE',val: cntBySvc.rtcPrint + cntBySvc.bondPrint + cntBySvc.deCer, color: '#a5d6a7' },
+      { label: 'NADA / RTCNA',   val: cntBySvc.nada + cntBySvc.rtcna, color: '#b39ddb' },
       { label: 'Voter / e-PAN',  val: cntBySvc.voterMn + cntBySvc.epan, color: '#64ffda' },
       { label: 'Card / Photo',   val: cntBySvc.cardPrint + cntBySvc.photoPrint, color: '#ff8ce2' }
     ];
@@ -9767,14 +9826,16 @@ body { margin: 0; padding: 0; background: #050505; }
     logs.forEach(l => {
       if (!byUser.has(l.user)) {
         byUser.set(l.user, {
-          user: l.user, total: 0, lastTs: 0, lastTimeStr: '—',
-          c: { rationCard:0, certificate:0, cardPrint:0, photoPrint:0, bondPrint:0, voterMn:0, deCer:0, rtcPrint:0, epan:0, other:0 }
+          user: l.user, total: 0, web: 0, win: 0, lastTs: 0, lastTimeStr: '—',
+          c: { rationCard:0, certificate:0, cardPrint:0, photoPrint:0, bondPrint:0, voterMn:0, deCer:0, rtcPrint:0, nada:0, rtcna:0, epan:0, other:0 }
         });
       }
       const rec = byUser.get(l.user);
       rec.total++;
-      if ((l.ts || 0) > rec.lastTs) {
-        rec.lastTs = l.ts || 0;
+      if (isWinSourceCode(getLogSourceCode(l))) rec.win++;
+      else rec.web++;
+      if ((Number(l.ts) || 0) > rec.lastTs) {
+        rec.lastTs = Number(l.ts) || 0;
         rec.lastTimeStr = l.timeStr || formatTiming(l.ts);
       }
       if (rec.c[l.service] !== undefined) rec.c[l.service]++;
@@ -9785,12 +9846,14 @@ body { margin: 0; padding: 0; background: #050505; }
     if (sumBody) {
       const rows = Array.from(byUser.values()).sort((a, b) => b.total - a.total);
       if (!rows.length) {
-        sumBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:#888;padding:18px">No usage records found for this filter.</td></tr>';
+        sumBody.innerHTML = '<tr><td colspan="17" style="text-align:center;color:#888;padding:18px">No usage records found for this filter.</td></tr>';
       } else {
         sumBody.innerHTML = rows.map(r => `
           <tr>
             <td><a href="#" class="rep-user-jump" data-u="${escHtml(r.user)}" style="color:#80d8ff;font-weight:bold;text-decoration:underline">${escHtml(r.user)}</a></td>
             <td><b style="color:#69f0ae">${r.total}</b></td>
+            <td><b style="color:${r.web ? '#64b5f6' : '#666'}">${r.web}</b></td>
+            <td><b style="color:${r.win ? '#ffb74d' : '#666'}">${r.win}</b></td>
             <td><b style="color:${r.c.rationCard ? '#ffd54f' : '#666'}">${r.c.rationCard}</b></td>
             <td><b style="color:${r.c.certificate ? '#ea80fc' : '#666'}">${r.c.certificate}</b></td>
             <td>${r.c.cardPrint}</td>
@@ -9799,9 +9862,11 @@ body { margin: 0; padding: 0; background: #050505; }
             <td>${r.c.voterMn}</td>
             <td>${r.c.deCer}</td>
             <td>${r.c.rtcPrint}</td>
+            <td><b style="color:${r.c.nada ? '#b39ddb' : '#666'}">${r.c.nada}</b></td>
+            <td><b style="color:${r.c.rtcna ? '#81c784' : '#666'}">${r.c.rtcna}</b></td>
             <td>${r.c.epan}</td>
             <td>${r.c.other}</td>
-            <td style="font-size:10px;color:#ccc;white-space:nowrap">${r.lastTimeStr}</td>
+            <td style="font-size:10px;color:#ccc;white-space:nowrap">${escHtml(r.lastTimeStr)}</td>
           </tr>
         `).join('');
 
@@ -9820,12 +9885,13 @@ body { margin: 0; padding: 0; background: #050505; }
     const logBody = $('repLogsTbody');
     if (logBody) {
       if (!logs.length) {
-        logBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;padding:18px">No activity logs recorded yet.</td></tr>';
+        logBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;padding:18px">No activity logs recorded yet.</td></tr>';
       } else {
         logBody.innerHTML = logs.slice(0, 1000).map((l, i) => `
           <tr>
             <td style="color:#888">${i + 1}</td>
             <td style="white-space:nowrap;color:#ffd54f;font-size:10.5px">${escHtml(l.timeStr || formatTiming(l.ts))}</td>
+            <td>${getLogSourceBadgeHtml(l)}</td>
             <td><b>${escHtml(l.user)}</b></td>
             <td><span style="background:#1e293b;color:#80d8ff;border:1px solid #334155;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold">${escHtml(l.serviceLabel || SVC_LABELS[l.service] || l.service)}</span></td>
             <td style="color:#ddd">${escHtml(l.detail || '—')}</td>
@@ -9877,8 +9943,8 @@ body { margin: 0; padding: 0; background: #050505; }
     const logs = getFilteredLogs();
     if (!logs.length) { alert('No usage records to export.'); return; }
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const header = ['Date & Time', 'Date (ISO)', 'Username', 'Service', 'Details'];
-    const rows = logs.map(l => [l.timeStr || formatTiming(l.ts), l.dateISO || localDateISO(l.ts), l.user, l.serviceLabel || l.service, l.detail || ''].map(esc).join(','));
+    const header = ['Date & Time', 'Date (ISO)', 'Source', 'Username', 'Service', 'Details'];
+    const rows = logs.map(l => [l.timeStr || formatTiming(l.ts), l.dateISO || localDateISO(l.ts), getLogSourceDisplay(l), l.user, l.serviceLabel || SVC_LABELS[l.service] || l.service, l.detail || ''].map(esc).join(','));
     const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -9894,7 +9960,7 @@ body { margin: 0; padding: 0; background: #050505; }
     const w = window.open('', '_blank');
     if (!w) { alert('Pop-up blocked! Allow pop-ups to print the report.'); return; }
     const sumHtml = $('repSummaryWrap') ? $('repSummaryWrap').innerHTML : '';
-    const logRows = logs.slice(0, 1000).map((l, i) => `<tr><td>${i+1}</td><td>${escHtml(l.timeStr || formatTiming(l.ts))}</td><td><b>${escHtml(l.user)}</b></td><td>${escHtml(l.serviceLabel || SVC_LABELS[l.service] || l.service)}</td><td>${escHtml(l.detail || '—')}</td></tr>`).join('');
+    const logRows = logs.slice(0, 1000).map((l, i) => `<tr><td>${i+1}</td><td>${escHtml(l.timeStr || formatTiming(l.ts))}</td><td>${escHtml(getLogSourceDisplay(l))}</td><td><b>${escHtml(l.user)}</b></td><td>${escHtml(l.serviceLabel || SVC_LABELS[l.service] || l.service)}</td><td>${escHtml(l.detail || '—')}</td></tr>`).join('');
     w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AI CARD MASTER PRO — Usage Report</title>
       <style>
         body{font-family:Arial,sans-serif;font-size:11px;color:#000;margin:16px;background:#fff}
@@ -9912,7 +9978,7 @@ body { margin: 0; padding: 0; background: #050505; }
       <h3>User-Wise Service Summary</h3>
       ${sumHtml}
       <h3>Detailed Activity Timings Log</h3>
-      <table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Username</th><th>Service</th><th>Details</th></tr></thead><tbody>${logRows || '<tr><td colspan="5">No records</td></tr>'}</tbody></table>
+      <table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Source</th><th>Username</th><th>Service</th><th>Details</th></tr></thead><tbody>${logRows || '<tr><td colspan="6">No records</td></tr>'}</tbody></table>
       <script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script>
       </body></html>`);
     w.document.close();
@@ -9929,6 +9995,7 @@ body { margin: 0; padding: 0; background: #050505; }
   if ($('repTabLogsBtn')) $('repTabLogsBtn').onclick = () => switchReportTab('logs');
 
   if ($('repFilterUser')) $('repFilterUser').onchange = renderReportTables;
+  if ($('repFilterSource')) $('repFilterSource').onchange = renderReportTables;
   if ($('repFilterSvc')) $('repFilterSvc').onchange = renderReportTables;
   if ($('repDateFrom')) $('repDateFrom').onchange = renderReportTables;
   if ($('repDateTo')) $('repDateTo').onchange = renderReportTables;
