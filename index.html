@@ -3147,13 +3147,48 @@ body { margin: 0; padding: 0; background: #050505; }
  let usersDB = [];
  let activeSession = null;
 
+ const SYNC_COUNT_PAIRS = [
+   ['bondPrint', 'bondCount'],
+   ['deCer',     'deCerCount'],
+   ['rtcPrint',  'rtcCount'],
+   ['nada',      'nadaCount'],
+   ['tempPdf',   'tempPdfCount'],
+   ['rtcna',     'rtcnaCount']
+ ];
+ const ACM_UNL = 999999;
+ const toSafeCount = v => Math.max(0, parseInt(v, 10) || 0);
+ const fmtSafeCount = v => toSafeCount(v) >= ACM_UNL ? '∞' : String(toSafeCount(v));
+ function getEffectiveCount(obj, mapKey, legacyKey){
+   if(obj && obj.counts && typeof obj.counts === 'object' && obj.counts[mapKey] !== undefined && obj.counts[mapKey] !== null){
+     return toSafeCount(obj.counts[mapKey]);
+   }
+   if(obj && legacyKey && obj[legacyKey] !== undefined && obj[legacyKey] !== null){
+     return toSafeCount(obj[legacyKey]);
+   }
+   return 0;
+ }
+ function syncUserCountFields(rawObj, forceCountsObj = false){
+   if(!rawObj || typeof rawObj !== 'object') return rawObj;
+   const out = Object.assign({}, rawObj);
+   const hasCounts = out.counts && typeof out.counts === 'object';
+   if(hasCounts || forceCountsObj){
+     out.counts = hasCounts ? Object.assign({}, out.counts) : {};
+   }
+   SYNC_COUNT_PAIRS.forEach(([mapKey, legacyKey]) => {
+     const val = getEffectiveCount(out, mapKey, legacyKey);
+     out[legacyKey] = val;
+     if(out.counts) out.counts[mapKey] = val;
+   });
+   return out;
+ }
+
  async function loadUsersDB(){
    if(isOnlineDB()){
      try {
        const res = await fetch(`${dbBase()}/users.json`);
        if(!res.ok) throw new Error('HTTP ' + res.status);
        const data = await res.json();
-       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, x)) : [];
+       usersDB = data ? Object.values(data).filter(x => x && x.u).map(x => syncUserCountFields(x, false)) : [];
        localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
        return true;
      } catch(err) {
@@ -3161,31 +3196,13 @@ body { margin: 0; padding: 0; background: #050505; }
        return false;
      }
    } else {
-     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').map(x => Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, x)); } catch { usersDB = []; }
+     try { usersDB = JSON.parse(localStorage.getItem('acm_users_db') || '[]').filter(x => x && x.u).map(x => syncUserCountFields(x, false)); } catch { usersDB = []; }
      return true;
    }
  }
 
  async function saveUserRecord(userObj){
-   const cleanObj = Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, userObj);
-   cleanObj.bondCount = Math.max(0, parseInt(cleanObj.bondCount, 10) || 0);
-   cleanObj.deCerCount = Math.max(0, parseInt(cleanObj.deCerCount, 10) || 0);
-   cleanObj.rtcCount = Math.max(0, parseInt(cleanObj.rtcCount, 10) || 0);
-   if (cleanObj.counts && cleanObj.counts.nada !== undefined) {
-     cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.counts.nada, 10) || 0);
-   } else {
-     cleanObj.nadaCount = Math.max(0, parseInt(cleanObj.nadaCount, 10) || 0);
-   }
-   if (cleanObj.counts && cleanObj.counts.tempPdf !== undefined) {
-     cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.counts.tempPdf, 10) || 0);
-   } else {
-     cleanObj.tempPdfCount = Math.max(0, parseInt(cleanObj.tempPdfCount, 10) || 0);
-   }
-   if (cleanObj.counts && cleanObj.counts.rtcna !== undefined) {
-     cleanObj.rtcnaCount = Math.max(0, parseInt(cleanObj.counts.rtcna, 10) || 0);
-   } else {
-     cleanObj.rtcnaCount = Math.max(0, parseInt(cleanObj.rtcnaCount, 10) || 0);
-   }
+   const cleanObj = syncUserCountFields(userObj, true);
    const idx = usersDB.findIndex(x => x.u.toLowerCase() === cleanObj.u.toLowerCase());
    if(idx >= 0) usersDB[idx] = cleanObj; else usersDB.push(cleanObj);
    localStorage.setItem('acm_users_db', JSON.stringify(usersDB));
@@ -3215,9 +3232,9 @@ body { margin: 0; padding: 0; background: #050505; }
  async function fetchSingleUser(username){
    if(isOnlineDB()){
      const res = await fetch(`${dbBase()}/users/${encodeURIComponent(safeKey(username))}.json`);
-     if(!res.ok) throw new Error('Database connection error');
+     if(!res.ok) throw new Error('Database connection error (HTTP ' + res.status + ')');
      const d = await res.json();
-     return d ? Object.assign({ bondCount: 0, deCerCount: 0, rtcCount: 0, nadaCount: 0, tempPdfCount: 0, rtcnaCount: 0 }, d) : null;
+     return d ? syncUserCountFields(d, false) : null;
    }
    await loadUsersDB();
    return usersDB.find(x => x.u.toLowerCase() === username.toLowerCase()) || null;
@@ -3267,31 +3284,32 @@ body { margin: 0; padding: 0; background: #050505; }
      if(runRtcBtn) runRtcBtn.disabled = false;
      $('activeUserBadge').textContent = 'Admin Mode | Bond: ∞ | DE CER: ∞ | RTC: ∞';
    } else {
-     const c = Math.max(0, parseInt(activeSession.bondCount, 10) || 0);
-     const d = Math.max(0, parseInt(activeSession.deCerCount, 10) || 0);
-     const r = Math.max(0, parseInt(activeSession.rtcCount, 10) || 0);
-     sideEl.textContent = `Bond Count Remaining: ${c}`;
-     badgeEl.textContent = `Bond Count Remaining: ${c}`;
+     const c = getEffectiveCount(activeSession, 'bondPrint', 'bondCount');
+     const d = getEffectiveCount(activeSession, 'deCer', 'deCerCount');
+     const r = getEffectiveCount(activeSession, 'rtcPrint', 'rtcCount');
+     const cDisp = fmtSafeCount(c), dDisp = fmtSafeCount(d), rDisp = fmtSafeCount(r);
+     sideEl.textContent = `Bond Count Remaining: ${cDisp}`;
+     badgeEl.textContent = `Bond Count Remaining: ${cDisp}`;
      badgeEl.style.color = c > 0 ? '#69f0ae' : '#ff5252';
      runBtn.disabled = c <= 0;
-     if(sideDeEl) sideDeEl.textContent = `DE CER Count Remaining: ${d}`;
+     if(sideDeEl) sideDeEl.textContent = `DE CER Count Remaining: ${dDisp}`;
      if(badgeDeEl){
        badgeDeEl.textContent = d > 0
-         ? `DE CER Count Remaining: ${d}`
+         ? `DE CER Count Remaining: ${dDisp}`
          : 'DE CER Count Remaining: 0 — Save PDF Disabled (Ask Admin to Add Count)';
        badgeDeEl.style.color = d > 0 ? '#69f0ae' : '#ff5252';
      }
      if(saveDeBtn) saveDeBtn.disabled = d <= 0;
      if(printDeBtn) printDeBtn.disabled = d <= 0;
-     if(sideRtcEl) sideRtcEl.textContent = `RTC Count Remaining: ${r}`;
+     if(sideRtcEl) sideRtcEl.textContent = `RTC Count Remaining: ${rDisp}`;
      if(badgeRtcEl){
        badgeRtcEl.textContent = r > 0
-         ? `RTC Count Remaining: ${r}`
+         ? `RTC Count Remaining: ${rDisp}`
          : 'RTC Count Remaining: 0 — RTC Print Disabled (Ask Admin to Add RTC Count)';
        badgeRtcEl.style.color = r > 0 ? '#69f0ae' : '#ff5252';
      }
      if(runRtcBtn) runRtcBtn.disabled = r <= 0;
-     $('activeUserBadge').textContent = `User: ${activeSession.u} | Exp: ${activeSession.exp} | Bond: ${c} | DE CER: ${d} | RTC: ${r}`;
+     $('activeUserBadge').textContent = `User: ${activeSession.u} | Exp: ${activeSession.exp} | Bond: ${cDisp} | DE CER: ${dDisp} | RTC: ${rDisp}`;
    }
  }
 
@@ -3449,6 +3467,7 @@ body { margin: 0; padding: 0; background: #050505; }
            const addNum = parseInt(addStr, 10);
            if(isNaN(addNum)){ alert('Invalid number.'); return; }
            usr.bondCount = Math.max(0, cur + addNum);
+           usr.counts = Object.assign({}, usr.counts, { bondPrint: usr.bondCount });
            $('adminMsg').textContent = `Updating Bond Count for "${usr.u}" online...`;
            await saveUserRecord(usr);
            renderAdminTable();
@@ -3460,6 +3479,7 @@ body { margin: 0; padding: 0; background: #050505; }
            const addNum = parseInt(addStr, 10);
            if(isNaN(addNum)){ alert('Invalid number.'); return; }
            usr.deCerCount = Math.max(0, cur + addNum);
+           usr.counts = Object.assign({}, usr.counts, { deCer: usr.deCerCount });
            $('adminMsg').textContent = `Updating DE CER Count for "${usr.u}" online...`;
            await saveUserRecord(usr);
            renderAdminTable();
@@ -3471,6 +3491,7 @@ body { margin: 0; padding: 0; background: #050505; }
            const addNum = parseInt(addStr, 10);
            if(isNaN(addNum)){ alert('Invalid number.'); return; }
            usr.rtcCount = Math.max(0, cur + addNum);
+           usr.counts = Object.assign({}, usr.counts, { rtcPrint: usr.rtcCount });
            $('adminMsg').textContent = `Updating RTC Count for "${usr.u}" online...`;
            await saveUserRecord(usr);
            renderAdminTable();
@@ -3499,7 +3520,8 @@ body { margin: 0; padding: 0; background: #050505; }
    updateDbBanner();
    $('adminModal').classList.add('open');
    const ok = await loadUsersDB();
-   renderAdminTable();
+   if(window.__acmRenderAdminTable) window.__acmRenderAdminTable();
+   else renderAdminTable();
    $('adminMsg').textContent = ok ? `Loaded ${usersDB.length} user(s).` : 'Failed to load from online DB. Check Firebase rules/URL.';
  }
 
@@ -3566,15 +3588,21 @@ body { margin: 0; padding: 0; background: #050505; }
    try {
      const fresh = await fetchSingleUser(activeSession.u);
      if(fresh){
-       activeSession.bondCount = Math.max(0, parseInt(fresh.bondCount, 10) || 0);
-       activeSession.deCerCount = Math.max(0, parseInt(fresh.deCerCount, 10) || 0);
-       activeSession.rtcCount = Math.max(0, parseInt(fresh.rtcCount, 10) || 0);
+       activeSession.bondCount = getEffectiveCount(fresh, 'bondPrint', 'bondCount');
+       activeSession.deCerCount = getEffectiveCount(fresh, 'deCer', 'deCerCount');
+       activeSession.rtcCount = getEffectiveCount(fresh, 'rtcPrint', 'rtcCount');
+       activeSession.nadaCount = getEffectiveCount(fresh, 'nada', 'nadaCount');
+       activeSession.tempPdfCount = getEffectiveCount(fresh, 'tempPdf', 'tempPdfCount');
+       activeSession.rtcnaCount = getEffectiveCount(fresh, 'rtcna', 'rtcnaCount');
+       if(fresh.services) activeSession.services = fresh.services;
+       if(fresh.counts) activeSession.counts = fresh.counts;
        activeSession.exp = fresh.exp || activeSession.exp;
        sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
        updateBondUI();
+       window.dispatchEvent(new CustomEvent('acm:session-changed', { detail: activeSession }));
      }
    } catch(err) {
-     $('bondStatus').textContent = 'Could not sync online count. Check internet connection.';
+     if($('bondStatus')) $('bondStatus').textContent = 'Could not sync online count. Check internet connection.';
    }
  }
 
@@ -3658,8 +3686,9 @@ body { margin: 0; padding: 0; background: #050505; }
 
  $('runBondPrintBtn').onclick = async () => {
    if(!activeSession){ alert('Please log in first.'); return; }
+   const bondDetail = ($('bondText5') && $('bondText5').value.trim()) ? `Bond Print (${$('bondText5').value.trim()})` : 'Bond / RTC Print';
    if(activeSession.role === 'admin'){
-     runBondPrintTab();
+     if(runBondPrintTab() && window.__acmLogUsage) window.__acmLogUsage('bondPrint', bondDetail);
      $('bondStatus').textContent = 'Admin print opened (Unlimited Bond Count).';
      return;
    }
@@ -3670,15 +3699,18 @@ body { margin: 0; padding: 0; background: #050505; }
      const fresh = await fetchSingleUser(activeSession.u);
      if(!fresh){
        $('bondStatus').textContent = 'Account not found online.';
+       updateBondUI();
        return;
      }
      if(isExpired(fresh.exp)){
        alert('Your subscription has expired. Please contact Admin.');
+       updateBondUI();
        return;
      }
-     const currentCount = Math.max(0, parseInt(fresh.bondCount, 10) || 0);
+     const currentCount = getEffectiveCount(fresh, 'bondPrint', 'bondCount');
      if(currentCount <= 0){
        activeSession.bondCount = 0;
+       activeSession.counts = Object.assign({}, activeSession.counts, { bondPrint: 0 });
        sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
        updateBondUI();
        alert('You have reached the maximum allowed Bond / RTC Count (0 remaining). Contact Admin.');
@@ -3692,13 +3724,23 @@ body { margin: 0; padding: 0; background: #050505; }
        return;
      }
 
-     fresh.bondCount = currentCount - 1;
-     await saveUserRecord(fresh);
-     activeSession.bondCount = fresh.bondCount;
-     sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+     if(currentCount < ACM_UNL){
+       fresh.bondCount = currentCount - 1;
+       fresh.counts = Object.assign({}, fresh.counts, { bondPrint: fresh.bondCount });
+       await saveUserRecord(fresh);
+       activeSession.bondCount = fresh.bondCount;
+       activeSession.counts = Object.assign({}, activeSession.counts, { bondPrint: fresh.bondCount });
+       sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+     } else {
+       activeSession.bondCount = ACM_UNL;
+       activeSession.counts = Object.assign({}, activeSession.counts, { bondPrint: ACM_UNL });
+       sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
+     }
      updateBondUI();
-     $('bondStatus').textContent = `Printed! Online Bond Count Remaining: ${fresh.bondCount}`;
-     if(fresh.bondCount <= 0){
+     window.dispatchEvent(new CustomEvent('acm:session-changed', { detail: activeSession }));
+     if(window.__acmLogUsage) window.__acmLogUsage('bondPrint', bondDetail);
+     $('bondStatus').textContent = `Printed! Online Bond Count Remaining: ${fmtSafeCount(activeSession.bondCount)}`;
+     if(activeSession.bondCount <= 0){
        alert('Print started. You now have 0 Bond / RTC Count remaining.');
      }
    } catch(err) {
@@ -4197,26 +4239,36 @@ body { margin: 0; padding: 0; background: #050505; }
          alert('Your subscription has expired. Please contact Admin.');
          return;
        }
-       const cur = Math.max(0, parseInt(fresh.deCerCount, 10) || 0);
+       const cur = getEffectiveCount(fresh, 'deCer', 'deCerCount');
        if(cur <= 0){
          activeSession.deCerCount = 0;
+         activeSession.counts = Object.assign({}, activeSession.counts, { deCer: 0 });
          sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
          updateBondUI();
          alert('DE CER Count is 0. Save PDF is disabled. Please ask Admin to add DE CER count.');
          $('deCerStatus').textContent = 'DE CER Count is 0. Save PDF disabled.';
          return;
        }
-       fresh.deCerCount = cur - 1;
-       await saveUserRecord(fresh);
-       activeSession.deCerCount = fresh.deCerCount;
+       if(cur < ACM_UNL){
+         fresh.deCerCount = cur - 1;
+         fresh.counts = Object.assign({}, fresh.counts, { deCer: fresh.deCerCount });
+         await saveUserRecord(fresh);
+         activeSession.deCerCount = fresh.deCerCount;
+         activeSession.counts = Object.assign({}, activeSession.counts, { deCer: fresh.deCerCount });
+       } else {
+         activeSession.deCerCount = ACM_UNL;
+         activeSession.counts = Object.assign({}, activeSession.counts, { deCer: ACM_UNL });
+       }
        sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
        updateBondUI();
+       window.dispatchEvent(new CustomEvent('acm:session-changed', { detail: activeSession }));
      } catch(err) {
        $('deCerStatus').textContent = 'Error verifying online DE CER count: ' + err.message;
        updateBondUI();
        return;
      }
    }
+   if(window.__acmLogUsage) window.__acmLogUsage('deCer', mode === 'pdf' ? 'DE CER Save PDF' : 'DE CER Print');
 
    // Build clean static A4 export node (no dashed borders)
    const exportNode = document.createElement('div');
@@ -4254,7 +4306,7 @@ body { margin: 0; padding: 0; background: #050505; }
      }).from(exportNode).save();
      $('deCerStatus').textContent = activeSession.role === 'admin'
        ? 'Saved DE CER PDF (Admin Unlimited)!'
-       : `Saved DE CER PDF! Remaining DE CER Count: ${activeSession.deCerCount}`;
+       : `Saved DE CER PDF! Remaining DE CER Count: ${fmtSafeCount(activeSession.deCerCount)}`;
    } else {
      const win = window.open('', '_blank');
      if(!win){ alert('Pop-up blocked! Allow pop-ups to print.'); return; }
@@ -4262,7 +4314,7 @@ body { margin: 0; padding: 0; background: #050505; }
      win.document.close();
      $('deCerStatus').textContent = activeSession.role === 'admin'
        ? 'Opened DE CER Print Preview (Admin Unlimited)!'
-       : `Opened DE CER Print! Remaining DE CER Count: ${activeSession.deCerCount}`;
+       : `Opened DE CER Print! Remaining DE CER Count: ${fmtSafeCount(activeSession.deCerCount)}`;
    }
  }
 
@@ -4920,26 +4972,36 @@ body { margin: 0; padding: 0; background: #050505; }
          alert('Your subscription has expired. Please contact Admin.');
          return;
        }
-       const cur = Math.max(0, parseInt(fresh.rtcCount, 10) || 0);
+       const cur = getEffectiveCount(fresh, 'rtcPrint', 'rtcCount');
        if(cur <= 0){
          activeSession.rtcCount = 0;
+         activeSession.counts = Object.assign({}, activeSession.counts, { rtcPrint: 0 });
          sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
          updateBondUI();
          alert('You have reached the maximum allowed RTC Count (0 remaining). Ask Admin to add RTC Count.');
          $('rtcStatus').textContent = 'RTC Count is 0. RTC Print disabled.';
          return;
        }
-       fresh.rtcCount = cur - 1;
-       await saveUserRecord(fresh);
-       activeSession.rtcCount = fresh.rtcCount;
+       if(cur < ACM_UNL){
+         fresh.rtcCount = cur - 1;
+         fresh.counts = Object.assign({}, fresh.counts, { rtcPrint: fresh.rtcCount });
+         await saveUserRecord(fresh);
+         activeSession.rtcCount = fresh.rtcCount;
+         activeSession.counts = Object.assign({}, activeSession.counts, { rtcPrint: fresh.rtcCount });
+       } else {
+         activeSession.rtcCount = ACM_UNL;
+         activeSession.counts = Object.assign({}, activeSession.counts, { rtcPrint: ACM_UNL });
+       }
        sessionStorage.setItem('acm_session', JSON.stringify(activeSession));
        updateBondUI();
+       window.dispatchEvent(new CustomEvent('acm:session-changed', { detail: activeSession }));
      } catch(err) {
        $('rtcStatus').textContent = 'Error verifying online RTC Count: ' + err.message;
        updateBondUI();
        return;
      }
    }
+   if(window.__acmLogUsage) window.__acmLogUsage('rtcPrint', rtcLoadedPages.length ? 'RTC Watermark Print' : 'RTC Portal Print');
 
    // 2. Print loaded RTC PDF with exact RTCGUNTA.PNG watermark + 32-digit random number
    if(rtcLoadedPages.length){
@@ -4974,7 +5036,7 @@ body { margin: 0; padding: 0; background: #050505; }
      win.document.close();
      $('rtcStatus').textContent = activeSession.role === 'admin'
        ? `RTC Print opened (Admin Unlimited | #${randNum.slice(0,8)}...)`
-       : `RTC Print opened! Remaining RTC Count: ${activeSession.rtcCount}`;
+       : `RTC Print opened! Remaining RTC Count: ${fmtSafeCount(activeSession.rtcCount)}`;
    } else {
      // Fallback: try printing the embedded iframe directly
      try {
@@ -4982,7 +5044,7 @@ body { margin: 0; padding: 0; background: #050505; }
        $('rtcPortalIframe').contentWindow.print();
        $('rtcStatus').textContent = activeSession.role === 'admin'
          ? 'Triggered Print on Embedded RTC Portal (Admin Unlimited).'
-         : `Triggered Print on Embedded RTC Portal! Remaining RTC Count: ${activeSession.rtcCount}`;
+         : `Triggered Print on Embedded RTC Portal! Remaining RTC Count: ${fmtSafeCount(activeSession.rtcCount)}`;
      } catch(err) {
        $('rtcStatus').textContent = 'Browser blocked direct cross-origin iframe print. Download the RTC PDF from the portal and click "Load Downloaded RTC PDF" to print with Watermark & 32-digit number!';
      }
@@ -8793,6 +8855,8 @@ body { margin: 0; padding: 0; background: #050505; }
     { key: 'anyPdfEdit',  label: 'Any PDF Editor', tbIds: ['openAnyPdfEditBtn'], sideBtnId: 'sideAnyPdfEditBtn', actionIds: ['apeSavePdfBtn','apePrintPdfBtn'] }
   ];
 
+  const escHtml = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+
   function normalizeUserServicesAndCounts(u) {
     const services = {};
     const counts = {};
@@ -8801,14 +8865,14 @@ body { margin: 0; padding: 0; background: #050505; }
     SERVICES.forEach(s => {
       services[s.key] = hasSvcMap ? !!u.services[s.key] : true;
       let c = 0;
-      if (s.key === 'nada' && u && u.nadaCount !== undefined) {
-        c = Math.max(0, parseInt(u.nadaCount, 10) || 0);
-      } else if (s.key === 'tempPdf' && u && u.tempPdfCount !== undefined) {
-        c = Math.max(0, parseInt(u.tempPdfCount, 10) || 0);
-      } else if (hasCntMap && u.counts[s.key] !== undefined) {
+      if (hasCntMap && u.counts[s.key] !== undefined && u.counts[s.key] !== null) {
         c = Math.max(0, parseInt(u.counts[s.key], 10) || 0);
-      } else if (s.legacyField && u && u[s.legacyField] !== undefined) {
+      } else if (s.legacyField && u && u[s.legacyField] !== undefined && u[s.legacyField] !== null) {
         c = Math.max(0, parseInt(u[s.legacyField], 10) || 0);
+      } else if (s.key === 'nada' && u && u.nadaCount !== undefined && u.nadaCount !== null) {
+        c = Math.max(0, parseInt(u.nadaCount, 10) || 0);
+      } else if (s.key === 'tempPdf' && u && u.tempPdfCount !== undefined && u.tempPdfCount !== null) {
+        c = Math.max(0, parseInt(u.tempPdfCount, 10) || 0);
       }
       counts[s.key] = c;
     });
@@ -8896,9 +8960,9 @@ body { margin: 0; padding: 0; background: #050505; }
     if (cnt) { cnt.disabled = false; cnt.style.opacity = '1'; cnt.style.color = '#fff'; }
   });
   if ($('newSvcSetCountBtn')) $('newSvcSetCountBtn').onclick = () => {
-    const v = prompt('Enter count to apply to all CHECKED services:', '10');
+    const v = prompt('Enter count to apply to all CHECKED services (type "inf" for Unlimited):', '10');
     if (v === null) return;
-    const n = Math.max(0, parseInt(v, 10) || 0);
+    const n = /^(inf|infinity|unl|unlimited|∞)$/i.test(v.trim()) ? UNLIMITED_COUNT : Math.max(0, parseInt(v, 10) || 0);
     SERVICES.forEach(s => {
       const chk = $(`newsvc_chk_${s.key}`), unl = $(`newsvc_unl_${s.key}`), cnt = $(`newsvc_cnt_${s.key}`);
       if (chk && chk.checked && cnt) {
@@ -8931,8 +8995,11 @@ body { margin: 0; padding: 0; background: #050505; }
       const plan = parseInt($('newUserPlan').value, 10) || 1;
       if (!u || !p) { $('adminMsg').textContent = 'Enter username and password.'; return; }
       if (u.toLowerCase() === 'admin') { $('adminMsg').textContent = 'Cannot use admin username.'; return; }
+      const exists = auth.getUsersDB().some(x => x.u && x.u.toLowerCase() === u.toLowerCase());
+      if (exists && !confirm(`User "${u}" already exists. Overwrite password, plan, services, and counts?`)) return;
       const { services, counts } = readServiceGrid('newsvc');
       const exp = auth.addMonthsISO(plan);
+      createBtn.disabled = true;
       $('adminMsg').textContent = 'Saving user with selected services online...';
       try {
         await auth.saveUserRecord({
@@ -8949,10 +9016,12 @@ body { margin: 0; padding: 0; background: #050505; }
         renderEnhancedAdminTable();
         $('newUserName').value = '';
         $('newUserPass').value = '';
-        const enabledNames = SERVICES.filter(s => services[s.key]).map(s => `${s.label}(${counts[s.key]})`).join(', ') || 'None';
-        $('adminMsg').textContent = `User "${u}" created! Services: ${enabledNames}`;
+        const enabledNames = SERVICES.filter(s => services[s.key]).map(s => `${s.label}(${fmtCount(counts[s.key])})`).join(', ') || 'None';
+        $('adminMsg').textContent = `User "${u}" saved! Services: ${enabledNames}`;
       } catch (err) {
         $('adminMsg').textContent = 'Error saving user: ' + err.message;
+      } finally {
+        createBtn.disabled = false;
       }
     };
   }
@@ -8999,26 +9068,35 @@ body { margin: 0; padding: 0; background: #050505; }
   if ($('editSvcSaveBtn')) $('editSvcSaveBtn').onclick = async () => {
     const auth = window.__acmAuth;
     if (!auth || !editingUsername) return;
-    const users = auth.getUsersDB();
-    const usr = users.find(x => x.u.toLowerCase() === editingUsername.toLowerCase());
-    if (!usr) return;
-    const { services, counts } = readServiceGrid('editsvc');
-    usr.services = services;
-    usr.counts = counts;
-    usr.bondCount = counts.bondPrint;
-    usr.deCerCount = counts.deCer;
-    usr.rtcCount = counts.rtcPrint;
-    usr.nadaCount = counts.nada;
-    usr.tempPdfCount = counts.tempPdf;
-    usr.rtcnaCount = counts.rtcna;
+    const saveBtn = $('editSvcSaveBtn');
+    saveBtn.disabled = true;
     $('editSvcStatus').textContent = 'Saving online...';
     try {
+      let usr = null;
+      if (auth.isOnlineDB && auth.isOnlineDB()) {
+        usr = await auth.fetchSingleUser(editingUsername);
+      }
+      if (!usr) {
+        usr = auth.getUsersDB().find(x => x.u && x.u.toLowerCase() === editingUsername.toLowerCase());
+      }
+      if (!usr) { $('editSvcStatus').textContent = 'Error: User no longer exists.'; return; }
+      const { services, counts } = readServiceGrid('editsvc');
+      usr.services = services;
+      usr.counts = counts;
+      usr.bondCount = counts.bondPrint;
+      usr.deCerCount = counts.deCer;
+      usr.rtcCount = counts.rtcPrint;
+      usr.nadaCount = counts.nada;
+      usr.tempPdfCount = counts.tempPdf;
+      usr.rtcnaCount = counts.rtcna;
       await auth.saveUserRecord(usr);
       $('editUserSvcModal').classList.remove('open');
       renderEnhancedAdminTable();
       $('adminMsg').textContent = `Updated services & counts for "${usr.u}" online!`;
     } catch (err) {
       $('editSvcStatus').textContent = 'Error: ' + err.message;
+    } finally {
+      saveBtn.disabled = false;
     }
   };
 
@@ -9040,15 +9118,15 @@ body { margin: 0; padding: 0; background: #050505; }
         const c = counts[s.key];
         const col = c > 0 ? '#0d3b26' : '#4a1818';
         const txt = c > 0 ? '#69f0ae' : '#ff8a80';
-        const disp = fmtCount(c); const bCol = isUnlimitedCount(c) ? '#3b2c00' : col; const tCol = isUnlimitedCount(c) ? '#ffd54f' : txt; return `<span style="display:inline-block;background:${bCol};color:${tCol};border:1px solid #333;border-radius:4px;padding:1px 5px;margin:1px;font-size:10px;font-weight:bold">${s.label}: ${disp}</span>`;
+        const disp = fmtCount(c); const bCol = isUnlimitedCount(c) ? '#3b2c00' : col; const tCol = isUnlimitedCount(c) ? '#ffd54f' : txt; return `<span style="display:inline-block;background:${bCol};color:${tCol};border:1px solid #333;border-radius:4px;padding:1px 5px;margin:1px;font-size:10px;font-weight:bold">${escHtml(s.label)}: ${disp}</span>`;
       }).join('') || '<span style="color:#ff5252;font-size:10px">No services enabled</span>';
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><b>${u.u}</b></td>
-        <td>${u.p}</td>
-        <td>${u.plan} Mo</td>
-        <td>${u.exp}</td>
+        <td><b>${escHtml(u.u)}</b></td>
+        <td>${escHtml(u.p)}</td>
+        <td>${escHtml(u.plan)} Mo</td>
+        <td>${escHtml(u.exp)}</td>
         <td style="max-width:340px;line-height:1.5">${pills}</td>
         <td><span class="${exp ? 'badge-expired' : 'badge-active'}">${exp ? 'EXPIRED' : 'ACTIVE'}</span></td>
         <td style="white-space:nowrap">
@@ -9086,17 +9164,8 @@ body { margin: 0; padding: 0; background: #050505; }
     });
   }
 
-  // Hook Admin Panel open & refresh buttons to render the enhanced table
-  const hookAdminBtn = (id) => {
-    const b = $(id);
-    if (!b) return;
-    b.addEventListener('click', () => {
-      setTimeout(renderEnhancedAdminTable, 350);
-      setTimeout(renderEnhancedAdminTable, 1200);
-    });
-  };
-  hookAdminBtn('openAdminBtn');
-  hookAdminBtn('refreshUsersBtn');
+  // Expose enhanced Admin table renderer so openAdminPanel calls it directly without overwriting
+  window.__acmRenderAdminTable = renderEnhancedAdminTable;
 
   // ==================== APPLY USER FEATURE VISIBILITY & COUNT BADGES ====================
   function ensureSideCountBadge(sideBtnId, svcKey) {
@@ -9137,8 +9206,8 @@ body { margin: 0; padding: 0; background: #050505; }
         if (!s.legacyField) {
           const badge = ensureSideCountBadge(s.sideBtnId, s.key);
           if (badge) {
-            badge.textContent = isAdmin ? 'Count: Unlimited (Admin)' : `Count Remaining: ${count}`;
-            badge.style.color = (isAdmin || count > 0) ? '#69f0ae' : '#ff5252';
+            badge.textContent = isAdmin ? 'Count: Unlimited (Admin)' : `Count Remaining: ${fmtCount(count)}`;
+            badge.style.color = (isAdmin || (parseInt(count, 10) || 0) > 0) ? '#69f0ae' : '#ff5252';
           }
         }
       }
@@ -9211,6 +9280,7 @@ body { margin: 0; padding: 0; background: #050505; }
     sess.rtcCount = norm.counts.rtcPrint;
     sess.nadaCount = norm.counts.nada;
     sess.tempPdfCount = norm.counts.tempPdf;
+    sess.rtcnaCount = norm.counts.rtcna;
     sessionStorage.setItem('acm_session', JSON.stringify(sess));
     applyUserFeatureAccessAndBadges(sess);
 
@@ -9218,7 +9288,9 @@ body { margin: 0; padding: 0; background: #050505; }
       const fresh = await auth.fetchSingleUser(sess.u);
       if (fresh) {
         const fNorm = normalizeUserServicesAndCounts(fresh);
-        fNorm.counts[svcKey] = Math.max(0, fNorm.counts[svcKey] - 1);
+        if (!isUnlimitedCount(fNorm.counts[svcKey])) {
+          fNorm.counts[svcKey] = Math.max(0, fNorm.counts[svcKey] - 1);
+        }
         fresh.services = fNorm.services;
         fresh.counts = fNorm.counts;
         fresh.bondCount = fNorm.counts.bondPrint;
@@ -9226,11 +9298,19 @@ body { margin: 0; padding: 0; background: #050505; }
         fresh.rtcCount = fNorm.counts.rtcPrint;
         fresh.nadaCount = fNorm.counts.nada;
         fresh.tempPdfCount = fNorm.counts.tempPdf;
+        fresh.rtcnaCount = fNorm.counts.rtcna;
         await auth.saveUserRecord(fresh);
         sess.counts = fNorm.counts;
         sess.services = fNorm.services;
+        sess.bondCount = fNorm.counts.bondPrint;
+        sess.deCerCount = fNorm.counts.deCer;
+        sess.rtcCount = fNorm.counts.rtcPrint;
+        sess.nadaCount = fNorm.counts.nada;
+        sess.tempPdfCount = fNorm.counts.tempPdf;
+        sess.rtcnaCount = fNorm.counts.rtcna;
         sessionStorage.setItem('acm_session', JSON.stringify(sess));
         applyUserFeatureAccessAndBadges(sess);
+        window.dispatchEvent(new CustomEvent('acm:session-changed', { detail: sess }));
       }
     } catch (err) {
       console.error('Online count sync error:', err);
@@ -9324,24 +9404,34 @@ body { margin: 0; padding: 0; background: #050505; }
   const $ = id => document.getElementById(id);
   const LOG_STORAGE_KEY = 'acm_usage_logs_v1';
 
+  const escHtml = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+
   const SVC_LABELS = {
-    cardPrint:   'ID Card Print',
-    photoPrint:  'Photo Print',
-    rationCard:  'Ration Card',
-    bondPrint:   'Bond / RTC',
-    voterMn:     'New Voter MN',
-    deCer:       'DE CER',
-    certificate: 'Certificate',
-    rtcPrint:    'RTC Print',
-    pdfTools:    'PDF Tools',
-    imgTools:    'Image Tools',
-    reco:        'RECO (Record)',
-    epan:        'e-PAN Studio',
-    nada:        'NADA (MR/IMR/NK5)',
-    aiStudio:    'AI Studio (Img/PDF)'
+    cardPrint:    'ID Card Print',
+    photoPrint:   'Photo Print',
+    rationCard:   'Ration Card',
+    bondPrint:    'Bond / RTC',
+    voterMn:      'New Voter MN',
+    deCer:        'DE CER',
+    certificate:  'Certificate',
+    rtcPrint:     'RTC Print',
+    pdfTools:     'PDF Tools',
+    imgTools:     'Image Tools',
+    reco:         'RECO (Record)',
+    epan:         'e-PAN Studio',
+    nada:         'NADA (MR/IMR/NK5)',
+    tempPdf:      'Temp PDF (App)',
+    rtcna:        'RTCNA (LandRecord)',
+    resumeStudio: 'Resume / CV Pro',
+    rentalAgree:  'Rental Agreement',
+    photoPro4x6:  '4x6 / Stamp Photo',
+    ocrStudio:    'OCR Studio (Kan/Eng)',
+    anyPdfEdit:   'Any PDF Editor',
+    aiStudio:     'AI Studio (Img/PDF)'
   };
 
   let cachedLogs = [];
+  let lastLogSyncError = '';
 
   function localDateISO(d) {
     const dt = d ? new Date(d) : new Date();
@@ -9397,19 +9487,30 @@ body { margin: 0; padding: 0; background: #050505; }
       timeStr: formatTiming(now)
     };
 
+    const localEntry = Object.assign({}, entry, { _synced: false });
     const local = readLocalLogs();
-    local.push(entry);
+    local.push(localEntry);
     writeLocalLogs(local);
-    cachedLogs.push(entry);
+    cachedLogs.push(localEntry);
 
     if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
       try {
-        await fetch(`${auth.dbBase()}/usageLogs/${encodeURIComponent(id)}.json`, {
+        const res = await fetch(`${auth.dbBase()}/usageLogs/${encodeURIComponent(id)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(entry)
         });
+        if (!res.ok) {
+          lastLogSyncError = `Could not save usage log online (HTTP ${res.status}) — check Firebase Rules for /usageLogs.`;
+          console.warn(lastLogSyncError);
+        } else {
+          localEntry._synced = true;
+          const updated = readLocalLogs();
+          const f = updated.find(x => x && x.id === id);
+          if (f) { f._synced = true; writeLocalLogs(updated); }
+        }
       } catch (err) {
+        lastLogSyncError = 'Offline / network error saving usage log: ' + err.message;
         console.warn('Online usage log sync failed:', err);
       }
     }
@@ -9418,22 +9519,19 @@ body { margin: 0; padding: 0; background: #050505; }
   // Expose globally
   window.__acmLogUsage = logUsageEvent;
 
-  // ==================== HOOK ALL 12 SERVICES FOR AUTOMATIC LOGGING ====================
+  // ==================== HOOK ALL SERVICES FOR AUTOMATIC LOGGING ====================
   function attachLogHook(el, svcKey, detailFn) {
     if (!el) return;
     el.addEventListener('click', (e) => {
-      // Only log if not blocked by count guard
-      if (e.defaultPrevented) return;
+      // Capture phase runs AFTER earlier count guards (which call preventDefault/stopImmediatePropagation)
+      // and BEFORE onclick handlers synchronously set el.disabled = true
+      if (e.defaultPrevented || el.disabled) return;
       const auth = window.__acmAuth;
       const sess = auth ? auth.getSession() : null;
       if (!sess) return;
-      if (sess.role !== 'admin') {
-        // Skip logging if legacy button was disabled (0 count)
-        if (el.disabled) return;
-      }
       const det = typeof detailFn === 'function' ? detailFn(el) : (detailFn || el.textContent.trim());
       logUsageEvent(svcKey, det);
-    }, false);
+    }, true);
   }
 
   // 1. ID Card Print
@@ -9457,11 +9555,7 @@ body { margin: 0; padding: 0; background: #050505; }
     attachLogHook(btn, 'rationCard', el => `Ration Card ${el.dataset.rationPrint || ''}`);
   });
 
-  // 4. Bond / RTC
-  attachLogHook($('runBondPrintBtn'), 'bondPrint', () => {
-    const p = $('bondText5') ? $('bondText5').value.trim() : '';
-    return p ? `Bond Print (${p})` : 'Bond / RTC Print';
-  });
+  // 4. Bond / RTC — logged directly inside runBondPrintBtn handler after online verification
 
   // 5. New Voter MN
   attachLogHook($('runVoterMnBtn'), 'voterMn', () => {
@@ -9469,9 +9563,7 @@ body { margin: 0; padding: 0; background: #050505; }
     return `Voter MN (${t ? t.value.toUpperCase() : 'FATHER'})`;
   });
 
-  // 6. DE CER
-  attachLogHook($('deCerSavePdfBtn'), 'deCer', 'DE CER Save PDF');
-  attachLogHook($('deCerPrintBtn'), 'deCer', 'DE CER Print');
+  // 6. DE CER — logged directly inside consumeDeCerCountAndRun handler after online verification
 
   // 7. Certificate (captures exact active certificate name)
   ['certSavePdfBtn','certQuickPdfBtn','certPrintBtn'].forEach(id => {
@@ -9482,8 +9574,7 @@ body { margin: 0; padding: 0; background: #050505; }
     });
   });
 
-  // 8. RTC Print
-  attachLogHook($('rtcRunPrintBtn'), 'rtcPrint', 'RTC Watermark Print');
+  // 8. RTC Print — logged directly inside rtcRunPrintBtn handler after online verification
 
   // 9. PDF Tools
   attachLogHook($('pdfWsRunBtn'), 'pdfTools', () => {
@@ -9507,6 +9598,24 @@ body { margin: 0; padding: 0; background: #050505; }
     return `RECO Print PDF${appNo ? ' (#' + appNo + ')' : ''}`;
   });
 
+  // 13. Resume / CV Pro
+  attachLogHook($('resPdfBtn'), 'resumeStudio', () => {
+    const tpl = $('resTpl') ? $('resTpl').value : 'resume';
+    return `Resume Save PDF (${tpl})`;
+  });
+  attachLogHook($('resPrintBtn'), 'resumeStudio', () => {
+    const tpl = $('resTpl') ? $('resTpl').value : 'resume';
+    return `Resume Print (${tpl})`;
+  });
+
+  // 14. OCR Studio (Kannada / English)
+  attachLogHook($('ocrRunExtractBtn'), 'ocrStudio', 'OCR Extract Text');
+  attachLogHook($('ocrRunSearchPdfBtn'), 'ocrStudio', 'OCR Build Searchable PDF');
+
+  // 15. Any PDF Editor
+  attachLogHook($('apeSavePdfBtn'), 'anyPdfEdit', 'Any PDF Save');
+  attachLogHook($('apePrintPdfBtn'), 'anyPdfEdit', 'Any PDF Print');
+
   // 12. e-PAN Studio (inside iframe)
   const epanIfr = $('epanStudioIframe');
   if (epanIfr) {
@@ -9527,27 +9636,34 @@ body { margin: 0; padding: 0; background: #050505; }
 
   // ==================== FETCH & RENDER USAGE REPORT ====================
   async function fetchAllUsageLogs() {
+    lastLogSyncError = '';
     const auth = window.__acmAuth;
-    let list = readLocalLogs();
+    const local = readLocalLogs();
+    let list = local;
     if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
       try {
         const res = await fetch(`${auth.dbBase()}/usageLogs.json`);
-        if (res.ok) {
+        if (!res.ok) {
+          lastLogSyncError = `Online logs error (HTTP ${res.status}) — check Firebase Rules for /usageLogs.`;
+        } else {
           const data = await res.json();
-          if (data && typeof data === 'object') {
-            const remote = Object.values(data).filter(x => x && x.ts && x.user);
-            const map = new Map();
-            list.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
-            remote.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
-            list = Array.from(map.values());
-            writeLocalLogs(list);
-          }
+          const remote = (data && typeof data === 'object')
+            ? Object.values(data).filter(x => x && x.ts && x.user).map(x => Object.assign({}, x, { _synced: true }))
+            : [];
+          // Keep remote entries + unsynced local entries so remote Clear All Logs clears synced cache cleanly
+          const pendingLocal = local.filter(x => x && x._synced === false);
+          const map = new Map();
+          remote.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
+          pendingLocal.forEach(x => map.set(x.id || `${x.ts}_${x.user}_${x.service}`, x));
+          list = Array.from(map.values());
+          writeLocalLogs(list);
         }
       } catch (err) {
+        lastLogSyncError = `Offline / network error loading online logs: ${err.message}`;
         console.warn('Could not load online usage logs:', err);
       }
     }
-    list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    list.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     cachedLogs = list;
     return list;
   }
@@ -9673,7 +9789,7 @@ body { margin: 0; padding: 0; background: #050505; }
       } else {
         sumBody.innerHTML = rows.map(r => `
           <tr>
-            <td><a href="#" class="rep-user-jump" data-u="${r.user}" style="color:#80d8ff;font-weight:bold;text-decoration:underline">${r.user}</a></td>
+            <td><a href="#" class="rep-user-jump" data-u="${escHtml(r.user)}" style="color:#80d8ff;font-weight:bold;text-decoration:underline">${escHtml(r.user)}</a></td>
             <td><b style="color:#69f0ae">${r.total}</b></td>
             <td><b style="color:${r.c.rationCard ? '#ffd54f' : '#666'}">${r.c.rationCard}</b></td>
             <td><b style="color:${r.c.certificate ? '#ea80fc' : '#666'}">${r.c.certificate}</b></td>
@@ -9709,17 +9825,21 @@ body { margin: 0; padding: 0; background: #050505; }
         logBody.innerHTML = logs.slice(0, 1000).map((l, i) => `
           <tr>
             <td style="color:#888">${i + 1}</td>
-            <td style="white-space:nowrap;color:#ffd54f;font-size:10.5px">${l.timeStr || formatTiming(l.ts)}</td>
-            <td><b>${l.user}</b></td>
-            <td><span style="background:#1e293b;color:#80d8ff;border:1px solid #334155;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold">${l.serviceLabel || SVC_LABELS[l.service] || l.service}</span></td>
-            <td style="color:#ddd">${l.detail || '—'}</td>
+            <td style="white-space:nowrap;color:#ffd54f;font-size:10.5px">${escHtml(l.timeStr || formatTiming(l.ts))}</td>
+            <td><b>${escHtml(l.user)}</b></td>
+            <td><span style="background:#1e293b;color:#80d8ff;border:1px solid #334155;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold">${escHtml(l.serviceLabel || SVC_LABELS[l.service] || l.service)}</span></td>
+            <td style="color:#ddd">${escHtml(l.detail || '—')}</td>
           </tr>
         `).join('');
       }
     }
 
     if ($('repStatusMsg')) {
-      $('repStatusMsg').textContent = `Showing ${logs.length} record(s) across ${uniqueUsers} user(s)`;
+      const truncNote = logs.length > 1000 ? ` (showing latest 1,000 of ${logs.length})` : '';
+      $('repStatusMsg').style.color = lastLogSyncError ? '#ffab91' : '#80d8ff';
+      $('repStatusMsg').textContent = lastLogSyncError
+        ? `⚠ ${lastLogSyncError} Showing ${logs.length} local record(s)${truncNote}.`
+        : `Showing ${logs.length} record(s) across ${uniqueUsers} user(s)${truncNote}`;
     }
   }
 
@@ -9774,17 +9894,18 @@ body { margin: 0; padding: 0; background: #050505; }
     const w = window.open('', '_blank');
     if (!w) { alert('Pop-up blocked! Allow pop-ups to print the report.'); return; }
     const sumHtml = $('repSummaryWrap') ? $('repSummaryWrap').innerHTML : '';
-    const logRows = logs.slice(0, 1000).map((l, i) => `<tr><td>${i+1}</td><td>${l.timeStr || formatTiming(l.ts)}</td><td><b>${l.user}</b></td><td>${l.serviceLabel || l.service}</td><td>${l.detail || '—'}</td></tr>`).join('');
+    const logRows = logs.slice(0, 1000).map((l, i) => `<tr><td>${i+1}</td><td>${escHtml(l.timeStr || formatTiming(l.ts))}</td><td><b>${escHtml(l.user)}</b></td><td>${escHtml(l.serviceLabel || SVC_LABELS[l.service] || l.service)}</td><td>${escHtml(l.detail || '—')}</td></tr>`).join('');
     w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AI CARD MASTER PRO — Usage Report</title>
       <style>
-        body{font-family:Arial,sans-serif;font-size:11px;color:#000;margin:16px}
-        h2{margin:0 0 4px;text-align:center}
+        body{font-family:Arial,sans-serif;font-size:11px;color:#000;margin:16px;background:#fff}
+        h2{margin:0 0 4px;text-align:center;color:#000}
         .sub{text-align:center;color:#555;margin-bottom:14px;font-size:11px}
-        h3{margin:14px 0 6px;border-bottom:1px solid #333;padding-bottom:3px}
+        h3{margin:14px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;color:#000}
         table{width:100%;border-collapse:collapse;margin-bottom:14px}
+        th,td,td *,th *{border-color:#999 !important;color:#000 !important;background:#fff !important}
         th,td{border:1px solid #999;padding:4px 6px;text-align:left}
-        th{background:#eee}
-        a{color:#000;text-decoration:none}
+        th{background:#eee !important}
+        a{color:#000 !important;text-decoration:none !important}
       </style></head><body>
       <h2>AI CARD MASTER PRO — USER USAGE REPORT</h2>
       <div class="sub">Generated: ${formatTiming(Date.now())} | Records: ${logs.length}</div>
@@ -9814,6 +9935,14 @@ body { margin: 0; padding: 0; background: #050505; }
   if ($('repFilterRange')) $('repFilterRange').onchange = () => {
     const isCustom = $('repFilterRange').value === 'custom';
     if ($('repCustomDateWrap')) $('repCustomDateWrap').style.display = isCustom ? 'inline-flex' : 'none';
+    if (isCustom) {
+      const today = localDateISO();
+      if ($('repDateTo') && !$('repDateTo').value) $('repDateTo').value = today;
+      if ($('repDateFrom') && !$('repDateFrom').value) {
+        const d = new Date(); d.setDate(d.getDate() - 6);
+        $('repDateFrom').value = localDateISO(d);
+      }
+    }
     renderReportTables();
   };
 
@@ -9822,15 +9951,23 @@ body { margin: 0; padding: 0; background: #050505; }
     cachedLogs = [];
     writeLocalLogs([]);
     const auth = window.__acmAuth;
+    let onlineErr = '';
     if (auth && auth.isOnlineDB && auth.isOnlineDB()) {
       try {
-        await fetch(`${auth.dbBase()}/usageLogs.json`, { method: 'DELETE' });
+        const res = await fetch(`${auth.dbBase()}/usageLogs.json`, { method: 'DELETE' });
+        if (!res.ok) onlineErr = `HTTP ${res.status} — check Firebase Rules for /usageLogs.`;
       } catch (err) {
-        alert('Error clearing online logs: ' + err.message);
+        onlineErr = err.message;
       }
     }
+    lastLogSyncError = onlineErr ? `Online clear failed (${onlineErr})` : '';
     renderReportTables();
-    if ($('repStatusMsg')) $('repStatusMsg').textContent = 'All usage logs cleared.';
+    if ($('repStatusMsg')) {
+      $('repStatusMsg').style.color = onlineErr ? '#ffab91' : '#69f0ae';
+      $('repStatusMsg').textContent = onlineErr
+        ? `Cleared local logs, but failed online: ${onlineErr}`
+        : 'All usage logs cleared (online & local).';
+    }
   };
 
   // Show/hide top Usage Report button based on Admin session
@@ -9913,8 +10050,11 @@ body { margin: 0; padding: 0; background: #050505; }
       el.textContent = 'NADA Count: Unlimited (Admin)';
       el.style.color = '#69f0ae';
     } else {
-      const c = (sess.counts && sess.counts.nada !== undefined) ? Math.max(0, parseInt(sess.counts.nada, 10) || 0) : 0;
-      el.textContent = `NADA Count Remaining: ${c}`;
+      const c = (sess.counts && sess.counts.nada !== undefined && sess.counts.nada !== null)
+        ? Math.max(0, parseInt(sess.counts.nada, 10) || 0)
+        : Math.max(0, parseInt(sess.nadaCount, 10) || 0);
+      const disp = c >= 999999 ? '∞' : String(c);
+      el.textContent = `NADA Count Remaining: ${disp}`;
       el.style.color = c > 0 ? '#69f0ae' : '#ff5252';
     }
   }
