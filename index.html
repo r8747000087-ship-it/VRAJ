@@ -212,6 +212,15 @@ body { margin: 0; padding: 0; background: #050505; }
 #acm-root .bond-field label { display: block; font-size: 11px; font-weight: bold; color: #ffcc80; margin-bottom: 3px; }
 #acm-root .bond-field input { width: 100% !important; padding: 6px 8px; background: #1a1a1a; border: 1px solid #555; color: #fff; border-radius: 5px; font-size: 12px; }
 #acm-root .bond-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; padding: 6px 10px; margin-bottom: 8px; }
+#acm-root .bond-hdr-wrap { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #444; position: relative; display: flex; align-items: center; justify-content: center; min-height: 26px; }
+#acm-root .bond-hdr-wrap h3 { margin: 0; border: none; padding: 0 96px; text-align: center; }
+#acm-root .bond-hdr-link { position: absolute; left: 0; top: 50%; transform: translateY(-50%); background: linear-gradient(#2979ff,#1565c0); border: 1px solid #82b1ff; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: bold; text-decoration: none; line-height: 1.2; box-shadow: 0 0 4px #2962ff; white-space: nowrap; cursor: pointer; }
+#acm-root .bond-hdr-link:hover { filter: brightness(1.2); }
+@media (max-width: 560px) {
+  #acm-root .bond-hdr-wrap { flex-direction: column; gap: 6px; }
+  #acm-root .bond-hdr-wrap h3 { padding: 0; }
+  #acm-root .bond-hdr-link { position: static; transform: none; align-self: flex-start; }
+}
 #acm-root .admin-form input, #acm-root .admin-form select { width: 100%; padding: 6px; font-size: 12px; }
 #acm-root .admin-table-wrap { flex: 1; overflow: auto; border: 1px solid #333; border-radius: 6px; max-height: 360px; }
 #acm-root table.admin-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -908,7 +917,10 @@ body { margin: 0; padding: 0; background: #050505; }
   <!-- BOND / RTC EDITABLE TEXT LAYERS MODAL -->
   <div class="modal-backdrop" id="bondModal">
     <div class="modal bond-modal">
-      <h3>BOND / RTC PRINT — EDITABLE TEXT LAYERS</h3>
+      <div class="bond-hdr-wrap">
+        <a id="bondHeaderLinkBtn" class="bond-hdr-link" href="https://www.shcilestamp.com/OnlineStamping/OlnEsi" target="_blank" rel="noopener noreferrer">↗ Google</a>
+        <h3>BOND / RTC PRINT — EDITABLE TEXT LAYERS</h3>
+      </div>
       <div class="bond-bar">
         <span id="bondCountBadge" style="color:#69f0ae;font-weight:bold;font-size:12px">Bond Count Remaining: —</span>
         <div style="display:flex;gap:6px">
