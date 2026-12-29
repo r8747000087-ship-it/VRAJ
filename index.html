@@ -329,6 +329,321 @@ body { margin: 0; padding: 0; background: #050505; }
   #acm-root .admin-form { grid-template-columns: 1fr 1fr; }
   #acm-root .bond-form-grid { grid-template-columns: 1fr; }
 }
+
+/* ==================== POLISHED LIGHT MODE THEME (v50) ==================== */
+#acm-root.light-mode,
+body.light-mode {
+  background: #e9eef5 !important;
+  color: #1e293b !important;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+#acm-root.light-mode .app {
+  background: #f4f7fb !important;
+  border: 1px solid #d7e0ec !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08) !important;
+}
+#acm-root.light-mode .topline {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 6px 14px !important;
+}
+#acm-root.light-mode .header {
+  background: linear-gradient(90deg, #1d4ed8, #4f46e5, #7c3aed) !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  letter-spacing: 1.5px !important;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.25) !important;
+}
+#acm-root.light-mode .bottom {
+  background: linear-gradient(90deg, #1e293b, #334155, #1e293b) !important;
+  color: #e2e8f0 !important;
+  border-top: 1px solid #cbd5e1 !important;
+}
+#acm-root.light-mode .toolbar {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 10px !important;
+  gap: 6px !important;
+}
+#acm-root.light-mode .bg-options-bar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 8px 14px !important;
+}
+#acm-root.light-mode .bg-title {
+  color: #4f46e5 !important;
+  letter-spacing: 0.4px;
+}
+#acm-root.light-mode .bg-radio {
+  color: #1e293b !important;
+}
+#acm-root.light-mode .bg-radio input[type="radio"] {
+  accent-color: #4f46e5 !important;
+}
+
+/* Soft, clean, modern button styling in Light Mode */
+#acm-root.light-mode button {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s !important;
+}
+#acm-root.light-mode button:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  filter: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+#acm-root.light-mode button:disabled {
+  opacity: 0.45 !important;
+}
+#acm-root.light-mode button.active {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25) !important;
+}
+#acm-root.light-mode button.active:hover:not(:disabled) {
+  background: #047857 !important;
+  border-color: #047857 !important;
+}
+#acm-root.light-mode button.nav-pdf-btn {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22) !important;
+}
+#acm-root.light-mode button.nav-pdf-btn:hover:not(:disabled) {
+  background: #1d4ed8 !important;
+}
+#acm-root.light-mode button.save-fetch-btn {
+  background: #ea580c !important;
+  border-color: #ea580c !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.22) !important;
+}
+#acm-root.light-mode button.save-fetch-btn:hover:not(:disabled) {
+  background: #c2410c !important;
+}
+#acm-root.light-mode button.ration-btn {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+#acm-root.light-mode button.admin-btn {
+  background: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+#acm-root.light-mode button.logout-btn {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* Override inline dark neon button gradients inside Light Mode toolbar & sidebar */
+#acm-root.light-mode .toolbar button[style*="linear-gradient"],
+#acm-root.light-mode .side button[style*="linear-gradient"] {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+#acm-root.light-mode .toolbar button[style*="linear-gradient"]:hover,
+#acm-root.light-mode .side button[style*="linear-gradient"]:hover {
+  background: #eef2ff !important;
+  border-color: #818cf8 !important;
+  color: #312e81 !important;
+}
+
+/* Main Workspace & Cards */
+#acm-root.light-mode .main {
+  background: #e9eef5 !important;
+  padding: 12px !important;
+  gap: 12px !important;
+}
+#acm-root.light-mode .side {
+  background: #ffffff !important;
+  border: 1px solid #d7e0ec !important;
+  border-radius: 12px !important;
+  padding: 10px !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+#acm-root.light-mode .box {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 8px !important;
+}
+#acm-root.light-mode .box h3 {
+  background: #eef2ff !important;
+  color: #3730a3 !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.4px !important;
+}
+#acm-root.light-mode .box label,
+#acm-root.light-mode .small,
+#acm-root.light-mode .placeholder {
+  color: #334155 !important;
+}
+#acm-root.light-mode .arrow-pad {
+  background: #ffffff !important;
+  border: 1px solid #d7e0ec !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+#acm-root.light-mode .arrow-pad .pad-label {
+  color: #4f46e5 !important;
+}
+#acm-root.light-mode .pad-sub {
+  color: #64748b !important;
+}
+#acm-root.light-mode .arrow-btn {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+#acm-root.light-mode .stretch-btn {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+#acm-root.light-mode .zoom-mini {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+#acm-root.light-mode .preview-card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+#acm-root.light-mode .card-title {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  letter-spacing: 0.4px;
+}
+#acm-root.light-mode .viewport {
+  background: #e2e8f0 !important;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px) !important;
+  background-size: 16px 16px !important;
+}
+#acm-root.light-mode .card-tools {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+#acm-root.light-mode .status {
+  color: #4f46e5 !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  margin-top: 6px !important;
+}
+#acm-root.light-mode .user-badge {
+  color: #047857 !important;
+}
+
+/* Inputs, Selects & Pills */
+#acm-root.light-mode input[type=text],
+#acm-root.light-mode input[type=number],
+#acm-root.light-mode input[type=password],
+#acm-root.light-mode select,
+#acm-root.light-mode .inline-select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+}
+#acm-root.light-mode .pwd-wrap {
+  background: #eef2ff !important;
+  border: 1px solid #c7d2fe !important;
+  border-radius: 8px !important;
+}
+#acm-root.light-mode .pwd-wrap label {
+  color: #3730a3 !important;
+}
+#acm-root.light-mode .pwd-wrap input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #c7d2fe !important;
+}
+#acm-root.light-mode .pdf-nav-wrap {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px !important;
+}
+#acm-root.light-mode .pdf-counter {
+  color: #1d4ed8 !important;
+}
+
+/* Modals & Login Gate */
+#acm-root.light-mode .modal-backdrop {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+}
+#acm-root.light-mode .modal {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18) !important;
+}
+#acm-root.light-mode .modal h3 {
+  color: #1e293b !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+#acm-root.light-mode .modal .field label {
+  color: #475569 !important;
+}
+#acm-root.light-mode .login-gate {
+  background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #e0f2fe 100%) !important;
+}
+#acm-root.light-mode .login-card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+}
+#acm-root.light-mode .login-card h2 {
+  color: #1d4ed8 !important;
+}
+#acm-root.light-mode .login-sub,
+#acm-root.light-mode .login-field label {
+  color: #475569 !important;
+}
+#acm-root.light-mode .login-field input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+#acm-root.light-mode .fs-toggle-btn {
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+}
+#themeToggleBtn {
+  background: #334155 !important;
+  border: 1px solid #64748b !important;
+  color: #f8fafc !important;
+  box-shadow: none !important;
+  padding: 4px 10px !important;
+  font-size: 10px !important;
+  border-radius: 7px !important;
+}
+#acm-root.light-mode #themeToggleBtn {
+  background: #fef3c7 !important;
+  border: 1px solid #f59e0b !important;
+  color: #92400e !important;
+}
 </style>
 </head>
 <body>
@@ -361,6 +676,7 @@ body { margin: 0; padding: 0; background: #050505; }
         <button id="openUsageReportTopBtn" class="admin-btn" style="display:none;background:linear-gradient(#7b1fa2,#4a148c);border-color:#ea80fc">📊 USAGE REPORT</button>
         <button id="openChangePwdBtn" class="admin-btn" style="display:none;background:linear-gradient(#00acc1,#006064);border-color:#80deea">🔑 Change Password</button>
         <button id="logoutBtn" class="logout-btn" style="display:none">Logout</button>
+        <button id="themeToggleBtn" type="button" title="Switch Dark / Light Mode">☀️ Light Mode</button>
         <button id="toggleFsBtn" class="fs-toggle-btn">✕ Exit Full Screen</button>
       </div>
     </div>
@@ -6811,23 +7127,78 @@ body { margin: 0; padding: 0; background: #050505; }
      const out = document.createElement('canvas');
      out.width = w; out.height = h;
      const ctx = out.getContext('2d');
-     if (featherPx > 0 || chokeVal !== 0) {
-       const blurAmt = Math.max(0.5, featherPx + Math.abs(chokeVal) * 0.7);
-       ctx.filter = `blur(${blurAmt.toFixed(1)}px)`;
-       ctx.drawImage(baseMask, 0, 0);
-       ctx.filter = 'none';
-       const id = ctx.getImageData(0, 0, w, h);
-       const d = id.data;
-       // Threshold shift for choke (negative shrinks mask to remove halo, positive expands)
-       const shift = (chokeVal || 0) * 18;
-       const slope = featherPx > 0 ? Math.max(1.2, 4.5 - featherPx * 0.32) : 6.0;
-       for (let i = 3; i < d.length; i += 4) {
-         let a = (d[i] - 128 + shift) * slope + 128;
-         d[i] = a < 0 ? 0 : (a > 255 ? 255 : a);
+     ctx.drawImage(baseMask, 0, 0);
+
+     // Step A: True Morphological Edge Trim (Erode for negative choke, Dilate for positive choke)
+     // Removes colored halos cleanly without blurring hair/shoulder detail.
+     const choke = Number(chokeVal) || 0;
+     const rad = Math.min(8, Math.round(Math.abs(choke) * 1.4));
+     if (rad > 0) {
+       const srcId = ctx.getImageData(0, 0, w, h);
+       const sd = srcId.data;
+       const alpha = new Uint8Array(w * h);
+       for (let p = 0, i = 3; p < w * h; p++, i += 4) alpha[p] = sd[i];
+       const tmp = new Uint8Array(w * h);
+       const dst = new Uint8Array(w * h);
+       const isErode = choke < 0;
+
+       // Horizontal 1D min/max pass
+       for (let y = 0; y < h; y++) {
+         const row = y * w;
+         for (let x = 0; x < w; x++) {
+           let best = isErode ? 255 : 0;
+           const x0 = Math.max(0, x - rad);
+           const x1 = Math.min(w - 1, x + rad);
+           for (let kx = x0; kx <= x1; kx++) {
+             const v = alpha[row + kx];
+             if (isErode ? v < best : v > best) best = v;
+           }
+           tmp[row + x] = best;
+         }
        }
-       ctx.putImageData(id, 0, 0);
-     } else {
-       ctx.drawImage(baseMask, 0, 0);
+       // Vertical 1D min/max pass
+       for (let y = 0; y < h; y++) {
+         const row = y * w;
+         const y0 = Math.max(0, y - rad);
+         const y1 = Math.min(h - 1, y + rad);
+         for (let x = 0; x < w; x++) {
+           let best = isErode ? 255 : 0;
+           for (let ky = y0; ky <= y1; ky++) {
+             const v = tmp[ky * w + x];
+             if (isErode ? v < best : v > best) best = v;
+           }
+           dst[row + x] = best;
+         }
+       }
+       for (let p = 0, i = 3; p < w * h; p++, i += 4) {
+         sd[i] = dst[p];
+       }
+       ctx.putImageData(srcId, 0, 0);
+     }
+
+     // Step B: Clean anti-aliased edge feathering + crisp alpha contrast
+     const fPx = Math.max(0, Number(featherPx) || 0);
+     if (fPx > 0) {
+       const soft = document.createElement('canvas');
+       soft.width = w; soft.height = h;
+       const sctx = soft.getContext('2d');
+       sctx.filter = `blur(${fPx.toFixed(1)}px)`;
+       sctx.drawImage(out, 0, 0);
+       sctx.filter = 'none';
+       const id = sctx.getImageData(0, 0, w, h);
+       const d = id.data;
+       // Gently tighten semi-transparent edge fringe so white/solid BGs look studio-clean
+       for (let i = 3; i < d.length; i += 4) {
+         const a = d[i];
+         if (a < 18) d[i] = 0;
+         else if (a > 238) d[i] = 255;
+         else {
+           const norm = (a - 18) / 220;
+           d[i] = Math.round(norm * norm * (3 - 2 * norm) * 255);
+         }
+       }
+       sctx.putImageData(id, 0, 0);
+       return soft;
      }
      return out;
    }
@@ -6863,7 +7234,15 @@ body { margin: 0; padding: 0; background: #050505; }
        const bi = opts.bgImage;
        const scale = Math.max(w / bi.naturalWidth, h / bi.naturalHeight);
        const dw = bi.naturalWidth * scale, dh = bi.naturalHeight * scale;
+       ctx.save();
+       if (opts.bgBlur > 0) ctx.filter = `blur(${opts.bgBlur}px)`;
        ctx.drawImage(bi, (w - dw) / 2, (h - dh) / 2, dw, dh);
+       ctx.restore();
+     } else if (opts.bgType === 'blur_orig') {
+       ctx.save();
+       ctx.filter = `blur(${Math.max(4, opts.bgBlur || 12)}px)`;
+       ctx.drawImage(sourceImg, -16, -16, w + 32, h + 32);
+       ctx.restore();
      }
 
      // 2. Build Masked Subject Canvas
@@ -6878,6 +7257,30 @@ body { margin: 0; padding: 0; background: #050505; }
      sctx.globalCompositeOperation = 'destination-in';
      sctx.drawImage(refined, 0, 0, w, h);
      sctx.globalCompositeOperation = 'source-over';
+
+     // Optional Edge Decontamination / Spill Cleanup: removes colored halo fringe on semi-transparent edges
+     if (opts.defringe) {
+       const sid = sctx.getImageData(0, 0, w, h);
+       const sd = sid.data;
+       const targetWhite = (opts.bgType === 'solid' && (opts.bgColor || '').toLowerCase() === '#ffffff');
+       for (let i = 0; i < sd.length; i += 4) {
+         const a = sd[i + 3];
+         if (a > 12 && a < 230) {
+           const avg = (sd[i] + sd[i + 1] + sd[i + 2]) / 3;
+           const mix = 1 - (a / 255);
+           if (targetWhite) {
+             sd[i]     = Math.min(255, sd[i]     + (255 - sd[i])     * mix * 0.45);
+             sd[i + 1] = Math.min(255, sd[i + 1] + (255 - sd[i + 1]) * mix * 0.45);
+             sd[i + 2] = Math.min(255, sd[i + 2] + (255 - sd[i + 2]) * mix * 0.45);
+           } else {
+             sd[i]     = sd[i]     + (avg - sd[i])     * mix * 0.65;
+             sd[i + 1] = sd[i + 1] + (avg - sd[i + 1]) * mix * 0.65;
+             sd[i + 2] = sd[i + 2] + (avg - sd[i + 2]) * mix * 0.65;
+           }
+         }
+       }
+       sctx.putImageData(sid, 0, 0);
+     }
 
      // 3. Draw Subject with Scale, Y-Offset & Optional PhotoRoom Studio Drop Shadow
      const sc = (opts.scale || 100) / 100;
@@ -7899,6 +8302,7 @@ body { margin: 0; padding: 0; background: #050505; }
               <select id="prBgType" class="inline-select">
                 <option value="solid" selected>Solid Color</option>
                 <option value="gradient">Studio Gradient</option>
+                <option value="blur_orig">Portrait Blur (Bokeh)</option>
                 <option value="image">Custom BG Photo</option>
               </select>
             </label>
@@ -7915,16 +8319,19 @@ body { margin: 0; padding: 0; background: #050505; }
             <span id="prTolWrap" style="display:none;align-items:center;gap:4px">Tol: <input id="prTol" type="range" min="10" max="115" value="42" style="width:75px"></span>
           </div>
           <div class="pr-row" id="prSwatchRow">
+            <button id="prOneClickWhiteBtn" type="button" class="active" style="padding:5px 11px;font-size:11px;background:linear-gradient(#f8fafc,#e2e8f0);color:#0f172a;border:1.5px solid #38bdf8;box-shadow:0 0 8px rgba(56,189,248,0.45);font-weight:800" title="Instantly remove background and replace with clean studio white">⚡ 1-Click Clean White BG</button>
             <span style="color:#80d8ff;font-weight:bold">Color:</span>
             <div class="pr-swatch-row">${swHtml}</div>
             <input id="prCustomCol" type="color" value="#4fc3f7" title="Custom Color Picker" style="width:28px;height:24px;padding:0;border:1px solid #888;cursor:pointer">
           </div>
           <div class="pr-row">
-            <label>Edge Soft: <input id="prFeather" type="range" min="0" max="8" step="0.5" value="2" style="width:65px"></label>
-            <label>Edge Trim: <input id="prChoke" type="range" min="-5" max="5" step="0.5" value="-1" style="width:65px"></label>
-            <label>Scale: <input id="prScale" type="range" min="70" max="130" value="100" style="width:65px"></label>
+            <label>Edge Soft: <input id="prFeather" type="range" min="0" max="8" step="0.5" value="1.5" style="width:62px"> <span id="prFeatherVal" style="color:#69f0ae;min-width:22px;display:inline-block">1.5</span></label>
+            <label>Edge Trim: <input id="prChoke" type="range" min="-6" max="5" step="0.5" value="-1.5" style="width:62px"> <span id="prChokeVal" style="color:#69f0ae;min-width:26px;display:inline-block">-1.5</span></label>
+            <label>BG Blur: <input id="prBgBlur" type="range" min="0" max="28" step="1" value="12" style="width:58px"> <span id="prBgBlurVal" style="color:#80d8ff;min-width:22px;display:inline-block">12</span></label>
+            <label>Scale: <input id="prScale" type="range" min="70" max="130" value="100" style="width:58px"> <span id="prScaleVal" style="color:#ffd54f;min-width:28px;display:inline-block">100%</span></label>
+            <label><input id="prDefringe" type="checkbox" checked style="width:auto"> Remove Halo</label>
             <label><input id="prShadow" type="checkbox" style="width:auto"> Studio Shadow</label>
-            <label>HD Face: <input id="prHdFace" type="range" min="0" max="100" value="0" style="width:65px"></label>
+            <label>HD Face: <input id="prHdFace" type="range" min="0" max="100" value="0" style="width:58px"> <span id="prHdFaceVal" style="color:#f48fb1;min-width:22px;display:inline-block">0</span></label>
           </div>
           <div class="pr-row">
             <label>Touch-Up Brush:
@@ -7961,6 +8368,41 @@ body { margin: 0; padding: 0; background: #050505; }
             redraw();
           };
         });
+        if ($('prOneClickWhiteBtn')) {
+          $('prOneClickWhiteBtn').onclick = () => {
+            st.bgType = 'solid';
+            st.bgColor = '#ffffff';
+            st.feather = 1;
+            st.choke = -1.5;
+            if ($('prBgType')) $('prBgType').value = 'solid';
+            if ($('prGradPreset')) $('prGradPreset').style.display = 'none';
+            if ($('prBgImgBtn')) $('prBgImgBtn').style.display = 'none';
+            if ($('prCustomCol')) $('prCustomCol').value = '#ffffff';
+            if ($('prFeather')) $('prFeather').value = '1';
+            if ($('prChoke')) $('prChoke').value = '-1.5';
+            opt.querySelectorAll('.pr-swatch').forEach(b => {
+              b.classList.toggle('active', (b.dataset.prcol || '').toLowerCase() === '#ffffff');
+            });
+            if ($('prFeatherVal')) $('prFeatherVal').textContent = '1';
+            if ($('prChokeVal')) $('prChokeVal').textContent = '-1.5';
+            if ($('prDefringe')) { $('prDefringe').checked = true; st.defringe = true; }
+            rebuildMask();
+          };
+        }
+        [['prFeather','prFeatherVal',''], ['prChoke','prChokeVal',''], ['prBgBlur','prBgBlurVal',''], ['prScale','prScaleVal','%'], ['prHdFace','prHdFaceVal','']].forEach(([inpId, lblId, suf]) => {
+          const el = $(inpId);
+          if (!el) return;
+          el.addEventListener('input', () => {
+            if ($(lblId)) $(lblId).textContent = el.value + suf;
+            if (inpId === 'prBgBlur') { st.bgBlur = parseFloat(el.value) || 0; redraw(); }
+          });
+        });
+        if ($('prDefringe')) {
+          $('prDefringe').addEventListener('change', () => {
+            st.defringe = $('prDefringe').checked;
+            redraw();
+          });
+        }
         $('prCustomCol').oninput = () => {
           opt.querySelectorAll('.pr-swatch').forEach(b => b.classList.remove('active'));
           st.bgType = 'solid';
@@ -15073,5 +15515,36 @@ body { margin: 0; padding: 0; background: #050505; }
 })();
 </script>
 
+
+<script>
+// ==================== DARK / LIGHT MODE TOGGLE (v49) ====================
+(() => {
+  const root = document.getElementById('acm-root');
+  const btn = document.getElementById('themeToggleBtn');
+  const STORAGE_KEY = 'acm_theme_mode';
+
+  function applyTheme(mode) {
+    const isLight = mode === 'light';
+    if (root) root.classList.toggle('light-mode', isLight);
+    document.body.classList.toggle('light-mode', isLight);
+    if (btn) {
+      btn.textContent = isLight ? '🌙 Dark Mode' : '☀️ Light Mode';
+      btn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+    }
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch {}
+  }
+
+  let saved = 'dark';
+  try { saved = localStorage.getItem(STORAGE_KEY) || 'dark'; } catch {}
+  applyTheme(saved);
+
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+      applyTheme(next);
+    });
+  }
+})();
+</script>
 </body>
 </html>
