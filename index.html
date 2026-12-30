@@ -1261,7 +1261,7 @@ body.light-mode {
   <div class="modal-backdrop" id="bondModal">
     <div class="modal bond-modal">
       <div class="bond-hdr-wrap">
-        <a id="bondHeaderLinkBtn" class="bond-hdr-link" href="https://google.com" target="_blank" rel="noopener noreferrer">↗ Google</a>
+        <a id="bondHeaderLinkBtn" class="bond-hdr-link" href="https://www.shcilestamp.com/OnlineStamping/OlnEsi" target="_blank" rel="noopener noreferrer">↗ BOND</a>
         <h3>BOND / RTC PRINT — EDITABLE TEXT LAYERS</h3>
       </div>
       <div class="bond-bar">
@@ -7434,6 +7434,28 @@ body.light-mode {
  $('downloadPdfBtn').onclick=()=>{ if(!pdfBytes) return; let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([pdfBytes],{type:'application/pdf'})); a.download=(pdfFiles[currentPdfIdx]&&pdfFiles[currentPdfIdx].name)||'original.pdf'; a.click(); };
 
  showCanvas('front',false); showCanvas('back',false); updatePdfNavUI(); updateRotateLabel();
+
+// ==================== GLOBAL ESC KEY TO CLOSE ACTIVE MODAL / OPTION (v54) ====================
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape' && e.key !== 'Esc') return;
+  // Close any open modal-backdrop (last/topmost in DOM order first)
+  const openModals = Array.from(document.querySelectorAll('#acm-root .modal-backdrop.open, .modal-backdrop.open'));
+  if (openModals.length > 0) {
+    const topModal = openModals[openModals.length - 1];
+    topModal.classList.remove('open');
+    e.preventDefault();
+    return;
+  }
+  // Close signature pad sub-modal if open
+  const sigPad = document.getElementById('apeSigPadModal');
+  if (sigPad && sigPad.classList.contains('open')) {
+    sigPad.classList.remove('open');
+    e.preventDefault();
+    return;
+  }
+});
+// =============================================================================================
+
 })();
 </script>
 
@@ -7819,24 +7841,38 @@ body.light-mode {
 
     try {
       if (id === 'compress_pdf') {
-        const qual = Math.max(0.01, Math.min(1, (parseInt($('pOptQual').value, 10) || 70) / 100));
+        const f = pdfWsFiles[0];
+        const qualPct = parseInt($('pOptQual').value, 10) || 70;
+        const qual = Math.max(0.01, Math.min(1, qualPct / 100));
         const scale = parseFloat($('pOptScale').value) || 1.4;
-        const origSize = pdfWsFiles[0].size;
-        const pdf = await pdfjsLib.getDocument({ data: await pdfWsFiles[0].arrayBuffer() }).promise;
-        const outDoc = await PDFDocument.create();
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const vp = page.getViewport({ scale });
-          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-          if ($('pOptBW')?.checked && window.__canvasToBW) window.__canvasToBW(c);
-          const jpgBytes = await (await fetch(c.toDataURL('image/jpeg', qual))).arrayBuffer();
-          const img = await outDoc.embedJpg(jpgBytes);
-          const p = outDoc.addPage([vp.width * 72 / (96 * scale), vp.height * 72 / (96 * scale)]);
-          p.drawImage(img, { x: 0, y: 0, width: p.getWidth(), height: p.getHeight() });
+        const isBW = !!$('pOptBW')?.checked;
+        const origSize = f.size;
+        const cacheKey = `${f.name}_${f.size}_${f.lastModified}_${scale}_${qualPct}_${isBW ? 1 : 0}`;
+        let bytes;
+        if (window.__lastCompressedPdfCache && window.__lastCompressedPdfCache.key === cacheKey) {
+          bytes = window.__lastCompressedPdfCache.bytes;
+        } else {
+          if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+          const rawBufRun = await f.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: rawBufRun.slice(0) }).promise;
+          const outDoc = await PDFDocument.create();
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const vp = page.getViewport({ scale });
+            const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            if (isBW && window.__canvasToBW) window.__canvasToBW(c);
+            const jpgBytes = await (await fetch(c.toDataURL('image/jpeg', qual))).arrayBuffer();
+            const img = await outDoc.embedJpg(jpgBytes);
+            const p = outDoc.addPage([vp.width * 72 / (96 * scale), vp.height * 72 / (96 * scale)]);
+            p.drawImage(img, { x: 0, y: 0, width: p.getWidth(), height: p.getHeight() });
+          }
+          bytes = await outDoc.save();
+          window.__lastCompressedPdfCache = { key: cacheKey, bytes, size: bytes.byteLength, name: 'compressed_' + f.name };
         }
-        const bytes = await outDoc.save();
-        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'compressed_' + pdfWsFiles[0].name);
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'compressed_' + f.name);
         st.style.color = '#69f0ae';
         st.textContent = `✔ Compressed: ${fmtBytes(origSize)} → ${fmtBytes(bytes.byteLength)}`;
       }
@@ -8743,6 +8779,7 @@ body.light-mode {
     }
     const id = curPdfTool.id;
     bar.style.display = 'block';
+    if (prev && id === 'compress_pdf') prev.style.display = 'flex';
     const totalIn = pdfWsFiles.reduce((s, f) => s + f.size, 0);
 
     try {
@@ -8752,7 +8789,11 @@ body.light-mode {
         if (cachedPdfEstFileKey !== fKey || !cachedPdfEstDoc) {
           bar.style.color = '#80deea';
           bar.textContent = 'Rendering preview & calculating size...';
-          cachedPdfEstDoc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+          if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+          const rawBufEst = await f.arrayBuffer();
+          cachedPdfEstDoc = await pdfjsLib.getDocument({ data: rawBufEst.slice(0) }).promise;
           cachedPdfEstFileKey = fKey;
           cachedPdfPage1Canvas = null;
           cachedPdfPage1Key = '';
@@ -8782,11 +8823,33 @@ body.light-mode {
             encodeCanvas.getContext('2d').drawImage(cachedPdfPage1Canvas, 0, 0);
             if (window.__canvasToBW) window.__canvasToBW(encodeCanvas);
           }
-          const blob = await new Promise(r => encodeCanvas.toBlob(r, 'image/jpeg', qual));
-          const estTotal = Math.round(blob.size * numPages + 4096 + numPages * 512);
-          const diffPct = Math.round(((f.size - estTotal) / Math.max(1, f.size)) * 100);
+          // Compute exact compressed PDF size across all pages and cache for instant matching download
+          const cacheKey = `${fKey}_${scale}_${qualPct}_${isBW ? 1 : 0}`;
+          let exactBytes;
+          if (window.__lastCompressedPdfCache && window.__lastCompressedPdfCache.key === cacheKey) {
+            exactBytes = window.__lastCompressedPdfCache.bytes;
+          } else {
+            const { PDFDocument } = PDFLib;
+            const outDoc = await PDFDocument.create();
+            for (let i = 1; i <= numPages; i++) {
+              const page = await cachedPdfEstDoc.getPage(i);
+              const vp = page.getViewport({ scale });
+              const c = document.createElement('canvas');
+              c.width = vp.width; c.height = vp.height;
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              if (isBW && window.__canvasToBW) window.__canvasToBW(c);
+              const jpgBytes = await (await fetch(c.toDataURL('image/jpeg', qual))).arrayBuffer();
+              const img = await outDoc.embedJpg(jpgBytes);
+              const p = outDoc.addPage([vp.width * 72 / (96 * scale), vp.height * 72 / (96 * scale)]);
+              p.drawImage(img, { x: 0, y: 0, width: p.getWidth(), height: p.getHeight() });
+            }
+            exactBytes = await outDoc.save();
+            window.__lastCompressedPdfCache = { key: cacheKey, bytes: exactBytes, size: exactBytes.byteLength, name: 'compressed_' + f.name };
+          }
+          const exactSize = exactBytes.byteLength;
+          const diffPct = Math.round(((f.size - exactSize) / Math.max(1, f.size)) * 100);
           bar.style.color = diffPct >= 0 ? '#69f0ae' : '#ffd54f';
-          bar.textContent = `📊 ${isBW ? 'B&W | ' : ''}Quality: ${qualPct}%  |  Original: ${fmtBytes(f.size)} (${numPages} pg)  →  Est. Download Size: ~${fmtBytes(estTotal)} (${diffPct >= 0 ? 'Saved ~' + diffPct + '%' : '+' + Math.abs(diffPct) + '% larger'})`;
+          bar.textContent = `📊 ${isBW ? 'B&W | ' : ''}Quality: ${qualPct}%  |  Original: ${fmtBytes(f.size)} (${numPages} pg)  →  Exact Download Size: ${fmtBytes(exactSize)} (${diffPct >= 0 ? 'Saved ' + diffPct + '%' : '+' + Math.abs(diffPct) + '% larger'})`;
 
           // Live visual quality preview of Page 1 (Left Vertical Controls + Fit-to-Preview A4 Stage)
           if (prev) {
@@ -8797,7 +8860,8 @@ body.light-mode {
             prev.style.overflow = 'hidden';
             prev.style.padding = '8px';
             if (lastPdfPreviewUrl) URL.revokeObjectURL(lastPdfPreviewUrl);
-            lastPdfPreviewUrl = URL.createObjectURL(blob);
+            const previewBlob = await new Promise(r => encodeCanvas.toBlob(r, 'image/jpeg', qual));
+            lastPdfPreviewUrl = URL.createObjectURL(previewBlob);
             let imgEl = document.getElementById('pdfLiveQualImg');
             let capEl = document.getElementById('pdfLiveQualCap');
             if (!imgEl) {
@@ -8842,7 +8906,7 @@ body.light-mode {
               if (window.__attachDragPan) window.__attachDragPan(vpEl);
               requestAnimationFrame(fitPdfToBox);
             }
-            capEl.textContent = `A4 LIVE QUALITY PREVIEW — Page 1 at ${qualPct}% ${isBW ? '(B&W) ' : ''}Quality (~${fmtBytes(blob.size)}/page)`;
+            capEl.textContent = `A4 LIVE QUALITY PREVIEW — Page 1 at ${qualPct}% ${isBW ? '(B&W) ' : ''}Quality (~${fmtBytes(previewBlob.size)}/page)`;
             imgEl.src = lastPdfPreviewUrl;
           }
         } else {
