@@ -1448,8 +1448,10 @@ body.light-mode {
           <button id="ftDelMemberBtn" class="logout-btn" style="padding:4px 7px">🗑 Del</button>
         </span>
         <span id="certTableControls" style="display:none;gap:4px;align-items:center">
-          <button id="certAddRowBtn" class="active" style="padding:4px 7px">+ Row</button>
-          <button id="certDelRowBtn" class="logout-btn" style="padding:4px 7px">− Row</button>
+          <button id="certAddRowBtn" class="active" style="padding:4px 7px" title="Add Row Below">+ Row</button>
+          <button id="certDelRowBtn" class="logout-btn" style="padding:4px 7px" title="Delete Last Row">− Row</button>
+          <button id="certAddRightRowBtn" class="nav-pdf-btn" style="padding:4px 7px" title="Add Right Column">+ Right Row</button>
+          <button id="certDelRightRowBtn" class="save-fetch-btn" style="padding:4px 7px;background:linear-gradient(#e65100,#b71c1c);border-color:#ffab91" title="Delete Right Column">− Right Row</button>
         </span>
         <input id="certSealInput" type="file" accept="image/*" hidden>
         <button id="certAddSealBtn" class="save-fetch-btn" style="padding:4px 8px">✍ Seal</button>
@@ -4914,7 +4916,7 @@ body.light-mode {
    const saved = !forceDefault ? localStorage.getItem('acm_cert_' + id) : null;
    $('certPaper').innerHTML = saved || tpl.html;
    $('certTreeControls').style.display = tpl.isTree ? 'inline-flex' : 'none';
-   $('certTableControls').style.display = tpl.hasTable ? 'inline-flex' : 'none';
+   $('certTableControls').style.display = (tpl.hasTable || !!$('certPaper').querySelector('table')) ? 'inline-flex' : 'none';
    renderCertNav();
    $('certStatus').textContent = `Loaded: ${tpl.name} — Click any text to edit.`;
  }
@@ -4991,10 +4993,16 @@ body.light-mode {
    }
  };
 
+ function getActiveCertTable(){
+   return $('certPaper').querySelector('table.c-tbl') || $('certPaper').querySelector('table');
+ }
+
  $('certAddRowBtn').onclick = () => {
-   const tbody = $('certPaper').querySelector('table.c-tbl tbody');
-   if(!tbody) return;
-   const cols = tbody.rows[0] ? tbody.rows[0].cells.length : 3;
+   const table = getActiveCertTable();
+   if(!table) return;
+   const tbody = table.querySelector('tbody') || table;
+   const refRow = tbody.rows[0] || table.rows[0];
+   const cols = refRow ? refRow.cells.length : 3;
    const tr = document.createElement('tr');
    for(let i = 0; i < cols; i++){
      const td = document.createElement('td');
@@ -5003,13 +5011,50 @@ body.light-mode {
    }
    tbody.appendChild(tr);
    saveActiveCertToStorage();
+   $('certStatus').textContent = `Added row (Total rows: ${tbody.rows.length}).`;
  };
 
  $('certDelRowBtn').onclick = () => {
-   const tbody = $('certPaper').querySelector('table.c-tbl tbody');
-   if(!tbody || tbody.rows.length <= 1) return;
+   const table = getActiveCertTable();
+   if(!table) return;
+   const tbody = table.querySelector('tbody') || table;
+   if(tbody.rows.length <= 1) return;
    tbody.deleteRow(tbody.rows.length - 1);
    saveActiveCertToStorage();
+   $('certStatus').textContent = `Deleted last row (Total rows: ${tbody.rows.length}).`;
+ };
+
+ $('certAddRightRowBtn').onclick = () => {
+   const table = getActiveCertTable();
+   if(!table || !table.rows.length) return;
+   let newColCount = 0;
+   Array.from(table.rows).forEach((row, idx) => {
+     const isHeader = (row.parentElement && row.parentElement.tagName === 'THEAD') ||
+                      (idx === 0 && row.cells.length > 0 && row.cells[0].tagName === 'TH');
+     const cell = document.createElement(isHeader ? 'th' : 'td');
+     cell.textContent = isHeader ? ('Col ' + (row.cells.length + 1)) : '';
+     row.appendChild(cell);
+     if(row.cells.length > newColCount) newColCount = row.cells.length;
+   });
+   saveActiveCertToStorage();
+   $('certStatus').textContent = `Added right column (Total columns: ${newColCount}).`;
+ };
+
+ $('certDelRightRowBtn').onclick = () => {
+   const table = getActiveCertTable();
+   if(!table || !table.rows.length) return;
+   const maxCols = Math.max(...Array.from(table.rows).map(r => r.cells.length));
+   if(maxCols <= 1){
+     $('certStatus').textContent = 'Cannot delete the last remaining column.';
+     return;
+   }
+   Array.from(table.rows).forEach(row => {
+     if(row.cells.length > 1){
+       row.deleteCell(row.cells.length - 1);
+     }
+   });
+   saveActiveCertToStorage();
+   $('certStatus').textContent = `Deleted rightmost column (Total columns: ${maxCols - 1}).`;
  };
 
  function setCertFontSize(val){
